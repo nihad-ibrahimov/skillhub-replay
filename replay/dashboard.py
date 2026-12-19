@@ -5,44 +5,55 @@ from tkinter import ttk
 
 
 def dashboard(parent, data, choose):
+    from .ui import ACCENT, AMBER, BG, INK, MID, MUTED, WHITE, Button, face, label, rounded
+
     win = tk.Toplevel(parent)
     win.title("SkillHub Replay   /   System health")
-    win.geometry("900x620")
-    win.minsize(680, 460)
-    win.configure(bg="#f2f5f8")
-    frame = tk.Frame(win, bg="#f2f5f8")
-    frame.pack(fill="both", expand=True, padx=24, pady=20)
-
-    def title(text, size, fg):
-        tk.Label(
-            frame, text=text, font=("Segoe UI", size, "bold"), anchor="w", fg=fg, bg="#f2f5f8"
-        ).pack(fill="x", pady=3)
-
+    win.geometry("935x670")
+    win.minsize(730, 510)
+    win.configure(bg=BG)
+    win.bind("<Escape>", lambda _: win.destroy())
+    frame = tk.Frame(win, bg=BG)
+    frame.pack(fill="both", expand=True, padx=24, pady=21)
+    heading = tk.Frame(frame, bg=BG)
+    heading.pack(fill="x")
+    label(heading, "System health", 25, INK, True).pack(side="left")
     score = data["score"]
-    title(f"System health    {score if score is not None else '—'} / 100", 19, "#006e60")
-    a = data["analysis"]
-    title(
-        f"{data['installed']} discovered    •    {a['compared']} comparisons    •    {len(a['findings'])} AI advisories    •    {len(data['errors'])} scan errors",
-        10,
-        "#364b64",
+    label(heading, f"{score if score is not None else '—'} / 100", 23, ACCENT, True).pack(
+        side="right"
     )
-    title("Cache entries can be inactive. Scores cover readable folders only.", 9, "#52667e")
-    table = ttk.Treeview(
+    a = data["analysis"]
+    label(
         frame,
-        columns=("id", "name", "count", "missing", "score"),
+        f"{data['installed']} skills    ·    {a['compared']} comparisons    ·    {len(a['findings'])} AI advisories    ·    {len(data['errors'])} scan errors",
+        14,
+        MUTED,
+    ).pack(fill="x", pady=(6, 18))
+    footer = tk.Frame(frame, bg=BG)
+    footer.pack(fill="x", side="bottom", pady=(14, 0))
+    summary, panel = rounded(frame, px=8, py=9)
+    summary.pack(fill="x", pady=(0, 14))
+    cols = ("id", "path", "skills", "repairs", "score")
+    table = ttk.Treeview(
+        panel,
+        columns=cols,
         show="headings",
-        height=4,
+        height=max(1, min(len(data["collections"]), 4)),
         selectmode="browse",
     )
-    for k, text, w in zip(
-        table["columns"],
+    for col, title, width in zip(
+        cols,
         ["ID", "Collection", "Skills", "Suggestions", "Health"],
-        [45, 450, 75, 100, 72],
+        [54, 298, 84, 110, 83],
         strict=True,
     ):
-        table.column(k, width=w, minwidth=37)
-        table.heading(k, text=text, anchor="w")
-    table.pack(fill="x", pady=10)
+        table.column(col, width=width, stretch=col == "path", anchor="w", minwidth=42)
+        table.heading(col, text=title, anchor="w")
+    if len(data["collections"]) > 4:
+        bar = ttk.Scrollbar(panel, command=table.yview)
+        bar.pack(side="right", fill="y")
+        table.config(yscrollcommand=bar.set)
+    table.pack(fill="x", expand=True)
     for i, c in enumerate(data["collections"]):
         table.insert(
             "",
@@ -56,14 +67,25 @@ def dashboard(parent, data, choose):
                 c["health"]["score"] if c["skills"] else "—",
             ),
         )
-    foot = tk.Frame(frame, bg="#f2f5f8")
-    foot.pack(fill="x", side="bottom", pady=(12, 0))
+    bottom, area = rounded(frame, px=18, py=14)
+    bottom.pack(fill="both", expand=True)
     view = tk.Text(
-        frame, wrap="word", font=("Consolas", 10), padx=12, pady=12, bd=0, fg="#20334b"
+        area,
+        wrap="word",
+        font=face(14),
+        bg=WHITE,
+        fg=MID,
+        bd=0,
+        highlightthickness=0,
+        spacing3=5,
+        height=4,
     )
-    scroll = ttk.Scrollbar(frame, command=view.yview)
-    scroll.pack(side="right", fill="y")
+    view.tag_configure("title", font=face(15, True), foreground=INK, spacing1=3, spacing3=7)
+    view.tag_configure("warn", foreground=AMBER, font=face(14, True))
+    view.tag_configure("path", foreground=ACCENT, font=face(14, True))
+    scroll = ttk.Scrollbar(area, command=view.yview)
     view.config(yscrollcommand=scroll.set)
+    scroll.pack(side="right", fill="y")
     view.pack(fill="both", expand=True)
 
     def selected():
@@ -83,11 +105,11 @@ def dashboard(parent, data, choose):
             for r in c["repairs"]:
                 lines.append(f"{r['target']}  →  {r['source'] or 'Choose a local copy'}")
             if c["issues"]:
-                lines.append("\nCollection checks")
+                lines.append("Collection checks")
                 lines.extend(i["folder"] + " / " + i["message"] for i in c["issues"])
         lines += [
             "",
-            "\nSystem-wide instruction review",
+            "System-wide instruction review",
             f"{a['engine']}   •   {a['directives']} directives   •   {data['duplicates_skipped_for_ai']} identical copies skipped",
         ]
         lines.append(
@@ -100,7 +122,7 @@ def dashboard(parent, data, choose):
         if not a["findings"]:
             lines.append("No conflicting instructions flagged.")
         for item in a["findings"]:
-            lines.append("\n" + item["reason"])
+            lines.append(item["reason"])
             if item["occurrences"] > 1:
                 lines.append(f"Showing one of {item['occurrences']} matching pairs.")
             for k in ["a", "b"]:
@@ -109,7 +131,19 @@ def dashboard(parent, data, choose):
         lines.extend(e["root"] + "  /  " + e["error"] for e in data["errors"])
         view.config(state="normal")
         view.delete("1.0", "end")
-        view.insert("end", "\n".join(lines))
+        for index, content in enumerate(lines):
+            value = content.strip()
+            style = (
+                "path"
+                if index == 0 and c
+                else "title"
+                if value in {"Collection checks", "System-wide instruction review"}
+                else "warn"
+                if value.startswith("-")
+                else "body"
+            )
+            view.insert("end", value + "\n", style)
+        view.yview_moveto(0)
         view.config(state="disabled")
 
     def open_selected(event=None):
@@ -123,22 +157,16 @@ def dashboard(parent, data, choose):
     if data["collections"]:
         table.selection_set("0")
     show()
-    tk.Button(
-        foot,
-        text="Open collection",
-        command=open_selected,
-        bg="#006e60",
-        fg="white",
-        font=("Segoe UI", 10, "bold"),
-        bd=0,
-        padx=12,
-        pady=8,
+    table.bind("<Return>", open_selected)
+    Button(
+        footer,
+        "Open collection",
+        open_selected,
+        "folder",
+        "primary",
+        state="normal" if data["collections"] else "disabled",
     ).pack(side="right")
-    tk.Label(
-        foot,
-        text="Select a collection to inspect its deductions.",
-        bg="#f2f5f8",
-        fg="#52667e",
-        font=("Segoe UI", 10),
+    label(
+        footer, "Cached skills may be inactive. Scores cover readable folders.", 13, MUTED
     ).pack(side="left")
     return win

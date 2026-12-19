@@ -15,72 +15,45 @@ from .engine import diff_text, plan
 from .inventory import defaults
 from .repair import repair_plan
 from .storage import apply, history, restore_plan
-
-NAV = "#142337"
-PANEL = "#20334b"
-FAINT = "#b3c3d5"
-BG = "#f2f5f8"
-INK = "#15283f"
-MUTED = "#52667e"
-LINE = "#dfe6ed"
-GREEN = "#006e60"
-MINT = "#78ebca"
-WHITE = "#ffffff"
-ORANGE = "#a84a18"
-FONT = "Segoe UI"
-
-
-def label(parent, text, size=10, color=INK, weight="normal", **kw):
-    return tk.Label(
-        parent,
-        text=text,
-        font=(FONT, size, weight),
-        bg=parent["bg"],
-        fg=color,
-        anchor="w",
-        bd=0,
-        **kw,
-    )
-
-
-def button(parent, text, command, bg=WHITE, fg=INK, pad=12):
-    b = tk.Button(
-        parent,
-        text=text,
-        command=command,
-        bg=bg,
-        fg=fg,
-        bd=0,
-        relief="flat",
-        activebackground="#d9f3ed",
-        activeforeground=GREEN,
-        highlightthickness=0,
-        padx=pad,
-        pady=7,
-        cursor="hand2",
-        font=(FONT, 10, "bold"),
-    )
-    b.bind(
-        "<Enter>",
-        lambda e: b.config(
-            bg="#364b64" if bg == PANEL else "#d9f3ed",
-            fg=WHITE if bg == PANEL else GREEN,
-        ),
-    )
-    b.bind("<Leave>", lambda e: b.config(bg=bg, fg=fg))
-    return b
+from .ui import (
+    ACCENT,
+    AMBER,
+    BG,
+    BLUE,
+    DEEP,
+    FAINT,
+    GREEN,
+    INK,
+    MID,
+    MINT,
+    MUTED,
+    PEACH,
+    RED,
+    ROSE,
+    SKY,
+    TINT,
+    WHITE,
+    Button,
+    face,
+    fit,
+    icon,
+    label,
+    line,
+    rounded,
+    theme,
+)
+from .views import FilePicker, Metric, Results, Switch
 
 
 class App:
     def __init__(self, root):
         self.win = root
+        theme(root)
         root.title("SkillHub Replay")
-        w, h = (
-            min(1240, root.winfo_screenwidth() - 50),
-            min(790, root.winfo_screenheight() - 75),
-        )
-        root.geometry(f"{w}x{h}+{(root.winfo_screenwidth() - w) // 2}+24")
-        root.minsize(980, 620)
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        w, h = min(1280, sw - 44), min(800, sh - 76)
+        root.geometry(f"{w}x{h}+{(sw - w) // 2}+{max(0, (sh - h - 44) // 2)}")
+        root.minsize(980, 640)
         root.configure(bg=BG)
         self.job = None
         self.busy = False
@@ -95,211 +68,372 @@ class App:
         self.ai = tk.BooleanVar(value=(MODELS / "model_quint8_avx2.onnx").exists())
         self.query = tk.StringVar()
         self.queue = Queue()
-        self.side = tk.Frame(root, bg=NAV, width=232)
-        self.side.pack(side="left", fill="y")
-        self.side.pack_propagate(False)
-        side = tk.Frame(self.side, bg=NAV)
-        side.pack(fill="both", expand=True, padx=18, pady=21)
-        brand = tk.Frame(side, bg=NAV)
-        brand.pack(fill="x", pady=(0, 24))
-        logo = tk.Canvas(brand, width=35, height=40, bg=NAV, highlightthickness=0)
-        logo.pack(side="left", padx=(0, 9))
-        for i, c in [(10, "#447a8b"), (5, "#50bfae"), (0, MINT)]:
-            logo.create_polygon(2, 13 + i, 17, 5 + i, 32, 13 + i, 17, 21 + i, fill=c)
-        label(brand, "SkillHub", 15, WHITE, "bold").pack(anchor="w")
-        label(brand, "R E P L A Y", 8, MINT, "bold").pack(anchor="w")
-        label(side, "WORKSPACE", 9, FAINT, "bold").pack(fill="x", pady=(0, 8))
         self.local = defaults()
-        tools = tk.Frame(side, bg=NAV)
-        tools.pack(fill="x", pady=(0, 6))
-        button(tools, "Scan all", self.system_scan, MINT, NAV, 8).pack(
-            side="left", fill="x", expand=True
-        )
-        if self.local:
-            button(tools, "My skills", self.quick, PANEL, WHITE, 8).pack(
-                side="right", fill="x", expand=True, padx=(6, 0)
+        self.tabs = ("Links", "Changes", "Impact", "Review", "Skills", "History")
+        self.raw = ""
+        self.visible = []
+        self.build_sidebar(root)
+        self.build_main(root)
+        root.bind("<Control-f>", self.focus_search)
+        root.bind("<Control-r>", lambda e: None if self.busy else self.scan())
+        root.bind("<Escape>", lambda _: self.query.set(""))
+        self.query.trace_add("write", lambda *_: self.render())
+        self.open_demo()
+
+    def build_sidebar(self, root):
+        aside = tk.Frame(root, width=232, bg=WHITE)
+        aside.pack(side="left", fill="y")
+        aside.pack_propagate(False)
+        line(root, True).pack(side="left", fill="y")
+        side = self.side = tk.Frame(aside, bg=WHITE)
+        side.pack(fill="both", expand=True, padx=15, pady=18)
+        logo = tk.Frame(side, bg=WHITE)
+        logo.pack(fill="x", padx=5, pady=(4, 17))
+        label(logo, "", image=icon(root, "brand", 36)).pack(side="left", padx=(0, 8))
+        label(logo, "SkillHub", 20, INK, True).pack(side="left")
+        label(logo, " Replay", 20, ACCENT, True).pack(side="left")
+        label(side, "WORKSPACE", 11, MUTED, True).pack(fill="x", padx=12, pady=(0, 7))
+        self.nav = {}
+        for key, name, glyph in [
+            ("Links", "Overview", "overview"),
+            ("Skills", "Skills", "skills"),
+            ("Review", "Review", "review"),
+            ("History", "History", "history"),
+            ("Map", "Dependency map", "map"),
+        ]:
+            b = Button(
+                side,
+                name,
+                self.graph if key == "Map" else lambda k=key: self.select(k),
+                glyph,
+                "nav",
+                198,
+                38,
             )
+            b.pack(fill="x", pady=1)
+            self.nav[key] = b
+        line(side).pack(fill="x", padx=8, pady=11)
+        label(side, "FOLDERS", 11, MUTED, True).pack(fill="x", padx=12, pady=(0, 5))
         self.path_btn = {}
-        for k, title in [
-            ("root", "Installed collection"),
+        for key, name in [
+            ("root", "Installed skills"),
             ("source", "Incoming skills"),
             ("baseline", "Trusted baseline"),
         ]:
-            row = tk.Frame(side, bg=NAV)
-            row.pack(fill="x", pady=(8, 3))
-            label(row, title, 10, WHITE, "bold").pack(side="left")
-            if k != "root":
-                x = label(row, "Clear", 9, FAINT, cursor="hand2")
-                x.bind("<Button-1>", lambda e, k=k: self.pick(k, clear=True))
-                x.pack(side="right")
-            b = button(side, "Choose folder", lambda k=k: self.pick(k), PANEL, WHITE, 9)
-            b.config(anchor="w", font=(FONT, 10))
+            b = FilePicker(
+                side,
+                name,
+                lambda k=key: self.pick(k),
+                None if key == "root" else lambda k=key: self.pick(k, True),
+            )
             b.pack(fill="x")
-            self.path_btn[k] = b
-        tk.Checkbutton(
-            side,
-            text="Local AI analysis",
-            variable=self.ai,
-            command=self.scan,
-            bg=NAV,
-            fg=WHITE,
-            activebackground=NAV,
-            activeforeground=MINT,
-            selectcolor=GREEN,
-            font=(FONT, 10),
-            cursor="hand2",
-            bd=0,
-        ).pack(anchor="w", pady=(12, 3))
-        self.model_label = label(side, "", 9, FAINT, wraplength=190, justify="left")
-        self.model_label.pack(fill="x")
-        button(side, "Dependency map", self.graph, PANEL, WHITE).pack(fill="x", pady=(12, 0))
-        button(side, "Open sample", self.open_demo, PANEL, WHITE).pack(fill="x", side="bottom")
-        button(side, "Reset preview", self.reset, PANEL, WHITE).pack(
-            fill="x", side="bottom", pady=8
+            self.path_btn[key] = b
+        self.utilities = tk.Frame(side, bg=WHITE)
+        self.utilities.pack(fill="x", pady=(4, 0))
+        self.open_sample = Button(
+            self.utilities, "Sample", self.open_demo, "overview", "quiet", 101, 29, size=13
         )
+        actions = tk.Frame(side, bg=WHITE)
+        actions.pack(side="bottom", fill="x")
+        line(actions).pack(fill="x", padx=6, pady=(1, 9))
+        self.toggle = Switch(actions, self.ai, self.scan)
+        self.toggle.pack(fill="x")
+        self.model_label = label(actions, "", 12, MUTED, wraplength=190, justify="left")
+        self.model_label.bind("<Button-1>", lambda _: self.model_info())
+        self.model_label.config(cursor="hand2")
+        self.model_label.pack(fill="x", padx=(10, 0), pady=(2, 9))
+        Button(actions, "Scan all folders", self.system_scan, "scan", "plain", 196, 38).pack(
+            fill="x"
+        )
+        self.reset_btn = Button(
+            self.utilities, "Reset", self.reset, "undo", "quiet", 91, 29, size=13
+        )
+
+    def build_main(self, root):
         main = tk.Frame(root, bg=BG)
-        main.pack(fill="both", expand=True, padx=24, pady=18)
+        main.pack(fill="both", expand=True, padx=29, pady=(23, 12))
         head = tk.Frame(main, bg=BG)
         head.pack(fill="x")
-        self.title = label(head, "Change preview", 19, INK, "bold")
+        self.title = label(head, "Change preview", 28, INK, True)
         self.title.pack(side="left")
-        self.apply_btn = button(head, "Apply plan", self.commit, GREEN, WHITE)
-        self.apply_btn.config(disabledforeground="#96bdb6", state="disabled")
-        self.apply_btn.pack(side="right")
-        self.repair_btn = button(head, "Repair", self.repair, "#d8f5ed", GREEN)
-        self.undo_btn = button(head, "Undo", self.undo, WHITE, GREEN)
-        button(head, "Export JSON", self.export).pack(side="right", padx=6)
-        button(head, "Rescan", self.scan).pack(side="right")
-        self.subtitle = label(main, "", 10, MUTED)
-        self.subtitle.pack(fill="x", pady=(3, 13))
-        cards = tk.Frame(main, bg=BG)
+        self.actions = tk.Frame(head, bg=BG)
+        self.actions.pack(side="right", pady=(2, 0))
+        self.apply_btn = Button(
+            self.actions,
+            "Apply plan",
+            self.commit,
+            "check",
+            "primary",
+            height=38,
+            state="disabled",
+        )
+        self.export_btn = Button(self.actions, "Export JSON", self.export, "download")
+        self.repair_btn = Button(self.actions, "Repair", self.repair, "plus", "primary")
+        self.undo_btn = Button(self.actions, "Undo", self.undo, "undo")
+        self.refresh_btn = Button(self.actions, "Rescan", self.scan, "refresh")
+        self.quick_btn = Button(self.actions, "My skills", self.quick, "folder", "primary")
+        self.subtitle = label(main, "Opening sample…", 14, MUTED)
+        self.subtitle.pack(fill="x", pady=(4, 17))
+        cards = tk.Frame(main, bg=BG, height=99)
         cards.pack(fill="x")
         self.cards = []
-        for i, (caption, tab) in enumerate(
+        for i, (caption, glyph, col, pale, tab) in enumerate(
             [
-                ("Projected skills", "Skills"),
-                ("Folder changes", "Changes"),
-                ("Affected skills", "Impact"),
-                ("Review items", "Review"),
+                ("Health score", "health", GREEN, MINT, None),
+                ("Projected skills", "cube", ACCENT, TINT, "Skills"),
+                ("Folder changes", "changes", BLUE, SKY, "Changes"),
+                ("Needs review", "review", AMBER, PEACH, "Review"),
             ]
         ):
             cards.columnconfigure(i, weight=1, uniform="card")
-            box = tk.Frame(
-                cards,
-                bg=WHITE,
-                highlightbackground=LINE,
-                highlightthickness=1,
-                cursor="hand2",
+            self.cards.append(
+                Metric(
+                    cards,
+                    caption,
+                    glyph,
+                    col,
+                    pale,
+                    self.health if not tab else lambda t=tab: self.select(t),
+                    i,
+                )
             )
-            box.grid(column=i, row=0, sticky="ew", padx=(0, 9 if i < 3 else 0))
-            num = label(box, "–", 18, ORANGE if i == 3 else INK, "bold")
-            num.pack(anchor="w", padx=14, pady=(6, 0))
-            cap = label(box, caption, 9, MUTED, "bold")
-            cap.pack(anchor="w", padx=14, pady=(0, 8))
-            self.cards.append(num)
-            for obj in (box, num, cap):
-                obj.bind("<Button-1>", lambda e, t=tab: self.select(t))
-        tabs = tk.Frame(main, bg=BG)
-        tabs.pack(fill="x", pady=(15, 9))
-        self.tabs = {}
-        for t in ("Links", "Changes", "Impact", "Review", "Skills", "History"):
-            b = button(tabs, t, lambda t=t: self.select(t), BG, MUTED, 9)
-            b.unbind("<Enter>")
-            b.unbind("<Leave>")
-            b.pack(side="left")
-            self.tabs[t] = b
-        search = tk.Frame(tabs, bg=WHITE, highlightbackground=LINE, highlightthickness=1)
-        search.pack(side="right", fill="y")
-        label(search, "Filter", 9, MUTED).pack(side="left", padx=(8, 4))
-        tk.Entry(
-            search,
-            textvariable=self.query,
-            width=14,
-            font=(FONT, 10),
-            bg=WHITE,
-            fg=INK,
-            relief="flat",
-        ).pack(side="right", padx=(0, 5), pady=5)
-        self.query.trace_add("write", lambda *_: self.render())
-        self.status = label(main, "Ready", 9, MUTED)
-        self.status.pack(side="bottom", fill="x", pady=(9, 0))
-        split = tk.PanedWindow(
+        foot = tk.Frame(main, bg=BG)
+        foot.pack(side="bottom", fill="x", pady=(9, 0))
+        self.status = label(foot, "Reading local files…", 12, MUTED)
+        self.status.pack(side="left")
+        self.footnote = label(foot, "", 12, MUTED)
+        self.footnote.pack(side="right")
+        self.split = tk.PanedWindow(
             main,
             orient="vertical",
-            sashwidth=7,
+            sashwidth=14,
+            sashrelief="flat",
             bg=BG,
             bd=0,
             showhandle=False,
-            relief="flat",
         )
-        split.pack(fill="both", expand=True)
-        top = tk.Frame(split, bg=WHITE, highlightbackground=LINE, highlightthickness=1)
-        bottom = tk.Frame(split, bg=WHITE, highlightbackground=LINE, highlightthickness=1)
-        split.add(top, minsize=95, stretch="always")
-        split.add(bottom, minsize=112, height=210, stretch="always")
-        style = ttk.Style(root)
-        style.theme_use("clam")
-        style.configure(
-            "Treeview",
-            font=(FONT, 10),
-            rowheight=35,
-            background=WHITE,
-            fieldbackground=WHITE,
-            foreground=INK,
-            borderwidth=0,
-        )
-        style.configure(
-            "Treeview.Heading",
-            background="#e7edf3",
-            foreground=MUTED,
-            relief="flat",
-            borderwidth=0,
-            padding=(6, 7),
-            font=(FONT, 9, "bold"),
-        )
-        style.map(
-            "Treeview",
-            background=[("selected", "#d8f5ed")],
-            foreground=[("selected", "#07574b")],
-        )
-        self.tree = ttk.Treeview(
-            top,
-            columns=("a", "b", "c", "d"),
-            show="headings",
-            selectmode="browse",
-            height=6,
-        )
-        for c, width in zip("abcd", (150, 170, 140, 126), strict=False):
-            self.tree.column(c, width=width, minwidth=58)
-        scroll = ttk.Scrollbar(top, command=self.tree.yview)
-        self.tree.configure(yscrollcommand=scroll.set)
-        scroll.pack(side="right", fill="y")
-        self.tree.pack(fill="both", expand=True)
-        self.tree.tag_configure("warn", foreground=ORANGE)
-        self.tree.bind("<<TreeviewSelect>>", self.detail)
-        band = tk.Frame(bottom, bg=WHITE)
-        band.pack(fill="x", padx=14, pady=(7, 3))
-        self.heading = label(band, "Evidence", 11, INK, "bold")
-        self.heading.pack(side="left")
-        self.act = button(band, "", self.action, "#def5ef", GREEN)
-        self.act.config(pady=3)
-        scroll = ttk.Scrollbar(bottom)
-        scroll.pack(side="right", fill="y")
-        self.text = tk.Text(
-            bottom,
-            wrap="word",
-            font=("Consolas", 10),
+        self.split.pack(fill="both", expand=True, pady=(17, 0))
+        self.table, main_table = rounded(self.split)
+        self.details, details = rounded(self.split)
+        self.split.add(self.table, minsize=159, stretch="always")
+        self.split.add(self.details, minsize=110, height=193, stretch="never")
+        toolbar = tk.Frame(main_table, bg=WHITE, height=61)
+        toolbar.pack(fill="x", padx=18)
+        toolbar.pack_propagate(False)
+        self.tab_labels = {}
+        self.tab_line = {}
+        self.section = label(toolbar, "", 17, INK, True)
+        for t in self.tabs[:3]:
+            holder = tk.Frame(toolbar, bg=WHITE, cursor="hand2")
+            tag = label(holder, t, 14, MUTED, True, cursor="hand2")
+            tag.pack(padx=5, pady=(18, 16))
+            rule = tk.Frame(holder, bg=WHITE, height=3)
+            rule.pack(side="bottom", fill="x")
+            self.tab_labels[t] = tag
+            self.tab_line[t] = rule
+            for obj in [holder, tag, rule]:
+                obj.bind("<Button-1>", lambda e, k=t: self.select(k))
+        for n, t in enumerate(self.tabs):
+            root.bind(f"<Control-Key-{n + 1}>", lambda e, k=t: self.select(k))
+        box, field = rounded(toolbar, r=8, px=9, py=6)
+        box.pack(side="right", pady=11)
+        label(field, "", image=icon(root, "search", 17, FAINT)).pack(side="left", padx=(1, 6))
+        self.search = tk.Entry(
+            field,
+            textvariable=self.query,
             bg=WHITE,
-            fg="#334965",
-            height=6,
+            fg=INK,
+            font=face(13),
             relief="flat",
-            padx=13,
-            pady=5,
-            yscrollcommand=scroll.set,
+            bd=0,
+            width=18,
+            insertbackground=ACCENT,
         )
-        scroll.config(command=self.text.yview)
-        self.text.pack(fill="both", expand=True, pady=(0, 5))
-        self.open_demo()
+        self.search.pack(side="left")
+        self.hint = label(field, "Filter results", 13, MUTED, cursor="xterm")
+        self.hint.bind("<Button-1>", self.focus_search)
+        self.search.bind("<FocusIn>", lambda e: self.hint.place_forget())
+        self.search.bind("<FocusOut>", lambda _: self.search_hint())
+        self.search.bind("<Return>", lambda _: self.tree.body.focus_set())
+        self.clear = label(field, "", image=icon(root, "close", 15, MUTED), cursor="hand2")
+        self.clear.pack(side="left", padx=(5, 0))
+        self.clear.bind("<Button-1>", lambda _: self.query.set(""))
+        line(main_table).pack(fill="x")
+        self.tree = Results(main_table, self.detail)
+        self.tree.pack(fill="both", expand=True, pady=(0, 9))
+        band = tk.Frame(details, bg=WHITE)
+        band.pack(fill="x", padx=19, pady=(11, 7))
+        self.heading = label(band, "Details", 16, INK, True)
+        self.heading.pack(side="left")
+        self.more = Button(
+            band, "Full details", self.show_details, "details", "quiet", height=31, size=13
+        )
+        self.more.pack(side="right")
+        self.act = Button(band, "", self.action, kind="tinted", height=31, size=13)
+        self.text = tk.Text(
+            details,
+            wrap="word",
+            bg=WHITE,
+            fg=MID,
+            bd=0,
+            highlightthickness=0,
+            font=face(14),
+            height=3,
+            width=12,
+            spacing1=2,
+            spacing3=3,
+            padx=0,
+            pady=0,
+            selectbackground="#ddd6ff",
+            selectforeground=INK,
+        )
+        self.scroll = ttk.Scrollbar(details, command=self.text.yview)
+        self.text.configure(yscrollcommand=self.text_scroll)
+        self.text.pack(fill="both", expand=True, padx=(20, 16), pady=(0, 13))
+        for tag, fg, style in [
+            ("muted", MUTED, face(13)),
+            ("em", INK, face(14, True)),
+            ("code", MID, face(13, mono=True)),
+            ("ok", GREEN, face(13, True)),
+            ("warn", AMBER, face(13, True)),
+            ("danger", RED, face(13, True)),
+            ("path", DEEP, face(13, mono=True)),
+        ]:
+            self.text.tag_configure(tag, foreground=fg, font=style)
+        self.text.tag_configure(
+            "cut", foreground=RED, background=ROSE, font=face(13, mono=True)
+        )
+        self.text.tag_configure(
+            "added", foreground=GREEN, background=MINT, font=face(13, mono=True)
+        )
+        self.text.tag_configure("spacing", spacing1=6)
+        self.win.bind("<Configure>", self.resize, add="+")
+        self.dimensions = None
+
+    def resize(self, e):
+        if e.widget != self.win or self.dimensions == (e.width, e.height):
+            return
+        self.dimensions = e.width, e.height
+        compact = e.height < 725
+        self.side.pack_configure(pady=10 if compact else 18)
+        for btn in self.path_btn.values():
+            btn.configure(height=47 if compact else 54)
+        self.export_btn.config(text="Export" if e.width < 1100 else "Export JSON")
+        self.split.paneconfigure(self.details, height=149 if compact else 182)
+        for card in self.cards:
+            card.configure(height=69 if compact else 86)
+        self.search.config(width=13 if e.width < 1100 else 18)
+        self.sync_subtitle()
+
+    def sync_subtitle(self):
+        if not self.job:
+            return
+        r = self.job.report
+        mode = "Sample workspace   /   Read only" if self.demo else str(self.job.current.root)
+        if not self.demo and protected(self.job.current.root):
+            mode = "Managed   /   Read only    ·    " + mode
+        caption = f"{mode}     ·     {r['installed']} installed"
+        if self.repair_mode:
+            s = r["repair_summary"]
+            caption = f"Health  {s['before']} → {s['after']}   ·   {len(s['added'])} additions   ·   {len(s['unavailable'])} unavailable   ·   {s['source']}"
+        self.subtitle.config(
+            text=fit(self.win, caption, face(14), max(635, self.win.winfo_width() - 300))
+        )
+
+    def text_scroll(self, first, last):
+        if float(first) > 0 or float(last) < 1:
+            if not self.scroll.winfo_manager():
+                self.scroll.pack(
+                    side="right", fill="y", padx=(0, 6), pady=(0, 14), before=self.text
+                )
+        else:
+            self.scroll.pack_forget()
+        self.scroll.set(first, last)
+
+    def focus_search(self, event=None):
+        self.hint.place_forget()
+        self.search.focus_set()
+        self.search.selection_range(0, "end")
+        return "break"
+
+    def search_hint(self):
+        if not self.query.get() and self.win.focus_get() != self.search:
+            self.hint.place(in_=self.search, x=0, y=0, relheight=1)
+            self.hint.lift()
+        else:
+            self.hint.place_forget()
+        self.clear.config(
+            image=icon(self.win, "close", 15, MUTED if self.query.get() else WHITE)
+        )
+
+    def show_details(self):
+        if not self.raw:
+            return
+        self.popup(self.heading["text"], self.raw)
+
+    def model_info(self):
+        if self.job:
+            a = self.job.report["analysis"]
+            self.popup(
+                "Local analysis",
+                f"{a['engine']}\n\n{a['directives']} instructions\n{a['model_pairs']} pairs scored by AI\n{a['grouped_repeats']} repeated pairs grouped\n{a['unchecked']} pairs need AI\n\n{a['warning']}",
+            )
+
+    def health(self):
+        if not self.job:
+            return
+        r = self.job.report
+        scores = r["health"]
+        desc = [
+            f"−{v['points']}     {v['reason']}    /    {v['target']}"
+            for v in scores["deductions"]
+        ]
+        body = ("\n".join(desc) or "No deductions.") + "\n\n" + scores["scope"]
+        if r["skipped"]:
+            body += f"\n\nExcluded entries ({len(r['skipped'])})\n" + "\n".join(
+                f"{s['path']}   /   {s['reason']}" for s in r["skipped"]
+            )
+        self.popup("Health score", body)
+
+    def popup(self, heading, body):
+        win = tk.Toplevel(self.win)
+        win.title("SkillHub Replay")
+        win.geometry("780x395")
+        win.minsize(520, 270)
+        win.config(bg=BG)
+        win.transient(self.win)
+        win.bind("<Escape>", lambda _: win.destroy())
+        head = tk.Frame(win, bg=BG)
+        head.pack(fill="x", padx=22, pady=17)
+        label(head, heading, 19, INK, True).pack(side="left")
+
+        def copy():
+            self.win.clipboard_clear()
+            self.win.clipboard_append(body)
+            copy_btn.config(text="Copied")
+
+        copy_btn = Button(head, "Copy", copy, "copy", height=34)
+        copy_btn.pack(side="right")
+        outer, area = rounded(win, px=15, py=14)
+        outer.pack(fill="both", expand=True, padx=22, pady=(0, 22))
+        view = tk.Text(
+            area,
+            bg=WHITE,
+            fg=MID,
+            font=face(14, mono=True),
+            wrap="word",
+            padx=3,
+            spacing3=6,
+            bd=0,
+            highlightthickness=0,
+        )
+        sb = ttk.Scrollbar(area, command=view.yview)
+        sb.pack(side="right", fill="y")
+        view.config(yscrollcommand=sb.set)
+        view.pack(fill="both", expand=True)
+        view.insert("end", body)
+        view.config(state="disabled")
+        return win
 
     def graph(self):
         if not self.job or self.busy:
@@ -344,6 +478,8 @@ class App:
         self.run(lambda: scan_all(ai), done)
 
     def open_root(self, path):
+        if self.busy:
+            return
         self.demo = False
         self.paths = {"root": path}
         self.reset()
@@ -414,7 +550,16 @@ class App:
         if self.busy:
             return
         if self.demo and k != "root":
-            messagebox.showinfo("Sample workspace", "Choose your installed collection first.")
+            if clear:
+                return
+            root = filedialog.askdirectory(
+                title="Choose your installed collection first", mustexist=True
+            )
+            if not root:
+                return
+            self.paths = {"root": root}
+            self.demo = False
+            self.reset()
             return
         if not clear:
             path = filedialog.askdirectory(title="Choose " + k + " folder", mustexist=True)
@@ -432,6 +577,7 @@ class App:
     def run(self, fn, done):
         self.busy = True
         self.apply_btn.config(state="disabled")
+        self.footnote.config(text="Working…", fg=ACCENT)
         self.win.config(cursor="watch")
         self.win.protocol(
             "WM_DELETE_WINDOW",
@@ -466,6 +612,7 @@ class App:
                 self.render()
                 self.status.config(text="Operation stopped. Check your folders, then rescan.")
                 self.subtitle.config(text="No current preview")
+                self.footnote.config(text="Scan stopped", fg=RED)
                 for card in self.cards:
                     card.config(text="–")
                 messagebox.showerror("Replay", val)
@@ -479,7 +626,7 @@ class App:
         for k, b in self.path_btn.items():
             val = self.paths.get(k)
             short = (val if self.demo else Path(val).name or val) if val else "+  Choose folder"
-            b.config(text=short if len(short) < 24 else "…" + short[-22:])
+            b.config(text=short if val else "", sample=self.demo)
         self.status.config(text="Reading local files…")
         ai = self.ai.get()
 
@@ -514,12 +661,8 @@ class App:
             if r["changes"]
             else "Collection audit"
         )
-        path = "Sample workspace   /   Read only" if self.demo else str(self.job.current.root)
-        if len(path) > 72:
-            path = "…" + path[-71:]
-        self.subtitle.config(text=f"{path}     •     {r['installed']} installed")
         self.model_label.config(
-            text=a["warning"]
+            text=("Model unavailable · Rules only" if a["warning"] else "")
             or f"{a['engine']}  ·  {a['compared']} pair{'s' if a['compared'] != 1 else ''}"
             + ("  ·  limited" if a["truncated"] else "")
             + (f"  ·  {a['unchecked']} need AI" if a["unchecked"] else "")
@@ -527,14 +670,35 @@ class App:
         count = len(r["issues"]) + len(a["findings"]) + len(r["blocked"])
         for card, num in zip(
             self.cards,
-            [r["projected"], len(r["changes"]), len(r["impacted"]), count],
+            [
+                r["health"]["score"] if r["health"]["score"] is not None else "–",
+                r["projected"],
+                len(r["changes"]),
+                count,
+            ],
             strict=False,
         ):
             card.config(text=str(num))
         readonly = self.demo or protected(self.job.current.root)
         allow = not (readonly or r["blocked"] or not r["changes"])
-        self.repair_btn.pack_forget()
-        self.undo_btn.pack_forget()
+        for widget in self.actions.winfo_children():
+            widget.pack_forget()
+        self.open_sample.pack_forget()
+        self.reset_btn.pack_forget()
+        if self.demo and self.local:
+            self.quick_btn.pack(side="right", padx=(8, 0))
+        elif allow or (not readonly and r["changes"]):
+            self.apply_btn.pack(side="right", padx=(8, 0))
+        if not self.demo:
+            self.open_sample.pack(side="left")
+            if (
+                self.restore_id
+                or self.repair_mode
+                or self.removed
+                or self.paths.get("source")
+                or self.paths.get("baseline")
+            ):
+                self.reset_btn.pack(side="right")
         if (
             not readonly
             and not self.restore_id
@@ -546,18 +710,18 @@ class App:
                 self.repair_btn.pack(side="right", padx=6)
             if any(m["action"] != "incomplete" for m in self.snapshots):
                 self.undo_btn.pack(side="right", padx=2)
-        score = r["health"]["score"]
-        self.subtitle.config(
-            text=f"Health  {score if score is not None else '—'}/100     •     {r['installed']} installed     •     "
-            + path
-            + ("   •   Managed / read only" if readonly and not self.demo else "")
-        )
+        self.export_btn.pack(side="right", padx=(8, 0))
+        self.refresh_btn.pack(side="right")
         if self.repair_mode:
-            summary = r["repair_summary"]
             self.title.config(text="Repair preview")
-            self.subtitle.config(
-                text=f"Health  {summary['before']} → {summary['after']} / 100    •    {len(summary['added'])} additions    •    {len(summary['unavailable'])} unavailable    •    {summary['source'][:55]}"
-            )
+        self.cards[1].title = "Projected skills" if r["changes"] else "Installed skills"
+        self.cards[1].render()
+        for k, value in [
+            ("Links", len(r["edges"])),
+            ("Changes", sum(len(x["files"]) for x in r["changes"])),
+            ("Impact", len(r["impacted"])),
+        ]:
+            self.tab_labels[k].config(text=f"{k}   {value}")
         self.apply_btn.config(
             state="normal" if allow else "disabled",
             text="Restore"
@@ -566,6 +730,7 @@ class App:
             if self.repair_mode
             else "Apply plan",
         )
+        self.sync_subtitle()
         self.render()
 
     def select(self, t):
@@ -672,55 +837,174 @@ class App:
                 )
 
     def render(self):
-        for key, b in self.tabs.items():
-            b.config(
-                bg=NAV if self.tab == key else BG,
-                fg=WHITE if self.tab == key else MUTED,
+        self.search_hint()
+        main = self.tab in self.tabs[:3]
+        active = "Links" if main else self.tab
+        for key, b in self.nav.items():
+            b.on = active == key
+            b.badge = (
+                self.cards[-1]["text"]
+                if key == "Review" and self.cards[-1]["text"] not in ("0", "–")
+                else ""
             )
+            b.paint()
+        self.section.pack_forget()
+        for key, tag in self.tab_labels.items():
+            tag.master.pack_forget()
+            if main:
+                tag.master.pack(side="left", fill="y", padx=(0, 17))
+                selected = key == self.tab
+                tag.config(fg=ACCENT if selected else MUTED)
+                self.tab_line[key].config(bg=ACCENT if selected else WHITE)
+        if not main:
+            self.section.config(
+                text={
+                    "History": "Restore points",
+                    "Skills": "Skill inventory",
+                    "Review": "Review queue",
+                }[self.tab]
+            )
+            self.section.pack(side="left")
         cols = {
-            "Links": ["Caller", "Reads", "Link type", "Result"],
+            "Links": ["Caller", "Reads", "Link type", "Status"],
             "Changes": ["Skill", "File", "Plan", "File action"],
             "Impact": ["Affected", "Depends on", "Distance", "Hops"],
             "Skills": ["Folder", "Skill name", "Files", "State"],
             "Review": ["Category", "Location", "Details / peer", "Priority"],
             "History": ["UTC time", "Folders", "Operation", "Snapshot"],
         }
-        for c, title in zip("abcd", cols[self.tab], strict=False):
-            self.tree.heading(c, text=title, anchor="w")
-        self.tree.delete(*self.tree.get_children())
         self.visible = []
-        q = self.query.get().strip().lower()
+        rows = []
+        q = self.query.get().strip().casefold()
         for values, data, warn in self.rows():
-            if q and q not in " ".join(map(str, values)).lower():
+            if q and q not in " ".join(map(str, values)).casefold():
                 continue
-            self.tree.insert(
-                "",
-                "end",
-                iid=str(len(self.visible)),
-                values=values,
-                tags=("warn" if warn else "normal",),
-            )
             self.visible.append(data)
-        if self.visible:
-            self.tree.selection_set("0")
-            self.tree.focus("0")
+            rows.append((values, warn))
+        empty = (
+            "No results for this filter"
+            if q
+            else {
+                "Links": "No cross-skill links found",
+                "Changes": "No pending file changes",
+                "Impact": "No affected skills",
+                "Review": "Nothing to review",
+                "Skills": "No skills in this folder",
+                "History": "No restore points yet",
+            }[self.tab]
+        )
+        self.tree.set_rows(self.tab, cols[self.tab], rows, empty)
         self.detail()
-        if self.job:
+        if self.job and not self.busy:
             r = self.job.report
-            msg = (
-                "Blocked   •   Open Review"
-                if r["blocked"]
-                else "Preview only   •   Files unchanged"
-            )
+            msg = "Blocked   ·   See Review" if r["blocked"] else "No files changed"
             if self.restore_id:
-                msg = "Restoring " + self.restore_id[:10] + "   •   Preview only"
+                msg = "Restoring " + self.restore_id[:10] + "   ·   Preview only"
+            n = len(rows)
             self.status.config(
-                text=f"{len(self.visible)} rows     /     {len(r['skipped'])} excluded     /     {msg}"
+                text=f"{n} {'result' if n == 1 else 'results'}    ·    {len(r['skipped'])} excluded"
             )
+            self.footnote.config(text=msg, fg=AMBER if r["blocked"] else MUTED)
 
     def current(self):
-        ids = self.tree.selection()
-        return self.visible[int(ids[0])] if ids else None
+        i = self.tree.index
+        return self.visible[i] if 0 <= i < len(self.visible) else None
+
+    def display(self, heading, body, v, act):
+        self.heading.config(text=heading)
+        self.raw = body if v is not None else ""
+        self.act.pack_forget()
+        self.more.pack_forget()
+        if v is not None:
+            self.more.pack(side="right")
+        if act:
+            self.act.config(text=act)
+            self.act.pack(side="right", padx=5)
+        t = self.text
+        t.config(state="normal")
+        t.delete("1.0", "end")
+        if v is not None and self.tab == "Links":
+            t.insert("end", v["caller"] + "/" + v["file"] + ":" + str(v["line"]), "path")
+            t.insert("end", "    →    ", "muted")
+            t.insert("end", v["link"] + "\n", "code")
+            status = v["status"]
+            why = {
+                "changed": "The link still opens, but its target has changed.",
+                "new": "This link will be added to the collection.",
+                "repaired": "The target will be available again.",
+                "missing": "The target skill is missing from this collection.",
+                "broken": "The target will no longer be available.",
+                "outside": "This link points outside the selected collection.",
+                "resources changed": "Supporting files have changed.",
+                "resolved": "The target is available in this collection.",
+            }.get(status, status)
+            t.insert("end", why + "  ", ("em", "spacing"))
+            check = {
+                "match": "Matches the expected file.",
+                "different": "Differs from the expected file.",
+                "renamed copy": "Matches after renaming.",
+                "unknown": "No reference copy.",
+            }[v["verification"]]
+            t.insert(
+                "end", check + "\n", "warn" if v["verification"] == "different" else "muted"
+            )
+            if status == "missing":
+                row = next(
+                    (r for r in self.job.report["repairs"] if r["target"] == v["target"]), None
+                )
+                if row:
+                    t.insert(
+                        "end",
+                        row["suggestion"] + " " + (row["source"] or ""),
+                        ("muted", "spacing"),
+                    )
+            else:
+                for name in ["before", "after", "expected"]:
+                    item = v[name]
+                    value = (item or {}).get("sha256")
+                    t.insert("end", name.title() + "   ", ("muted", "spacing"))
+                    t.insert("end", ((value[:10] + "…") if value else "—") + "       ", "code")
+        elif self.tab == "Changes" and v:
+            c, f = v
+            t.insert("end", c["folder"] + "/" + f["file"] + "\n", "path")
+            patch = diff_text(self.job, c["folder"], f["file"])
+            for row in patch.splitlines():
+                t.insert(
+                    "end",
+                    row + "\n",
+                    "added"
+                    if row.startswith("+")
+                    else "cut"
+                    if row.startswith("-")
+                    else "code",
+                )
+        elif self.tab == "Impact" and v:
+            t.insert("end", "   →   ".join(v["chain"]) + "\n", "path")
+            t.insert(
+                "end",
+                "Each skill reads the next one in this chain. Open Links for details.",
+                "muted",
+            )
+        elif self.tab == "Skills" and v:
+            t.insert("end", v.folder + "\n", "path")
+            t.insert("end", v.info()["description"] + "\n")
+            t.insert("end", f"{len(v.files)} files    ·    SHA-256   {v.hash[:16]}…", "muted")
+        elif self.tab == "Review" and isinstance(v, dict):
+            title, _, rest = body.partition("\n")
+            t.insert("end", title + "\n", "em")
+            if "NLI scores" in rest:
+                score, _, _ = rest.partition("\n")
+                for k in ("a", "b"):
+                    x = v[k]
+                    t.insert("end", f"{k.upper()}   {x['folder']}:{x['line']}     ", "path")
+                    t.insert("end", x["text"] + "\n")
+                t.insert("end", score, "muted")
+            else:
+                t.insert("end", rest)
+        else:
+            t.insert("end", body)
+        t.config(state="disabled")
+        t.yview_moveto(0)
 
     def detail(self, event=None):
         v = self.current()
@@ -736,7 +1020,7 @@ class App:
                 "Impact": "No referencing skill was found for this selection.",
             }.get(t, "Clear the filter or choose a different view.")
         elif t == "Links":
-            heading = "Link evidence"
+            heading = "Link details"
             body = f"{v['caller']}/{v['file']}:{v['line']}   →   {v['link']}\nExpected source: {v['expected_from']}   /   {v['verification']}   •   {v['status']}\n"
             for k in ("before", "after", "expected"):
                 d = v[k]
@@ -805,15 +1089,7 @@ class App:
             body = v["time"] + "\n" + v["id"] + "\n" + ", ".join(v["folders"])
             if v["action"] != "incomplete":
                 act = "Preview restore"
-        self.heading.config(text=heading)
-        self.act.pack_forget()
-        if act:
-            self.act.config(text=act)
-            self.act.pack(side="right")
-        self.text.config(state="normal")
-        self.text.delete("1.0", "end")
-        self.text.insert("1.0", body)
-        self.text.config(state="disabled")
+        self.display(heading, body, v, act)
 
     def action(self):
         v = self.current()

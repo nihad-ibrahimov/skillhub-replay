@@ -12,15 +12,23 @@ On Windows, run **Start.cmd**. The local build opens the packaged desktop app. A
 
 The desktop opens a read-only sample. Select the **publish → brief** row under **Links**. The incoming brief changes an instruction about uploading a report. **Changes** shows the Markdown patch and two supporting file changes. **Impact** shows how archive depends on publish. **Review** shows the two conflicting lines. Open **Dependency map** to explore callers and targets.
 
-## Conflict review in 0.3
+## Navigate the workspace
+
+Use **Overview** for links, changes and impact. **Skills**, **Review** and **History** each open a separate list. Select a row for a summary, then open **Full details** for complete paths, hashes or evidence.
+
+Press **Ctrl+F** to filter the current list and **Esc** to clear the filter. Use the arrow keys in the list to move between rows. **Ctrl+R** rescans the selected folders.
+
+![Sample dependency map for the publish skill](docs/map.png)
+
+## Conflict review
 
 When local AI is enabled, Replay checks implied requirements and conflicting language requests for the same output. It considers the section hierarchy, bold list labels, explicit conditions and product versions. For example, an instruction that a release note is mandatory can conflict with an instruction prohibiting its creation. An existing release note might satisfy both. Review the two source locations before deciding.
 
-**Review → Conflict** shows the decision method, the two directional NLI scores and the original lines. A repeated pair is scored once with a representative location and occurrence count. Without the model, explicit rules still work. The **need AI** count identifies candidates that could not be scored. Enable **Local AI analysis** in the portable app, or run **python -m replay model** before using **--ai** from a source checkout.
+**Review → Conflict** shows the decision method, the two directional NLI scores and the original lines. A repeated pair is scored once with a representative location and occurrence count. Without the model, explicit rules still work. The **need AI** count identifies candidates that could not be scored. Enable **Local AI** in the portable app, or run **python -m replay model** before using **--ai** from a source checkout.
 
 ## System health and repairs
 
-Choose **Scan all** to inspect standard user-level skill directories and the Codex and Claude plugin caches. Select a collection to see deductions, folder-level checks, and cross-collection conflict evidence. A cache can contain inactive versions. Open a collection to inspect individual edges. Managed caches and the Codex system directory are read-only. Add custom paths with the CLI or select an installed collection manually.
+Choose **Scan all folders** to inspect standard user-level skill directories and the Codex and Claude plugin caches. Select a collection to see deductions, folder-level checks, and cross-collection conflict evidence. A cache can contain inactive versions. Open a collection to inspect individual edges. Managed caches and the Codex system directory are read-only. Add custom paths with the CLI or select an installed collection manually.
 
 Each static health score starts at 100. An unresolved optional target costs 5 points, or 20 if required by any caller. Each mismatched reference target and invalid header costs 10. Each write blocker costs 15. The minimum is zero. A repeated link to the same missing target in a collection is counted only once. AI findings, unknown provenance, inactive copies and duplicate names are advisory. Read errors are displayed separately. Empty collections have no score. The score describes only the checks performed.
 
@@ -30,10 +38,10 @@ Review the additional dependencies and any scripts. **Apply repair** adds missin
 
 ## Inspect your collection
 
-1. **My skills** opens the first available local collection in the order Codex, Agents, Claude, Cursor. Or choose **Installed collection** and select the folder containing skill directories.
+1. **My skills** opens the first available local collection in the order Codex, Agents, Claude, Cursor. Or choose **Installed skills** and select the folder containing skill directories.
 2. Choose **Incoming skills** for a single package or a local collection. The preview uses the last directory name as the installation name. Each incoming package replaces the entire matching directory, including obsolete files. Use the CLI for a subset.
 3. Optionally select a **Trusted baseline** with the original directory layout. Compare caller, target and digest under **Links**. Mark a deliberate alternative with **Accept for this session**. A changed caller or target invalidates that acceptance.
-4. To preview an uninstall, select an installed folder under **Skills** and choose **Preview removal**. Inspect **Impact** and **Links**. **Reset preview** clears pending operations.
+4. To preview an uninstall, select an installed folder under **Skills** and choose **Preview removal**. Inspect **Impact** and **Links**. **Reset** clears pending operations.
 5. **Apply plan** requires a separate confirmation. Review the full file list and any risks first. **History → Preview restore → Restore** reverses a completed transaction if the affected folders still match. Every restore also creates a restore point.
 
 Local scanning and inference require no network. JSON reports may include file names, descriptions, rule excerpts and optional patches. Keep sensitive reports private. Scanning never executes skill scripts. Installing a package may make it available to an agent that executes scripts later.
@@ -106,4 +114,4 @@ Replay attempts rollback after a normal error. Multiple directory renames are no
 .\tools\build.ps1
 ```
 
-The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [validation notes](docs/VALIDATION-0.3.md) for results and scope.
+The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [the 0.3 engine validation notes](docs/VALIDATION-0.3.md) for results and scope.

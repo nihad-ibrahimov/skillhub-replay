@@ -8,7 +8,7 @@ if exist "dist\SkillHubReplay\SkillHubReplay.exe" (
 if not exist ".venv\Scripts\python.exe" (
     py -3.12 -m venv .venv || goto fail
 )
-".venv\Scripts\python.exe" -c "import yaml" >nul 2>&1
+".venv\Scripts\python.exe" -c "import yaml, PIL.ImageTk" >nul 2>&1
 if errorlevel 1 (
     ".venv\Scripts\python.exe" -m pip install -r requirements.txt || goto fail
 )
