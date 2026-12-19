@@ -5,6 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from math import log
 
+from .concepts import concepts, speech_direction
 from .conflicts import MODELS
 from .inventory import Problem, digest
 
@@ -133,9 +134,20 @@ def terms(value):
     return {w for w in re.findall(r"\w+", value.lower()) if len(w) > 1 and w not in STOP}
 
 
+def path_only(pkg):
+    """Some archives store a symbolic link as a single relative path.
+
+    Never follow a link or use its path as a description of the skill.
+    """
+    if pkg.meta.get("description"):
+        return False
+    body = pkg.docs.get("SKILL.md", "").strip()
+    return bool(re.fullmatch(r"(?:\.\.?[/\\])+[^\r\n]+\.md", body, re.I))
+
+
 def summary(pkg):
     desc = str(pkg.meta.get("description", "")).strip()[:620]
-    if not desc:
+    if not desc and not path_only(pkg):
         desc = " ".join(pkg.docs.get("SKILL.md", "").splitlines()[pkg.start :])[:360]
     return pkg.name[:100].replace("-", " ") + ". " + desc
 
@@ -203,6 +215,20 @@ LANGUAGES = {
     "swift": "swift",
     "ruby": "ruby",
     "scala": "scala",
+}
+
+
+PLATFORMS = {
+    "android",
+    "ios",
+    "linux",
+    "windows",
+    "macos",
+    "electron",
+    "flutter",
+    "unity",
+    "react",
+    "unreal",
 }
 
 
@@ -353,12 +379,25 @@ class Index:
     def rank(self, items, task):
         if not items or not task.strip():
             return []
-        hints = set(cues(task))
+        raw = normalized(task)
+        literal = set(raw.split())
+        extra = concepts(raw, self.vocabulary)
+        direction = speech_direction(raw)
+        if direction and (
+            "transcription" not in self.vocabulary or direction == "text to speech"
+        ):
+            extra.update(terms(direction) & self.vocabulary)
+        hints = set(cues(task)) | extra
+        if "postmortem" in extra:
+            hints.discard("debugging")
+        if "database" in literal and "latency" in literal:
+            hints.discard("performance")
         if "upgrading" in hints:
             hints.difference_update({"migrate", "migration"})
+        if "oncall" in hints:
+            hints.difference_update({"call", "summary"})
         if "migrate" in hints:
             hints.difference_update({"otp", "send", "verification"})
-        literal = set(normalized(task).split())
         # Strip conversational lead-ins only for retrieval. The cross-encoder
         # still sees the complete request, including qualifiers and negation.
         short = (
@@ -372,7 +411,6 @@ class Index:
         )
         query = " ".join([*sorted(hints), enrich(short)])
         tokens = terms(query)
-        raw = normalized(task)
         requested = languages(task)
         action = intent(task) or intent(query)
         weights = {
@@ -400,6 +438,10 @@ class Index:
                 task.strip().lower().strip("$") == p.name.strip().lower()
                 or "$" + p.name.lower() in task.lower().split()
             )
+            if path_only(p) and not (
+                direct or explicit or (title_words and title_words <= tokens)
+            ):
+                continue
             specific = hints & title_words
             cosine = float(self.vectors[idx] @ vector) if vector is not None else 0
             if (
@@ -414,7 +456,7 @@ class Index:
             if not (
                 direct
                 or explicit
-                or cosine >= (0.35 if questions else 0.42)
+                or cosine >= (0.32 if questions else 0.35)
                 or (aligned and cosine >= 0.35)
                 or shared
                 and (cosine >= 0.24 or lexical >= 0.28 or coverage >= 0.5)
@@ -430,6 +472,25 @@ class Index:
                 continue
             score = 0.66 * cosine + 0.26 * lexical if vector is not None else 0.70 * lexical
             score += 0.115 * coverage + 0.024 * min(max(len(shared) - 1, 0), 3)
+            if direction and title == direction:
+                score += 0.46
+            elif (
+                direction
+                and not title_match(direction, title)
+                and ("text to speech" in title or "speech to text" in title)
+            ):
+                score -= 0.32
+            if len(title_words) == 1 and title_words == hints:
+                score += 0.13
+            if extra & title_words:
+                score += 0.095
+            # Avoid favoring platform-specific SDK variants without a platform request.
+            if (
+                "sdk" in hits
+                and title_words & PLATFORMS
+                and not title_words & PLATFORMS & literal
+            ):
+                score -= 0.17
             if specific:
                 score += min(0.25, 0.135 * len(specific))
                 if (title_words & literal) - hints:
@@ -440,7 +501,7 @@ class Index:
                 score += 0.14 if title.split()[-2] in literal else -0.10
             if len(hits) > 1:
                 score += 0.035 * min(3, len(hits) - 1)
-            if "skill" in raw.split() and "skill" in title.split():
+            if "skill" in literal and "skill" in title.split():
                 score += 0.09
             if aligned:
                 score += 0.075
@@ -452,6 +513,7 @@ class Index:
                 score -= 0.055
             if explicit:
                 score += 0.15 if len(title_words) > 1 else 0.08
+
             if requested and (supported := languages(p.name)):
                 score += 0.10 if requested & supported else -0.14
             matches.append(
@@ -490,6 +552,18 @@ class Index:
                         m["relevance"] = round(float(rel), 3)
                     strength = 0.34 if questions else 0.22
                     m["priority"] = (direct, (1 - strength) * base + strength * float(rel or 0))
+                # Drop a weak lexical coincidence only when both models agree.
+                # Never suppress an explicitly requested skill or a title match.
+                matches = [
+                    m
+                    for m in matches
+                    if m["priority"][0]
+                    or m["semantic"] >= 0.30
+                    or m["relevance"] is None
+                    or m["relevance"] >= 0.04
+                    or m["concepts"]
+                    or title_match(normalized(items[m["folder"]].name), raw)
+                ]
                 matches.sort(key=order)
         for match in matches:
             direct, score = match.pop("priority")
@@ -500,7 +574,7 @@ class Index:
         # package copies without parent-relative links in the indexed Markdown.
         selected = []
         seen = {}
-        cutoff = min(matches[0]["score"] * 0.65, 0.43)
+        cutoff = min(matches[0]["score"] * 0.48, 0.36)
         for match in matches:
             if match["score"] < cutoff:
                 break

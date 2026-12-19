@@ -79,6 +79,25 @@ BLIND = {
 }
 
 
+HOLDOUT = {
+    "web16": [
+        "laravel_boost",
+        "supabase_agent-skills",
+        "vercel-labs_agent-skills",
+        "cloudflare_skills",
+        "czlonkowski_n8n-skills",
+    ],
+    "business16": ["alirezarezvani_claude-skills"],
+    "makers16": [
+        "anthropics_claude-plugins-official",
+        "apify_agent-skills",
+        "langfuse_skills",
+        "vercel-labs_skills",
+        "github_copilot-plugins",
+    ],
+}
+
+
 def load(group, cache):
     items = {}
     labels = {}
@@ -96,8 +115,13 @@ def load(group, cache):
             ).items.items():
                 items[name + "/" + k] = pkg
                 labels[name + "/" + k] = k.split("/")[-1]
-    unique = group in BLIND or group in FIELD or (group in FRESH and group != "rephrased")
-    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | BLIND | GROUPS)[group]:
+    unique = (
+        group in HOLDOUT
+        or group in BLIND
+        or group in FIELD
+        or (group in FRESH and group != "rephrased")
+    )
+    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT | GROUPS)[group]:
         _, _, docs = json.loads((cache / (repo + ".json")).read_text("utf-8"))
         # Plugin and standalone copies can share a folder label. Prefer the
         # standalone file so the new catalogs have one candidate per label.
@@ -148,8 +172,8 @@ def evaluate(group, cache, ai):
         filename = "rephrased.psv" if group == "rephrased" else "everyday.psv"
     if group in FIELD:
         filename = "field.psv"
-    if group in BLIND:
-        filename = "english.psv"
+    if group in BLIND or group in HOLDOUT:
+        filename = "holdout.psv" if group in HOLDOUT else "english.psv"
         languages.extend(["brief", "conversation", "outcome"])
     with Path(__file__).with_name(filename).open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="|"):
@@ -203,7 +227,7 @@ def main():
     p.add_argument(
         "--group",
         action="append",
-        choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD | BLIND,
+        choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT,
     )
     p.add_argument(
         "--technical", action="store_true", help="Use the three new catalogs in CACHE."
@@ -221,6 +245,7 @@ def main():
     p.add_argument(
         "--english", action="store_true", help="Use all five English evaluation catalogs."
     )
+    p.add_argument("--holdout", action="store_true", help="Evaluate the 1.6 holdout catalogs.")
     p.add_argument("--keywords", action="store_true")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
@@ -228,7 +253,9 @@ def main():
         r
         for group in args.group
         or (
-            BLIND
+            HOLDOUT
+            if args.holdout
+            else BLIND
             if args.english
             else FIELD
             if args.field

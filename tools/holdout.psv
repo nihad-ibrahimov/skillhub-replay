@@ -1,0 +1,96 @@
+group|target|english|brief|conversation|outcome
+business16|a11y-audit|Audit this site for accessibility barriers|WCAG review|Can all visitors use our checkout with a keyboard?|Find violations of accessibility guidelines across the storefront
+business16|ab-test-setup|Plan an A/B test of the payment flow|split test planning|How can we compare these two variations fairly?|Run a controlled experiment on two landing pages
+business16|ad-creative|Write creative variants for our ads|paid ad variations|Could you give us ten new headlines for the campaign ads?|Produce fresh copy for a paid social campaign
+business16|app-store-optimization|Improve our mobile app store listing|ASO keywords|Why doesn't our iPhone app show up in store results?|Help more people discover the app on Google Play
+business16|board-deck-builder|Create a slide deck for the board|director meeting slides|Can you turn these numbers into a presentation for our directors?|Prepare the slides for next quarter's board review
+business16|churn-prevention|Reduce customer churn during cancellation|save offers|How do we keep subscribers from leaving?|Get more customers to stay on their current plan
+business16|cloud-finops|Review cloud expenses for savings|cloud spend optimization|Where are we wasting money on cloud infrastructure?|Reduce infrastructure bills without sacrificing availability
+business16|codebase-onboarding|Explain a repository to a new engineer|developer onboarding|I just joined the team, where do I start in this codebase?|Help a new hire make sense of this repo
+business16|cold-email|Write a cold email to potential buyers|prospecting email|How should I introduce myself to a lead who has never heard of us?|Draft a first outbound note to a sales prospect
+business16|content-humanizer|Make this AI generated article sound human|less robotic writing|Can you remove the obvious AI phrases in this post?|Rewrite a generic draft so it sounds like a person wrote it
+business16|dependency-auditor|Audit our project dependencies|package health review|Which of these libraries are outdated or unmaintained?|Identify risky dependencies before the next release
+business16|feature-flags-architect|Design a feature flag system|rollout toggles|How can we turn new features on for just a few customers?|Enable gradual rollout with feature switches
+business16|full-page-screenshot|Take a full page screenshot|scrolling page capture|Can I get one image of the entire website from top to bottom?|Save the whole webpage as a single PNG
+business16|git-worktree-manager|Set up a separate Git worktree|parallel git checkouts|Can I work on two branches at once without stashing?|Keep separate working directories for the same repository
+business16|meeting-analyzer|Analyze our meeting transcripts|meeting insights|Which topics keep coming up in our calls?|Identify communication patterns across meeting notes
+business16|month-end-close|Prepare for month end accounting close|monthly close checklist|Are our books ready to close this month?|Finish the accounting period and reconcile outstanding items
+business16|paywall-upgrade-cro|Optimize our in-app paywall|upgrade screen conversion|Why do trial users leave at the upgrade prompt?|Convert more free users to paid subscribers inside the app
+business16|pricing-strategy|Plan pricing and packaging for our product|SaaS pricing tiers|How much should we charge for the pro version?|Define subscription plans at different price points
+business16|referral-program|Create a referral program for customers|refer a friend incentives|What reward should I offer for bringing in new customers?|Encourage users to invite friends to the product
+business16|rfp-responder|Draft a response to an enterprise RFP|tender response|Can we answer this buyer's request for proposals?|Turn the procurement questionnaire into a bid submission
+business16|schema-markup|Add structured data to these product pages|JSON-LD markup|Can you make product ratings show up as rich results?|Describe our products to search engines using schema.org
+business16|stripe-integration-expert|Implement Stripe subscriptions|Stripe checkout setup|Can we charge customers monthly using Stripe?|Use Stripe to process recurring payments
+business16|tech-stack-evaluator|Evaluate possible technology stacks|stack comparison|Should my team choose Django or Node for this service?|Compare framework choices based on our engineering constraints
+business16|user-story|Write user stories for checkout|story acceptance criteria|Can you put this feature in an as-a-user format?|Create a backlog story with testable acceptance criteria
+business16|vendor-management|Organize vendor management and renewals|supplier scorecards|Which suppliers are meeting their commitments?|Track service quality across our external providers
+business16|-|Identify the capital of Canada|Canadian geography|Where is Ottawa located?|Learn the provinces of Canada
+business16|-|Teach me to tune a violin|violin strings|How do I tune the G string?|Get a violin ready to play
+business16|-|Describe how the Earth casts its shadow on the Moon|moon phases|Why does the moon turn red during an eclipse?|Understand the orbit of the moon
+business16|-|List the ingredients for hummus|chickpea dip|How much tahini goes into hummus?|Make a smooth dip from chickpeas
+business16|-|Explain how a bicycle brake works|bicycle brake pads|Why is the rear wheel squeaking?|Adjust the brake pads on my bike
+makers16|build-mcp-app|Create an interactive interface for an MCP tool|MCP apps UI|Can my MCP tool show a chart inside the chat?|Present tool results in an interactive MCP widget
+makers16|build-mcp-server|Implement an MCP server from scratch|Model Context Protocol server|How do I expose a local tool over MCP?|Make this API available through a custom MCP server
+makers16|plugin-settings|Store configuration for a Claude Code plugin|plugin preferences|Where should my plugin keep per-user options?|Let users customize a plugin without editing its source
+makers16|plugin-structure|Organize a new Claude plugin directory|plugin layout|What folders do I need in my plugin?|Lay out a plugin manifest and its components
+makers16|agent-development|Develop a Claude Code subagent|custom agent definition|How do I create an assistant that handles one part of my workflow?|Delegate a task to a specialized subagent
+makers16|command-development|Create a custom slash command|Claude command arguments|Can I add a shortcut command to Claude Code?|Trigger a reusable action by typing a slash
+makers16|hook-development|Implement a Claude Code lifecycle hook|pre tool use hook|Can I run a check before Claude calls a tool?|Run a formatter automatically after each file edit
+makers16|playground|Build an interactive HTML playground|standalone HTML explorer|Can you let me tweak the parameters in one web page?|Deliver a single file with sliders and a live preview
+makers16|math-olympiad|Solve this math olympiad problem|IMO proof|Can you check my solution to a Putnam question?|Develop a rigorous proof for a contest problem
+makers16|hackathon|Organize a company hackathon|hack day planning|How should we run an internal coding competition?|Plan a day of creative coding for the whole team
+makers16|office-hours|Arrange Claude Code office hours|weekly Claude Q&A|Could we give the team a regular time to ask Claude Code questions?|Schedule a drop-in session with our Claude champion
+makers16|session-report|Analyze a Claude Code session in HTML|session token report|How many tokens did my subagents use in that conversation?|Visualize cache and tool usage for one session
+makers16|breakdown-diagnosis|Diagnose an equipment breakdown|machine failure analysis|Why did the production line stop running?|Use sensor readings to isolate the cause of a machine failure
+makers16|daily-production-report|Compile a daily factory production report|daily output report|How many units did we make today?|Summarize today's manufacturing output by shift
+makers16|supplier-quote-request|Request a quotation from suppliers|supplier RFQ|Can we ask vendors to price this drawing?|Send manufacturers the information they need to submit a quote
+makers16|trade-study-report|Report results of an engineering trade study|trade matrix analysis|How do the design options score against our criteria?|Turn the weighted decision matrix into a recommendation
+makers16|frontend-design|Design a polished front end for a website|web UI design|Can you give the landing page a professional look?|Create an attractive and usable web interface
+makers16|apify-actor-development|Develop a new Apify Actor|Actor coding on Apify|How do I build my own crawler on Apify?|Implement a working Apify Actor from scratch
+makers16|apify-actorization|Convert a script to an Apify Actor|actorize Python script|Can my existing scraper run as an Apify Actor?|Package a local application to run on Apify
+makers16|apify-generate-output-schema|Define an Apify Actor output schema|dataset schema generation|How can I describe the fields an Apify Actor returns?|Make the shape of an Actor's results explicit
+makers16|apify-fix-git-connection|Repair an Apify Git connection|Actor repository sync error|Why did my Apify Actor stop pulling from GitHub?|Restore automatic builds from a linked Git repository
+makers16|migrate-to-langfuse|Migrate tracing to Langfuse|Langfuse migration|How can I switch from our current tracing provider to Langfuse?|Move our existing observability setup onto Langfuse
+makers16|find-skills|Discover skills for my workflow|skill discovery|Is there a ready made skill for this task?|Locate a reusable skill instead of building one
+makers16|pr-labeling|Apply labels to a pull request|PR labels|What tags belong on this pull request?|Categorize the proposed changes using repository labels
+makers16|build-performance-analysis|Analyze build performance|slow build diagnosis|Why does my project take so long to compile?|Find bottlenecks in the build process
+makers16|-|Describe the habitat of an otter|river otters|Where do sea otters sleep?|Learn what otters eat
+makers16|-|Explain the rules of tennis|tennis scoring|When does a tennis set end?|Understand a tie break in tennis
+makers16|-|Fold a paper crane|origami crane|How do I fold wings from a square of paper?|Make a bird using origami
+makers16|-|Explain how to grow basil|basil watering|How much sunlight does basil need?|Keep indoor basil healthy
+makers16|-|Describe a coral reef|coral biology|Why do corals lose their color?|Learn about reef ecosystems
+web16|deploying-to-cloud|Deploy a PHP app to Laravel Cloud|Laravel cloud CLI|How do I get this Symfony service running on Laravel Cloud?|Manage my hosted Laravel application from the terminal
+web16|laravel-best-practices|Refactor these Laravel controllers|Laravel code review|Are we using Eloquent relationships correctly?|Make our PHP backend follow Laravel conventions
+web16|pennant-development|Enable a feature in Laravel Pennant|Pennant rollout|How can I give just the beta group access in Laravel?|Keep a Laravel feature behind a flag for now
+web16|tailwindcss-development|Style this pricing page with Tailwind|Tailwind spacing|How can I center this card with utility classes?|Make a Tailwind layout adapt to narrow screens
+web16|supabase|Configure Supabase authentication|Supabase sign-in|Can we send magic links through Supabase?|Let new users log into our app with Supabase Auth
+web16|supabase-postgres-best-practices|Improve PostgreSQL indexes on Supabase|Postgres query tuning|Why are database reads taking so long in Supabase?|Cut the cost of running this SQL query on Postgres
+web16|composition-patterns|Refactor a React component using composition|compound components|How can I avoid passing so many boolean props?|Design a flexible React component API with slots
+web16|deploy-to-vercel|Deploy this demo to Vercel|Vercel preview|Could you put our static site online with Vercel?|Get a shareable preview link for this Vercel project
+web16|react-best-practices|Improve rendering performance in React|React render optimization|Why does this React component render so often?|Avoid unnecessary React updates on the client
+web16|react-native-skills|Improve the performance of an Expo mobile app|React Native lists|How do I stop the feed from stuttering in React Native?|Keep scrolling smooth on Android and iOS with Expo
+web16|react-view-transitions|Implement React view transitions|React page animations|Can I animate between routes with the View Transition API?|Animate shared elements as the React view changes
+web16|vercel-cli-with-tokens|Run Vercel CLI using a token|Vercel CLI authentication|How do I use the Vercel command line without interactive login?|Manage a Vercel project from CI with an access token
+web16|vercel-optimize|Cut the cost of running this app on Vercel|Vercel usage savings|Why did our Vercel invoice double last month?|Bring down bandwidth charges for a live Vercel site
+web16|web-design-guidelines|Check this interface against web design guidelines|UI quality review|Can you audit my website for usability issues?|Identify web interface problems in this UI code
+web16|writing-guidelines|Review my docs against writing guidelines|prose style check|Is this help article clear enough for readers?|Make the documentation follow our writing conventions
+web16|agents-sdk|Build an agent with the Cloudflare Agents SDK|Cloudflare AI agent|How can I build a stateful assistant on Cloudflare?|Run an agent with persistent conversations on Workers
+web16|cloudflare-email-service|Send messages with Cloudflare Email Service|Cloudflare outgoing mail|Can a Worker send an email notification?|Deliver transactional emails through Cloudflare
+web16|cloudflare-one|Set up Cloudflare One for employees|Zero Trust access|How can our staff securely access internal apps with Cloudflare?|Provide remote access to private services using Cloudflare One
+web16|cloudflare-one-migrations|Move our existing VPN to Cloudflare One|SASE migration|Can we switch from a legacy VPN to Cloudflare?|Transition employees off the old gateway and onto Cloudflare One
+web16|flagship|Configure feature flags using Cloudflare Flagship|Workers feature toggle|How do we use OpenFeature with Cloudflare?|Roll out an experiment gradually to Cloudflare Workers users
+web16|frameworks-on-cloudflare|Deploy an Astro app on Cloudflare Workers|Cloudflare web frameworks|Can I host my SvelteKit application on Workers?|Move a full stack web framework to Cloudflare
+web16|k2|Create a durable log with Cloudflare K2|K2 stream setup|How do we publish events to K2 Streams?|Keep a durable stream of events on Cloudflare K2
+web16|sandbox-migrate-to-next|Upgrade Cloudflare Sandbox to the preview SDK|sandbox migration to next|Can we replace the stable sandbox package with @next?|Port the existing Cloudflare sandbox to SDK version 1
+web16|turnstile-spin|Add Cloudflare Turnstile to signup|Turnstile setup|How can I verify visitors without making them solve puzzles?|Block bot signups with Cloudflare's verification widget
+web16|web-perf|Measure page load performance|Core Web Vitals|Why is the first big image so slow to appear?|Reduce loading delays for visitors on mobile
+web16|workers-development|Run a Cloudflare Worker on my laptop|local Workers debugging|How do I inspect a Worker with wrangler dev?|Test Worker changes locally before deployment
+web16|n8n-code-javascript|Write JavaScript for an n8n Code node|n8n JS transform|How do I map all the items in an n8n JavaScript step?|Use JavaScript to merge incoming records in n8n
+web16|n8n-code-python|Run a Python snippet in n8n|n8n Python node|Which Python modules can I use in my n8n workflow?|Parse an input list in Python inside n8n
+web16|n8n-multi-instance|Manage several n8n instances|multiple n8n servers|Can I switch between two different n8n environments?|Keep staging and production n8n connections separate
+web16|n8n-self-hosting|Self-host n8n with Docker|n8n installation|How do I run my own n8n server?|Set up an n8n deployment on a private VPS
+web16|-|Explain the rules of cricket|cricket scoring|What happens when the ball reaches the boundary?|Learn how a cricket match works
+web16|-|Explain how rainbows form|rainbow colors|Why is the sky blue?|Understand the visible spectrum
+web16|-|Make a bowl of lentil soup|lentil recipe|How long do red lentils need to cook?|Prepare a warm meal with lentils
+web16|-|Describe the history of pottery|ceramic art|How does a potter shape clay?|Learn how pottery was made in ancient times
+web16|-|Practice a simple drum rhythm|drum rudiments|How can I count beats in a waltz?|Play a steady beat on a snare drum
