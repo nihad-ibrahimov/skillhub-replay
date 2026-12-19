@@ -29,6 +29,10 @@ if __name__ == "__main__":
             for key in app.tabs:
                 app.select(key)
                 root.update()
+            app.select("Review")
+            app.query.set("Conflict")
+            root.update()
+            assert "NLI scores" in app.text.get("1.0", "end")
             root.destroy()
         except Exception:
             sys.exit(1)

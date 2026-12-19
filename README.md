@@ -12,6 +12,12 @@ On Windows, run **Start.cmd**. The local build opens the packaged desktop app. A
 
 The desktop opens a read-only sample. Select the **publish → brief** row under **Links**. The incoming brief changes an instruction about uploading a report. **Changes** shows the Markdown patch and two supporting file changes. **Impact** shows how archive depends on publish. **Review** shows the two conflicting lines. Open **Dependency map** to explore callers and targets.
 
+## Conflict review in 0.3
+
+When local AI is enabled, Replay checks implied requirements and conflicting language requests for the same output. It considers the section hierarchy, bold list labels, explicit conditions and product versions. For example, an instruction that a release note is mandatory can conflict with an instruction prohibiting its creation. An existing release note might satisfy both. Review the two source locations before deciding.
+
+**Review → Conflict** shows the decision method, the two directional NLI scores and the original lines. A repeated pair is scored once with a representative location and occurrence count. Without the model, explicit rules still work. The **need AI** count identifies candidates that could not be scored. Enable **Local AI analysis** in the portable app, or run **python -m replay model** before using **--ai** from a source checkout.
+
 ## System health and repairs
 
 Choose **Scan all** to inspect standard user-level skill directories and the Codex and Claude plugin caches. Select a collection to see deductions, folder-level checks, and cross-collection conflict evidence. A cache can contain inactive versions. Open a collection to inspect individual edges. Managed caches and the Codex system directory are read-only. Add custom paths with the CLI or select an installed collection manually.
@@ -81,7 +87,7 @@ The stdio tools are `scan`, `preview_install` and `preview_remove`. Request a se
 - **Required** is inferred from English prerequisite wording on the reference line. Other links are marked **Reference**. Both count toward possible impact. Impact lists one shortest path per affected caller across both layouts.
 - **Expected source** uses a user-selected baseline or a matching sibling of an incoming caller. Replay matches literal paths first, then the single earlier reference on the same line if a path changed. Moved lines can invalidate that inference. **Unknown** means insufficient evidence. A changed digest alone cannot establish authorship, trust or intent.
 - **Match** compares SKILL.md bytes. A renamed copy allows a changed name field. Supporting file changes are tracked separately. Replay analyzes explicit relative paths ending in SKILL.md in UTF-8 Markdown, including illustrative examples. Dynamically constructed paths, verbal calls, aliases and agent-specific runtime routing can be missed.
-- **AI review** uses the pretrained English MiniLM cross-encoder with local ONNX inference. Rules select related directive pairs and flag opposite language or limited tool choices. The score averages contradiction predictions in both directions. It is advisory. Context, conditional rules, non-English instructions and paraphrases need manual review. Replay skips headings, fenced code and table rows, matches actions and conditions, and compares identical documents only once. Exact opposing instructions and exclusive settings remain rule findings. Partial and semantic candidates require an average score of at least 0.85 and at least 0.75 in each direction. Limits are 3,000 directives, 1,500 qualifying pairs and 192 scored pairs. Check the truncation indicator.
+- **AI review** uses the pretrained English MiniLM cross-encoder with local ONNX inference. Rules select related directive pairs and flag opposite language or limited tool choices. The score averages contradiction predictions in both directions. It is advisory. Context, conditional rules, non-English instructions and paraphrases need manual review. Replay uses headings as context, skips fenced code and table rows, matches actions and conditions, and compares identical documents only once. Exact opposing instructions and exclusive settings remain rule findings. Implied obligations, language differences and other semantic candidates require an average score of at least 0.85 and at least 0.75 in each direction. Limits are 3,000 directives, 1,500 qualifying pairs and 192 scored pairs. Check the truncation indicator.
 - **Scope** excludes system, hidden and tooling directories except curated and experimental collections, links and junctions. Skips are listed. Writable targets must be ordinary top-level folders. A scan allows 24,000 entries, 28 levels, 256 MiB total and 32 MiB per file. Markdown over 1 MB is excluded from text analysis.
 
 ## Recovery and safety
@@ -100,4 +106,4 @@ Replay attempts rollback after a normal error. Multiple directory renames are no
 .\tools\build.ps1
 ```
 
-The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [validation notes](docs/VALIDATION-0.2.md) for results and scope.
+The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [validation notes](docs/VALIDATION-0.3.md) for results and scope.

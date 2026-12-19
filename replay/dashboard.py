@@ -90,6 +90,9 @@ def dashboard(parent, data, choose):
             "\nSystem-wide instruction review",
             f"{a['engine']}   •   {a['directives']} directives   •   {data['duplicates_skipped_for_ai']} identical copies skipped",
         ]
+        lines.append(
+            f"{a['model_pairs']} pairs scored by AI. {a['grouped_repeats']} repeated pairs grouped. {a['unchecked']} need the local model."
+        )
         if a["warning"]:
             lines.append(a["warning"])
         if a["truncated"]:
@@ -98,6 +101,8 @@ def dashboard(parent, data, choose):
             lines.append("No conflicting instructions flagged.")
         for item in a["findings"]:
             lines.append("\n" + item["reason"])
+            if item["occurrences"] > 1:
+                lines.append(f"Showing one of {item['occurrences']} matching pairs.")
             for k in ["a", "b"]:
                 x = item[k]
                 lines.append(f"{x['folder']}:{x['line']}   {x['text']}")

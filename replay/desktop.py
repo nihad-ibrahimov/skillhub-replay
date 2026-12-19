@@ -522,6 +522,7 @@ class App:
             text=a["warning"]
             or f"{a['engine']}  ·  {a['compared']} pair{'s' if a['compared'] != 1 else ''}"
             + ("  ·  limited" if a["truncated"] else "")
+            + (f"  ·  {a['unchecked']} need AI" if a["unchecked"] else "")
         )
         count = len(r["issues"]) + len(a["findings"]) + len(r["blocked"])
         for card, num in zip(
@@ -770,18 +771,21 @@ class App:
             if isinstance(v, str):
                 body = v
             else:
-                heading = "Possible instruction conflict"
-                body = (
-                    v["reason"]
-                    + "\nNLI score: "
-                    + str(
-                        v["contradiction_score"]
-                        if v["contradiction_score"] is not None
-                        else "rules only"
+                heading = "Possible conflict   /   " + v["evidence"].title()
+                scores = v["directional_scores"]
+                body = v["reason"] + "\nDecision: " + v["decision"]
+                if scores:
+                    body += (
+                        f"    •    NLI scores  A → B {scores[0]:.3f}   B → A {scores[1]:.3f}"
                     )
-                )
-                for x in (v["a"], v["b"]):
-                    body += f"\n\n{x['folder']}/{x['file']}:{x['line']}   {x['text']}"
+                if v["occurrences"] > 1:
+                    body += f"\nShowing one of {v['occurrences']} matching pairs."
+                for key in ("a", "b"):
+                    x = v[key]
+                    body += f"\n\n{key.upper()}   {x['folder']}/{x['file']}:{x['line']}"
+                    if x.get("section"):
+                        body += "   /   " + x["section"]
+                    body += "\n" + x["text"]
         elif t == "Skills":
             heading = "Package details"
             body = f"{v.folder}\n{v.info()['description']}\n\nSHA-256   {v.hash}\n" + "\n".join(

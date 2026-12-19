@@ -44,6 +44,9 @@ def serve(root, source=None, baseline=None, ai=False):
             projected=r["projected"],
             counts={k: len(r[k]) for k in keys},
             engine=a["engine"],
+            model_pairs=a["model_pairs"],
+            unchecked=a["unchecked"],
+            grouped_repeats=a["grouped_repeats"],
             health=r["health"]["score"],
             truncated=a["truncated"],
         )

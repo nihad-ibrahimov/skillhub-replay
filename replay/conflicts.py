@@ -85,6 +85,7 @@ def analyze(items, ai):
     from .directives import candidates
 
     pairs, stats = candidates(items)
+    occurrences = stats.pop("occurrences")
     scores = []
     warning = ""
     engine = "rules"
@@ -99,12 +100,19 @@ def analyze(items, ai):
                 str(exc) if isinstance(exc, Problem) else "Model unavailable. Using rules."
             )
     findings = []
+    unchecked = 0
     for i, (_, kind, why, a, b) in enumerate(pairs):
         both = scores[2 * i : 2 * i + 2]
         score = round(sum(both) / 2, 3) if both else None
-        # Partial matches require independent support in both inference directions.
-        if kind in ("partial", "semantic") and (not both or min(both) < 0.75 or score < 0.85):
-            continue
+        # Validate inferred requirements in both directions using the original sentences.
+        # A high average cannot compensate for weak evidence in one direction.
+        needs_model = kind in ("partial", "semantic", "obligation", "language")
+        if needs_model:
+            if not both:
+                unchecked += 1
+                continue
+            if min(both) < 0.75 or sum(both) / 2 < 0.85:
+                continue
         findings.append(
             dict(
                 a=a,
@@ -112,6 +120,17 @@ def analyze(items, ai):
                 reason=why + " Check that both apply to this task.",
                 evidence=kind,
                 contradiction_score=score,
+                occurrences=occurrences[i],
+                decision="bidirectional NLI" if needs_model else "explicit rule",
+                directional_scores=[round(v, 3) for v in both],
             )
         )
-    return dict(engine=engine, warning=warning, compared=len(pairs), findings=findings, **stats)
+    return dict(
+        engine=engine,
+        warning=warning,
+        compared=len(pairs),
+        model_pairs=len(scores) // 2,
+        unchecked=unchecked,
+        findings=findings,
+        **stats,
+    )

@@ -5,6 +5,9 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from itertools import islice
 
+from .obligations import SPECIFIC, compare_special, special
+from .scope import HEADING, LABEL, disjoint
+
 MODAL = re.compile(
     r"\b(?:must(?: never| not)?|always|should(?: never| not)?|never|shall(?: never| not)?|avoid|do not|don't|cannot|only use|use only|is required to|is forbidden to)\b",
     re.I,
@@ -64,6 +67,14 @@ NORMAL = {
     "encrypted": "encrypt",
     "formatted": "format",
     "creating": "create",
+    "created": "create",
+    "generated": "generate",
+    "included": "include",
+    "provided": "provide",
+    "produced": "produce",
+    "supplied": "supply",
+    "submitted": "submit",
+    "written": "write",
     "use": "use",
     "using": "use",
     "uploading": "upload",
@@ -159,6 +170,12 @@ def extract(line):
         if guard:
             condition += " " + claim[guard.start() :]
             claim = claim[: guard.start()].strip()
+        if rule := special(claim):
+            prop, subject, neg, value = rule
+            obj = frozenset(noun(w) for w in WORDS.findall(subject)) - STOP
+            if obj:
+                yield sent, claim, prop, obj, neg, " ".join(condition.split()), value
+                continue
         if val := constraint(claim):
             prop, subject, value = val
             obj = frozenset(noun(w) for w in WORDS.findall(subject)) - STOP
@@ -167,7 +184,7 @@ def extract(line):
             continue
         modal = MODAL.search(claim)
         if modal is None and re.match(
-            r"^(?:upload|delete|save|keep|run|install|send|encrypt|publish|export|use|enable|disable|remove|include|exclude|share|download|back up|archive|discard|compress|require|commit|print|retain|transmit|store|persist|block|allow|destroy|uninstall) ",
+            r"^(?:create|provide|produce|supply|generate|deliver|submit|write|prepare|upload|delete|save|keep|run|install|send|encrypt|publish|export|use|enable|disable|remove|include|exclude|share|download|back up|archive|discard|compress|require|commit|print|retain|transmit|store|persist|block|allow|destroy|uninstall) ",
             claim,
         ):
             claim = "always " + claim
@@ -234,7 +251,7 @@ def extract(line):
 def instructions(items):
     for key, pkg in sorted(items.items()):
         fence = None
-        section = ""
+        headings = {}
         for n, line in enumerate(pkg.docs.get("SKILL.md", "").splitlines(), 1):
             if n <= pkg.start:
                 continue
@@ -247,12 +264,21 @@ def instructions(items):
                 continue
             if fence or len(line) > 1200:
                 continue
-            if line.lstrip().startswith("#"):
-                section = line.strip("# ").lower()
+            if heading := HEADING.match(line):
+                depth = len(heading[1])
+                headings = {k: v for k, v in headings.items() if k < depth}
+                headings[depth] = heading[2].strip()
                 continue
+            labels = list(headings.values())
+            if label := LABEL.match(line):
+                labels.append(label[1])
+                line = line[label.end() :]
+            section = " / ".join(labels)
             for text, claim, action, obj, negative, scope, pick in extract(line):
                 yield Directive(
-                    dict(folder=key, file="SKILL.md", line=n, text=text, section=section[:100]),
+                    dict(
+                        folder=key, file="SKILL.md", line=n, text=text, section=section[-500:]
+                    ),
                     action,
                     obj,
                     negative,
@@ -265,26 +291,12 @@ def instructions(items):
 def compare(a, b):
     """An action without a shared object or with incompatible guards is weak evidence."""
 
-    def environment(d):
-        return set(WORDS.findall(d.row.get("section", ""))) & {
-            "production",
-            "staging",
-            "development",
-            "testing",
-            "linux",
-            "macos",
-            "windows",
-            "android",
-            "ios",
-            "local",
-            "remote",
-        }
-
-    contexts = environment(a), environment(b)
-    if all(contexts) and contexts[0].isdisjoint(contexts[1]):
+    if disjoint(a.row.get("section", ""), b.row.get("section", "")):
         return None
     if a.condition != b.condition:
         return None
+    if a.action in SPECIFIC or b.action in SPECIFIC:
+        return compare_special(a, b)
     if a.action in {"retention", "stream", "case"} or b.action in {
         "retention",
         "stream",
@@ -320,6 +332,18 @@ def compare(a, b):
         if a.negative != b.negative:
             return None
     if not (same or opposite):
+        # Shared tooling is not itself evidence of incompatible goals.
+        if (
+            not a.negative
+            and not b.negative
+            and {a.action, b.action} <= {"use", "run", "invoke", "call"}
+        ):
+            left = a.clause.partition(" to ")
+            right = b.clause.partition(" to ")
+            if left[1] and right[1] and left[2] != right[2]:
+                goals = [set(WORDS.findall(d[2])) - STOP - GENERIC for d in [left, right]]
+                if goals[0].isdisjoint(goals[1]):
+                    return None
         if (
             content
             and full_sim >= 0.42
@@ -368,7 +392,7 @@ def candidates(items):
     buckets = defaultdict(list)
     pending = []
     reasons = Counter()
-    seen = set()
+    occurrences = Counter()
     for i, a in enumerate(entries[:limit]):
         keys = list(sorted(a.objects))[:32]
         if a.choice and a.action == "use":
@@ -378,31 +402,29 @@ def candidates(items):
             buckets[key].append(i)
         for j in sorted(ids):
             b = entries[j]
-            if a.row["folder"] == b.row["folder"]:
+            if a.row["folder"] == b.row["folder"] or a.clause == b.clause:
                 continue
             result = compare(a, b)
             if not result:
                 continue
-            identity = (
-                a.row["folder"],
-                a.clause,
-                a.condition,
-                b.row["folder"],
-                b.clause,
-                b.condition,
-            )
-            if identity in seen:
+            # Identical instruction pairs use the same two model inputs. Filter scopes
+            # first, then keep one representative and count all supporting locations.
+            identity = tuple(sorted([a.row["text"], b.row["text"]]))
+            occurrences[identity] += 1
+            if occurrences[identity] > 1:
                 continue
-            seen.add(identity)
             rank, kind, why = result
             reasons[kind] += 1
-            pending.append((rank, kind, why, a.row, b.row))
+            pending.append((rank, kind, why, a.row, b.row, identity))
             if len(pending) >= 1500:
                 truncated = True
                 break
         if len(pending) >= 1500:
             break
-    return sorted(pending, key=lambda v: -v[0])[:192], dict(
+    selected = sorted(pending, key=lambda v: -v[0])[:192]
+    return [row[:5] for row in selected], dict(
+        occurrences=[occurrences[row[5]] for row in selected],
+        grouped_repeats=occurrences.total() - len(occurrences),
         directives=min(len(entries), limit),
         duplicates_skipped=len(items) - len(unique),
         qualified=len(pending),
