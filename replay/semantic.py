@@ -5,6 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from math import log
 
+from . import turkish as tr
 from .conflicts import MODELS
 from .inventory import Problem, digest
 
@@ -141,8 +142,13 @@ ALIASES = {
 
 
 def expand(task):
-    words = re.findall(r"\w+", task.lower())
-    translations = [v for w in words for k, v in ALIASES.items() if w.startswith(k) and w != v]
+    words = re.findall(r"\w+", tr.fold(task))
+    translations = []
+    if tr.is_turkish(task):
+        for word in words:
+            match = next((k for k in ROOTS if word.startswith(k)), None)
+            if match and word != ROOTS[match]:
+                translations.append(ROOTS[match])
     # Enrich short action-object requests before applying the same ranker.
     for pattern, phrase in [
         (
@@ -226,13 +232,68 @@ ALIASES.update(
         "ölç": "measure",
         "dağıtım": "deployment",
         "işlem": "operation",
+        "işlemci": "cpu",
+        "bağlantı": "connection",
+        "havuz": "pool",
+        "paketler": "packages",
+        "paketi": "package",
+        "sorgu": "query",
+        "yavaş": "slow",
+        "şema": "schema",
+        "yol": "path",
+        "satır": "line",
+        "kapsama": "coverage",
+        "ortam": "environment",
+        "izole": "isolated sandbox",
+        "rakip": "competitor",
+        "karşılaştır": "compare",
+        "araştırma": "research",
+        "müşteri": "customer",
+        "ziyaretçi": "visitor",
+        "görüşme": "interview",
+        "pazarlama": "marketing",
+        "içerik": "content",
+        "planı": "plan",
+        "strateji": "strategy",
+        "iyileştir": "improve",
+        "yazı": "text",
+        "metin": "text",
+        "metn": "text",
+        "bayrak": "flag",
+        "yardım": "help",
+        "araç": "tool",
+        "belgeler": "documentation",
+        "tanıtım": "promotional",
+        "video": "video",
+        "istek": "request",
+        "cevapla": "reply",
+        "aktar": "convert",
+        "hücre": "cell",
+        "kayıt": "record",
+        "sayı": "number",
+        "durum": "status",
+        "haftalık": "weekly",
+        "görev": "task",
+        "izle": "monitor",
+        "sıfırdan": "new",
+        "geliştirme": "development",
+        "danış": "consult",
+        "açıklama": "description",
+        "entegrasyon": "integration",
+        "geçmek": "migrate",
+        "asistan": "agent assistant",
+        "doğrulama": "verification",
+        "mağaza": "app store",
+        "kullanım": "usage",
+        "gönder": "send submit",
+        "takım": "team",
         "eğit": "training",
         "sürüm": "version",
         "dönüştür": "convert",
         "veri": "data",
     }
 )
-TURKISH = re.compile(r"[çğıöşü]|\b(?:için|bir|ve|ile|yeni|kur|yaz|ekle|yap)\b", re.I)
+ROOTS = {tr.fold(k): v for k, v in sorted(ALIASES.items(), key=lambda x: -len(x[0]))}
 
 
 def normalized(value):
@@ -246,7 +307,7 @@ def intent(value):
 def enrich(task):
     # Preserve original text for the multilingual encoder.
     parts = [expand(task)]
-    if TURKISH.search(task):
+    if tr.is_turkish(task):
         for pattern, phrase in [
             (
                 r"\b(?:web sitesi\w*|arayüz\w*)\b.*\b(?:tasarla|oluştur|hazırla)",
@@ -293,6 +354,32 @@ def enrich(task):
     return " ".join(parts)
 
 
+LANGUAGES = {
+    "python": "py",
+    "py": "py",
+    "typescript": "ts",
+    "ts": "ts",
+    "dotnet": "dotnet",
+    "javascript": "js",
+    "js": "js",
+    "java": "java",
+    "rust": "rust",
+    "golang": "golang",
+    "kotlin": "kotlin",
+    "php": "php",
+    "swift": "swift",
+    "ruby": "ruby",
+    "scala": "scala",
+}
+
+
+def languages(value):
+    parts = normalized(
+        value.casefold().replace("c#", "dotnet").replace(".net", "dotnet")
+    ).split()
+    return {LANGUAGES[w] for w in parts if w in LANGUAGES}
+
+
 def title_match(title, query):
     if not title:
         return False
@@ -312,10 +399,13 @@ class Index:
         packages = list(packages)
         self.texts = list(dict.fromkeys(summary(p) for p in packages))
         names = {normalized(p.name) for p in packages}
+        self.vocabulary = set().union(*(terms(name) for name in names))
         self.families = Counter(n.split()[0] for n in names if " " in n)
         self.ids = {t: i for i, t in enumerate(self.texts)}
         self.words = [terms(t) for t in self.texts]
         self.freq = Counter(w for group in self.words for w in group)
+        self.translation = None
+        self.translation_failed = False
         self.short_vectors = None
         self.multilingual_failed = False
         self.vectors = None
@@ -345,16 +435,53 @@ class Index:
     def rank(self, items, task):
         if not items or not task.strip():
             return []
-        query = enrich(task)
+        concepts = tr.concepts(task)
+        turkish = tr.is_turkish(task)
+        products = tr.products(task, self.vocabulary) if turkish else []
+        query = " ".join([*products, *concepts, enrich(task)])
+        translated = ""
+        if self.vectors is not None and turkish and not self.translation_failed:
+            try:
+                if not self.translation or self.translation[0] != task:
+                    self.translation = (task, tr.translate(task))
+                translated = self.translation[1]
+            except Exception:
+                self.translation_failed = True
+                self.warning = "Turkish translation unavailable. Using local retrieval."
         tokens = terms(query)
+        translated_terms = terms(translated) - tokens
+        # Avoid giving a generic hallucinated term the same vote as user text.
+        translated_terms -= {
+            "following",
+            "available",
+            "currently",
+            "then",
+            "please",
+            "get",
+            "would",
+            "like",
+            "file",
+            "there",
+            "up",
+            "out",
+            "set",
+        }
+        # Only use translated words found in this catalog. Retain the original names.
+        tokens.update(translated_terms & self.freq.keys())
         raw = normalized(task)
-        turkish = bool(TURKISH.search(task))
+        requested = languages(task)
         action = intent(task) or intent(query)
         weight = {
             t: 1 + log((1 + len(self.texts)) / (1 + self.freq[t])) for t in sorted(tokens)
         }
+        for token in translated_terms & weight.keys():
+            weight[token] *= 0.6
         total = max(sum(weight.values()), 1)
-        vector = embed([query])[0] if self.vectors is not None and tokens else None
+        vector = english = None
+        if self.vectors is not None and tokens:
+            vector = embed([query])[0]
+            if translated:
+                english = self.vectors @ embed([translated])[0]
         multilingual = self.multilingual(task) if vector is not None else None
         matches = []
         for key, p in items.items():
@@ -385,6 +512,12 @@ class Index:
                 semantic = (1 - alpha) * cosine + alpha * multi
                 if turkish and cosine > multi and shared:
                     semantic = 0.65 * cosine + 0.35 * multi
+            if english is not None:
+                # A local translation can distort names. Prefer direct evidence when
+                # the translation disagrees with strong original-language evidence.
+                translated_score = float(english[idx])
+                weight_tr = 0.27 if translated_score >= semantic else 0.10
+                semantic = (1 - weight_tr) * semantic + weight_tr * translated_score
             role = primary(p)
             aligned = action and role == action
             if not (
@@ -392,6 +525,7 @@ class Index:
                 or explicit
                 or (vector is None and aligned and len(shared) >= 2)
                 or cosine >= 0.42
+                or (english is not None and english[idx] >= 0.48 and shared)
                 or aligned
                 and cosine >= 0.35
                 or multi is not None
@@ -402,6 +536,13 @@ class Index:
                 continue
             score = 0.66 * semantic + 0.26 * lexical if vector is not None else 0.70 * lexical
             score += 0.115 * coverage
+            if turkish and products and title_words.intersection(products):
+                score += 0.05
+            specific = set(concepts) & (shared | title_words)
+            if specific:
+                score += min(0.17, 0.042 * len(specific) + 0.045 * len(specific & title_words))
+            if self.families[title] and concepts and raw != title:
+                score -= 0.08
             if len(shared) > 1:
                 score += min(len(shared) - 1, 3) * 0.024
             if "skill" in query.lower().split() and "skill" in title.split():
@@ -417,15 +558,29 @@ class Index:
                 score -= 0.055
             if explicit:
                 score += 0.15 if len(title_words) > 1 else 0.08
+            if requested and (supported := languages(p.name)):
+                score += 0.10 if requested & supported else -0.14
             if direct:
                 score = 1.0
+            elif (
+                len(shared) == 1
+                and semantic < 0.26
+                and not explicit
+                and not specific
+                and vector is not None
+            ):
+                continue
             matches.append(
                 dict(
                     folder=key,
-                    score=1.0 if direct else round(min(0.99, score), 3),
+                    score=1.0 if direct else round(max(0, min(0.99, score)), 3),
                     semantic=round(cosine, 3) if vector is not None else None,
                     multilingual=round(multi, 3) if multi is not None else None,
                     action=action if aligned else None,
+                    concepts=sorted(specific),
+                    translated_similarity=round(float(english[idx]), 3)
+                    if english is not None
+                    else None,
                     terms=sorted(shared)[:10],
                 )
             )

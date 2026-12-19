@@ -35,6 +35,9 @@ if __name__ == "__main__":
             )
             assert analysis["engine"] == "MiniLM embeddings"
             assert analysis["multilingual"]
+            from replay.turkish import translate
+
+            assert translate("Türkçe metni İngilizceye çevir")
             assert analysis["simulation"]["before"]["conflicts"] == 0
             assert analysis["simulation"]["after"]["conflicts"] == 1
             assert analysis["simulation"]["after"]["signals"]["sharing"] == 1

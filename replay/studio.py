@@ -391,7 +391,13 @@ class Studio:
             self.engine.config(
                 text="Analysis stopped"
                 if isinstance(data, Exception)
-                else ("Multilingual + English" if data.get("multilingual") else data["engine"])
+                else (
+                    "TR + multilingual"
+                    if data.get("turkish_translation") and data.get("multilingual")
+                    else "Multilingual + English"
+                    if data.get("multilingual")
+                    else data["engine"]
+                )
                 + "   ·   "
                 + data["analysis"]["engine"]
             )

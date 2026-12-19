@@ -1,0 +1,115 @@
+group|target|english|turkish|informal
+engineering|dart-add-unit-test|Cover the Dart date parser with unit tests|Dart hesaplama fonksiyonuna birim testi yaz|dart fonksiyonumu tek basina test edelim
+engineering|dart-build-cli-app|Build a terminal utility in Dart|Dart ile komut satırı uygulaması geliştir|dart icin terminalden calisan arac lazim
+engineering|dart-collect-coverage|Measure coverage of the Dart test suite|Dart testlerinin kod kapsama oranını ölç|dart testleri satirlarin yuzde kacini calistiriyor
+engineering|dart-fix-runtime-errors|Debug an exception thrown while running Dart|Dart uygulamasında çalışma zamanı hatasını çöz|dart calisirken exception firlatiyor duzelt
+engineering|dart-generate-test-mocks|Generate mock services for my Dart tests|Dart testlerinde sahte API nesneleri üret|dart tarafinda test icin mock lazim
+engineering|dart-resolve-package-conflicts|Resolve incompatible Dart package versions|Dart bağımlılıkları arasındaki sürüm çakışmasını gider|dart paketleri birbiriyle uyusmuyor
+engineering|dart-run-static-analysis|Check this Dart project with static analysis|Dart kodunda statik analiz çalıştır|dart analyzer uyarilarina bakar misin
+engineering|dart-use-path-package|Join directories portably in Dart using path|Dart path paketiyle dosya yollarını birleştir|dartta windows ve linux icin yol nasil olustururum
+engineering|dart-use-pattern-matching|Use patterns instead of nested conditions in Dart|Dart dilinde desen eşleme ile dallanma yap|dart kodunu pattern matching ile kisalt
+engineering|dart-write-documentation|Write reference comments for the public Dart API|Dart sınıflarının dokümantasyonunu yaz|dart kutuphaneme doc yorumlari ekle
+engineering|flutter-add-integration-test|Test a full sign-up journey with Flutter integration tests|Flutter için uçtan uca entegrasyon testi ekle|flutter kayit akisini gercek cihazda komple test et
+engineering|flutter-add-widget-preview|Preview this Flutter widget without launching the full app|Flutter bileşeninin önizlemesini göster|widgeti tek basina goreyim uygulamayi acmadan
+engineering|flutter-add-widget-test|Add a Flutter widget test for button taps|Flutter düğmesine basıldığında ne olduğunu widget testiyle kontrol et|flutter widget testinde tusa dokunmayi dene
+engineering|flutter-build-responsive-layout|Design a Flutter layout for both tablets and phones|Ekran genişliğine uyum sağlayan Flutter arayüzü kur|flutterda tablet ve telefon icin responsive sayfa yap
+engineering|flutter-fix-layout-issues|Fix the overflowing row in my Flutter layout|Flutter'da taşan satırı ve hizalama sorununu düzelt|flutter renderflex overflow hatasi var
+engineering|flutter-implement-json-serialization|Serialize a Flutter data model to JSON|Flutter modelini JSON verisine dönüştür|flutterda jsondan nesneye gecmek istiyorum
+engineering|flutter-setup-declarative-routing|Configure declarative routes in Flutter|Flutter sayfa geçişlerini bildirimsel yönlendirme ile yapılandır|flutter icin go router kur
+engineering|flutter-setup-localization|Add Turkish locale support to a Flutter app|Flutter uygulamamı çok dilli hale getir|flutter uygulamasinda dil degistirme olsun
+engineering|flutter-use-http-package|Send an HTTP request from Flutter|Flutter http paketiyle sunucudan veri al|flutterda http get ornegi ver
+engineering|docker-agent-config|Define the Docker Agent team in YAML|Docker Agent yapılandırma dosyasına yeni ajan ekle|docker agent yaml ayarlarini duzenle
+engineering|docker-agent-run|Start a Docker Agent session locally|Docker Agent'ı yerelde çalıştır|docker agent oturumu baslat
+engineering|docker-build-strategies|Reduce Docker image size with multistage builds|Dockerfile için çok aşamalı derleme planla|docker imaji cok buyuk buildi iyilestir
+engineering|docker-compose-patterns|Connect the database and application with Docker Compose|Docker Compose ile iki hizmeti aynı ağda çalıştır|compose yaml icine redis servisi ekle
+engineering|docker-docs|Look up the Docker documentation for image tags|Docker belgelerinden ağ ayarlarını bul|docker docs icinde volume kullanimina bak
+engineering|docker-sandboxes-lifecycle|Resume an existing Docker sandbox|Docker sanal deneme ortamını başlat ve sonra durdur|docker sandbox olusturup tekrar acalim
+engineering|deno-deploy|Publish my project on Deno Deploy|Deno projemi canlıya al|deno deploy ile siteyi yayinla
+engineering|migrate-to-deno|Move a Node application to Deno|Mevcut Node.js kod tabanını Deno'ya taşı|npm projemi denoya gecirelim
+engineering|deno-sandbox|Run a snippet in an isolated Deno Sandbox|Deno Sandbox içinde örnek kod çalıştır|denoda izole bir ortam ac
+engineering|mongodb-atlas-stream-processing|Transform incoming events with Atlas Stream Processing|MongoDB Atlas üzerinde akış verilerini işle|atlas stream ile olaylari anlik filtrele
+engineering|mongodb-connection|Tune the MongoDB connection pool|MongoDB istemcisinin bağlantı ayarlarını düzenle|mongo baglanti havuzu ne kadar olmali
+engineering|mongodb-natural-language-querying|Convert my question into a read-only MongoDB find query|Türkçe sorumu MongoDB sorgusuna çevir|normal cumleden mongo find sorgusu uret
+engineering|mongodb-query-optimizer|Explain why this MongoDB aggregation runs slowly|MongoDB sorgusunu hızlandıracak indeks öner|mongo sorgusu cok yavas explain ciktisina bak
+engineering|mongodb-schema-design|Choose between embedding and referencing in MongoDB|MongoDB için belge şemasını tasarla|mongo collection yapisini nasil kuralim
+engineering|mongodb-mcp-setup|Connect my editor to MongoDB via MCP|MongoDB MCP sunucusunu kur|mongo icin mcp baglantisi ayarla
+engineering|mysql|Tune MySQL indexes for a reporting workload|MySQL üzerindeki yavaş sorgulara bak|mysql tablosunda index tasarla
+engineering|vitess|Plan Vitess sharding for a growing table|Vitess ile tabloyu parçalara ayır|vitess shard anahtari sec
+creative|aspnet-core|Build a web application with ASP.NET Core|ASP.NET Core ile web API geliştir|aspnet core projesinde controller yaz
+creative|chatgpt-apps|Scaffold an app for the ChatGPT Apps SDK|ChatGPT içinde çalışan bir uygulama oluştur|chatgpt apps sdk ile yeni proje ac
+creative|cli-creator|Design a command line interface for a backup tool|Yedekleme aracım için komut satırı arayüzü tasarla|terminal aracima flag ve yardim menusu ekle
+creative|cloudflare-deploy|Publish this site using Cloudflare Pages|Projeyi Cloudflare üzerinden yayınla|cloudflare pages ile deploy al
+creative|figma-code-connect-components|Connect design components to code with Figma Code Connect|Figma bileşenlerini kaynak kodla eşleştir|figma code connect baglantisini kur
+creative|figma-create-new-file|Start a blank Figma design file|Figma'da yeni bir dosya oluştur|bos bir figma dosyasi ac
+creative|figma-implement-design|Implement a Figma frame in my existing application|Figma tasarımını birebir arayüz koduna dönüştür|figmadaki ekrani koda aktar
+creative|gh-address-comments|Respond to feedback on my GitHub pull request|GitHub çekme isteğindeki inceleme yorumlarını ele al|pr yorumlarini cevaplayip duzelt
+creative|gh-fix-ci|Diagnose the failing GitHub Actions checks on this PR|GitHub üzerinde başarısız CI testlerini düzelt|pr kirmizi oldu github actions loguna bak
+creative|jupyter-notebook|Create an exploratory analysis notebook in Jupyter|Jupyter defterime yeni kod hücreleri ekle|ipynb dosyasi hazirla
+creative|linear|Update the project issues in Linear|Linear görev listesindeki bir kaydı düzenle|linear icinde yeni ticket ac
+creative|migrate-to-codex|Move my agent setup from another coding assistant to Codex|Eski asistan yapılandırmamı Codex'e taşı|claude dan codexe gecmek istiyorum
+creative|netlify-deploy|Deploy the static frontend to Netlify|Netlify üzerinde önizleme bağlantısı yayınla|netlify deploy ayarlarini yap
+creative|notion-meeting-intelligence|Prepare an agenda from our Notion meeting context|Notion sayfalarından toplantı gündemi hazırla|notion bilgileriyle toplanti oncesi not cikar
+creative|notion-research-documentation|Synthesize research across multiple Notion pages|Notion kaynaklarını araştırıp bir raporda birleştir|notionda arastirma yap ve ozetle
+creative|notion-spec-to-implementation|Turn a Notion product specification into implementation tasks|Notion gereksinimlerinden uygulama planı çıkar|notiondaki spec belgesini islere bol
+creative|render-deploy|Deploy a web service to Render.com|Uygulamayı Render platformuna dağıt|render com icin blueprint hazirla
+creative|screenshot|Capture my desktop as an image|Bilgisayar ekranının görüntüsünü al|ekran goruntusu cek
+creative|speech|Turn this article into spoken narration|Metni sese dönüştür|yaziyi sesli okut
+creative|transcribe|Convert recorded speech into a written transcript|Toplantı ses kaydını yazıya çevir|ses dosyasindaki konusmalari metne dok
+creative|vercel-deploy|Publish this project on Vercel|Vercel ile test dağıtımı oluştur|vercele deploy et
+creative|winui-app|Build a native Windows application using WinUI 3|WinUI ile masaüstü uygulaması geliştir|windows icin winui projesi baslat
+creative|docx|Create a formatted Word document with a table of contents|Word belgesine başlık ve sayfa numarası ekle|docx dosyasini duzenle
+creative|pptx|Edit the layout of an existing PowerPoint deck|PowerPoint sunumuna üç slayt ekle|pptx slaytlarini sirala
+creative|xlsx|Repair the formulas in this Excel workbook|Excel dosyasına formüllü bir çalışma sayfası ekle|xlsx tablosunda toplamlari hesapla
+creative|slack-gif-creator|Create a small animated reaction GIF for Slack|Slack için hareketli GIF hazırla|slacke atmalik gif yap
+creative|mcp-builder|Develop an MCP server for my internal API|Kendi servisim için MCP sunucusu geliştir|api icin mcp araci yaz
+creative|algorithmic-art|Create a generative art piece with p5.js|Kod ile algoritmik sanat çalışması hazırla|p5js kullanarak uretken sanat yap
+creative|internal-comms|Draft an internal company status update|Şirket içinde paylaşılacak durum duyurusu yaz|ekibe haftalik durum maili hazirla
+creative|webapp-testing|Test the local web app with Playwright and capture failures|Yerel web uygulamasının düğmelerini otomatik test et|localhosttaki arayuzu test edip hatalari bul
+creative|claude-api|Integrate the Anthropic Claude API into my app|Claude API ile mesaj gönderme kodu yaz|anthropic sdk ile claude bagla
+creative|react-vite-dashboard|Transform a Stitch design into a React Vite dashboard|Stitch tasarımımdan React ve Vite ile panel oluştur|stitchten vite dashboard cikar
+creative|remotion|Produce a video walkthrough of the Stitch project|Stitch ekranlarından tanıtım videosu oluştur|stitch tasarimini remotion ile videoya cevir
+creative|shadcn-ui|Add shadcn components to my project|shadcn arayüz bileşenlerini kur|shadcn ui ile tablo yap
+creative|react-native|Convert a Stitch screen into a native React Native view|Stitch ekranını React Native uygulamasına dönüştür|stitch tasarimini react native koduna aktar
+creative|enhance-prompt|Improve my rough UI prompt for Stitch|Stitch için tasarım isteğimi daha açık yaz|stitch promptunu iyilestir
+operations|gemini-api-cli|Use the Gemini API from a command line tool|Gemini API isteğini komut satırından gönder|gemini api icin terminal komutu ver
+operations|gemini-embeddings-rag|Build retrieval using Gemini embeddings|Gemini ile belgeleri vektörlere dönüştür ve ara|gemini embedding ile rag yap
+operations|gemini-live-api-dev|Set up real time voice chat with Gemini Live|Gemini Live ile düşük gecikmeli sesli iletişim kur|gemini live api ile ses akisi baslat
+operations|gemini-api-dev|Call a Gemini model from my Python service|Gemini API'yi Python uygulamama entegre et|gemini sdk ile metin uret
+operations|langchain-agent-tracing|Trace an agent run in LangSmith|LangChain ajanının çağrılarını adım adım izle|langsmith trace kayitlarina bak
+operations|langchain-agent-monitoring|Monitor production agent metrics in LangSmith|Canlı LangChain ajanı için izleme paneli kur|langsmith ile ajan metriklerini izle
+operations|langchain-eval-engineering|Evaluate a LangChain agent against a dataset|LangChain ajanımın yanıt kalitesini ölç|langsmith eval icin veri seti kur
+operations|langchain-build-agent|Build a new tool-using agent in LangChain|LangChain ile araç kullanan bir ajan geliştir|langchain agent olustur
+operations|company-research|Research a company's products and recent news|Bir şirketin faaliyetlerini ve ürünlerini araştır|firma hakkinda internetten bilgi topla
+operations|competitor-analysis|Compare my competitors by visiting their websites|Rakiplerin web sitelerini inceleyerek karşılaştır|rakip sitelerdeki ozellikleri karsilastir
+operations|browser-trace|Inspect the trace from a Browserbase session|Tarayıcı oturumunun işlem izini incele|browserbase oturum trace dosyasina bak
+operations|cookie-sync|Sync my local browser cookies with Browserbase|Tarayıcı çerezlerini Browserbase ile eşitle|lokaldeki cookieleri browserbase aktar
+operations|add-webmcp|Expose my web application actions through WebMCP|Siteme WebMCP desteği ekle|web uygulamamda webmcp kur
+operations|ui-test|Run browser tests for our checkout interface|Ödeme ekranında tarayıcı testi çalıştır|arayuz testini browserbase ile yap
+operations|ab-testing|Plan an A/B test for two checkout pages|İki farklı sayfanın dönüşümünü A/B testiyle karşılaştır|ab testi icin orneklem sayisini hesapla
+operations|ad-creative|Write alternative headlines for a paid ad|Ücretli reklam için başlık varyasyonları oluştur|reklam metni icin farkli basliklar yaz
+operations|ai-seo|Help our product appear in AI generated answers|Yapay zeka yanıtlarında markamızın kaynak gösterilmesini sağla|chatgpt aramalarinda nasil gorunuruz
+operations|analytics|Set up website analytics and event tracking|Sitede ziyaretçi analizi ve etkinlik takibi kur|ga4 ile olaylari takip et
+operations|aso|Optimize an App Store product listing|Mobil uygulamanın mağaza sayfasını optimize et|app store anahtar kelimelerini iyilestir
+operations|churn-prevention|Reduce cancellations of paid subscriptions|Abonelik iptallerini azaltmak için plan yap|musteri kaybini nasil azaltirim
+operations|cold-email|Write a cold outreach email to a B2B prospect|Henüz tanımadığımız bir şirkete satış e-postası yaz|b2b icin ilk temas maili hazirla
+operations|content-strategy|Plan the topics for next quarter's blog calendar|Blog içerik stratejisini ve konu takvimini hazırla|icerik planimizda hangi konular olsun
+operations|copy-editing|Improve an existing marketing paragraph for clarity|Mevcut tanıtım metninin dilini düzelt|pazarlama yazimi gozden gecir
+operations|copywriting|Write a new landing page headline and body|Ürün sayfası için ikna edici metin yaz|landing page icin sifirdan yazi yaz
+operations|customer-research|Prepare interview questions for current customers|Müşteri görüşmesi için araştırma soruları hazırla|musterilerle nasil mulakat yaparim
+operations|events|Plan a conference booth for our product|Ürünümüz için fuar katılım planı yap|pazarlama etkinligi organize edelim
+operations|influencer-marketing|Design a campaign with social media creators|İçerik üreticileriyle ortak reklam kampanyası tasarla|influencer isbirligi plani lazim
+operations|launch|Create a go-to-market plan for a product launch|Yeni ürünün lansmanını planla|urun cikis duyurusu icin strateji yap
+operations|link-building|Find relevant backlink opportunities for our site|Sitemiz için geri bağlantı edinme stratejisi oluştur|backlink toplama plani yap
+operations|onboarding|Improve a user's first session after signup|Kayıt sonrası yeni kullanıcı deneyimini iyileştir|ilk giriste onboarding akisini duzenle
+operations|paywalls|Improve the upgrade screen for free users|Ücretsiz kullanıcının karşılaştığı ücretli geçiş ekranını iyileştir|uygulamada paywall tasarla
+operations|popups|Design an exit intent popup for newsletter signups|Siteden çıkarken gösterilecek açılır pencere hazırla|cikis popupi ile mail topla
+operations|pricing|Choose subscription price tiers for our SaaS|Abonelik paketleri için fiyatlandırma stratejisi belirle|saas icin fiyatlar ne olmali
+operations|public-relations|Draft a press outreach plan for media coverage|Basında yer almak için halkla ilişkiler planı hazırla|gazetecilere nasil ulasalim
+operations|referrals|Create a customer referral program|Arkadaşını davet et ödül sistemi kur|referans programi ile kullanici kazan
+operations|programmatic-seo|Build thousands of location pages from a data template|Veriden otomatik şehir sayfaları üretip arama trafiği al|programatik seo ile cok sayfa olustur
+engineering|-|Write a short poem about rain|Bisikletim için lastik seç|bana bir kahvalti tarifi ver
+engineering|-|Explain why the sky is blue|Ay tutulması nasıl gerçekleşir|tatile nereye gideyim
+creative|-|How do I repot a cactus|Yüzme tekniğimi nasıl geliştirebilirim|gunes sistemi kac gezegen
+creative|-|Explain the rules of volleyball|Yoğurt nasıl mayalanır|kedi bakimi nasil yapilir
+operations|-|Calculate the volume of a cone|Kışın hangi sebzeler yetişir|gitar akordu nasil yapilir
+operations|-|When does bread dough finish rising|Tavla kurallarını anlat|buzdolabi neden ses yapar

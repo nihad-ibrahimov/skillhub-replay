@@ -23,6 +23,27 @@ GROUPS = {
 }
 
 
+TECHNICAL = {
+    "engineering": [
+        "flutter_skills",
+        "docker_skills",
+        "denoland_skills",
+        "mongodb_agent-skills",
+        "planetscale_database-skills",
+    ],
+    "creative": ["openai_skills", "anthropics_skills", "google-labs-code_stitch-skills"],
+    "operations": [
+        "google-gemini_gemini-skills",
+        "langchain-ai_langchain-skills",
+        "browserbase_skills",
+        "coreyhaines31_marketingskills",
+    ],
+}
+
+
+RESERVED = {"platform": ["microsoft_skills", "mattpocock_skills"]}
+
+
 def load(group, cache):
     items = {}
     labels = {}
@@ -40,7 +61,7 @@ def load(group, cache):
             ).items.items():
                 items[name + "/" + k] = pkg
                 labels[name + "/" + k] = k.split("/")[-1]
-    for repo in GROUPS[group]:
+    for repo in (TECHNICAL | RESERVED | GROUPS)[group]:
         _, _, docs = json.loads((cache / (repo + ".json")).read_text("utf-8"))
         for name, body in sorted(docs.items()):
             key = repo + "/" + name
@@ -69,6 +90,13 @@ def evaluate(group, cache, ai):
         raise RuntimeError(index.warning or "Missing model or empty catalog")
     results = []
     filename = "transfer.psv" if group == "transfer" else "ranking.psv"
+    languages = ["english", "turkish"]
+    if group in TECHNICAL:
+        filename = "technical.psv"
+        languages.append("informal")
+    if group in RESERVED:
+        filename = "platform.psv"
+        languages.append("informal")
     with Path(__file__).with_name(filename).open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="|"):
             if row["group"] != group:
@@ -76,7 +104,7 @@ def evaluate(group, cache, ai):
             target = row["target"]
             if target != "-" and target not in labels.values():
                 raise ValueError(f"Missing target {target}")
-            for language in ["english", "turkish"]:
+            for language in languages:
                 task = row[language]
                 matches = index.rank(items, task)
                 if ai and index.warning:
@@ -93,7 +121,7 @@ def evaluate(group, cache, ai):
                         top3=target in names[:3],
                     )
                 )
-    for language in ["english", "turkish"]:
+    for language in languages:
         rows = [r for r in results if r["language"] == language and r["target"] != "-"]
         controls = [r for r in results if r["language"] == language and r["target"] == "-"]
         print(
@@ -115,13 +143,16 @@ def evaluate(group, cache, ai):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("cache", type=Path)
-    p.add_argument("--group", action="append", choices=GROUPS)
+    p.add_argument("--group", action="append", choices=GROUPS | TECHNICAL | RESERVED)
+    p.add_argument(
+        "--technical", action="store_true", help="Use the three new catalogs in CACHE."
+    )
     p.add_argument("--keywords", action="store_true")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     rows = [
         r
-        for group in args.group or GROUPS
+        for group in args.group or (TECHNICAL if args.technical else GROUPS)
         for r in evaluate(group, args.cache, not args.keywords)
     ]
     if args.output:
