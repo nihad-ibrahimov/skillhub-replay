@@ -9,8 +9,11 @@ from tkinter import filedialog, messagebox, ttk
 
 from .__main__ import sample
 from .conflicts import MODELS
+from .dashboard import dashboard
+from .discovery import protected, scan_all
 from .engine import diff_text, plan
 from .inventory import defaults
+from .repair import repair_plan
 from .storage import apply, history, restore_plan
 
 NAV = "#142337"
@@ -85,6 +88,7 @@ class App:
         self.paths = {}
         self.removed = set()
         self.accepted = set()
+        self.repair_mode = None
         self.restore_id = None
         self.snapshots = []
         self.tab = "Links"
@@ -106,8 +110,15 @@ class App:
         label(brand, "R E P L A Y", 8, MINT, "bold").pack(anchor="w")
         label(side, "WORKSPACE", 9, FAINT, "bold").pack(fill="x", pady=(0, 8))
         self.local = defaults()
+        tools = tk.Frame(side, bg=NAV)
+        tools.pack(fill="x", pady=(0, 6))
+        button(tools, "Scan all", self.system_scan, MINT, NAV, 8).pack(
+            side="left", fill="x", expand=True
+        )
         if self.local:
-            button(side, "Scan my skills", self.quick, MINT, NAV).pack(fill="x", pady=(0, 8))
+            button(tools, "My skills", self.quick, PANEL, WHITE, 8).pack(
+                side="right", fill="x", expand=True, padx=(6, 0)
+            )
         self.path_btn = {}
         for k, title in [
             ("root", "Installed collection"),
@@ -115,7 +126,7 @@ class App:
             ("baseline", "Trusted baseline"),
         ]:
             row = tk.Frame(side, bg=NAV)
-            row.pack(fill="x", pady=(12, 4))
+            row.pack(fill="x", pady=(8, 3))
             label(row, title, 10, WHITE, "bold").pack(side="left")
             if k != "root":
                 x = label(row, "Clear", 9, FAINT, cursor="hand2")
@@ -138,7 +149,7 @@ class App:
             font=(FONT, 10),
             cursor="hand2",
             bd=0,
-        ).pack(anchor="w", pady=(18, 4))
+        ).pack(anchor="w", pady=(12, 3))
         self.model_label = label(side, "", 9, FAINT, wraplength=190, justify="left")
         self.model_label.pack(fill="x")
         button(side, "Dependency map", self.graph, PANEL, WHITE).pack(fill="x", pady=(12, 0))
@@ -155,7 +166,9 @@ class App:
         self.apply_btn = button(head, "Apply plan", self.commit, GREEN, WHITE)
         self.apply_btn.config(disabledforeground="#96bdb6", state="disabled")
         self.apply_btn.pack(side="right")
-        button(head, "Export JSON", self.export).pack(side="right", padx=8)
+        self.repair_btn = button(head, "Repair", self.repair, "#d8f5ed", GREEN)
+        self.undo_btn = button(head, "Undo", self.undo, WHITE, GREEN)
+        button(head, "Export JSON", self.export).pack(side="right", padx=6)
         button(head, "Rescan", self.scan).pack(side="right")
         self.subtitle = label(main, "", 10, MUTED)
         self.subtitle.pack(fill="x", pady=(3, 13))
@@ -317,6 +330,67 @@ class App:
         }
         self.reset(keep=True)
 
+    def system_scan(self):
+        if self.busy:
+            return
+        ai = self.ai.get()
+        self.status.config(text="Checking local collections and cached plugins…")
+
+        def done(data):
+            if self.job:
+                self.loaded((self.job, self.snapshots))
+            dashboard(self.win, data, self.open_root)
+
+        self.run(lambda: scan_all(ai), done)
+
+    def open_root(self, path):
+        self.demo = False
+        self.paths = {"root": path}
+        self.reset()
+
+    def repair(self):
+        if not self.job or self.busy or self.demo or protected(self.job.current.root):
+            return
+        rows = self.job.report["repairs"]
+        if not rows:
+            return
+        names = ", ".join(x["target"] for x in rows)
+        pinned = [x for x in rows if x["source"]]
+        mode = None
+        if pinned:
+            ans = messagebox.askyesnocancel(
+                "Find missing skills",
+                f"Missing: {names}\n\nYes — download the pinned {pinned[0]['source']} archive from GitHub and verify its files locally.\nNo — choose a local folder.\n\nPreview includes available dependencies. No installed folders will be replaced.",
+            )
+            if ans is None:
+                return
+            if ans:
+                mode = {"fetch": True}
+        if mode is None:
+            folder = filedialog.askdirectory(
+                title="Select a trusted local skill collection", mustexist=True
+            )
+            if not folder:
+                return
+            mode = {"source": folder}
+        self.repair_mode = mode
+        self.select("Changes")
+        self.scan()
+
+    def undo(self):
+        if self.busy or self.demo or not self.job:
+            return
+        m = next((m for m in self.snapshots if m["action"] != "incomplete"), None)
+        if not m:
+            return
+        self.restore_id = m["id"]
+        self.repair_mode = None
+        self.paths = {"root": self.paths["root"]}
+        self.accepted.clear()
+        self.removed.clear()
+        self.select("Changes")
+        self.scan()
+
     def quick(self):
         if self.busy:
             return
@@ -327,6 +401,7 @@ class App:
     def reset(self, keep=False):
         if self.busy:
             return
+        self.repair_mode = None
         self.restore_id = None
         self.removed.clear()
         self.accepted.clear()
@@ -384,6 +459,10 @@ class App:
                 done(val)
             else:
                 self.job = None
+                self.repair_mode = None
+                self.restore_id = None
+                self.repair_btn.pack_forget()
+                self.undo_btn.pack_forget()
                 self.render()
                 self.status.config(text="Operation stopped. Check your folders, then rescan.")
                 self.subtitle.config(text="No current preview")
@@ -408,6 +487,8 @@ class App:
             if self.demo:
                 return sample(ai), []
             root = self.paths["root"]
+            if self.repair_mode:
+                return repair_plan(root, ai=ai, **self.repair_mode), history(root)
             job = (
                 restore_plan(root, self.restore_id, ai)
                 if self.restore_id
@@ -449,10 +530,40 @@ class App:
             strict=False,
         ):
             card.config(text=str(num))
-        allow = not (self.demo or r["blocked"] or not r["changes"])
+        readonly = self.demo or protected(self.job.current.root)
+        allow = not (readonly or r["blocked"] or not r["changes"])
+        self.repair_btn.pack_forget()
+        self.undo_btn.pack_forget()
+        if (
+            not readonly
+            and not self.restore_id
+            and not self.repair_mode
+            and not self.removed
+            and not self.paths.get("source")
+        ):
+            if r["repairs"]:
+                self.repair_btn.pack(side="right", padx=6)
+            if any(m["action"] != "incomplete" for m in self.snapshots):
+                self.undo_btn.pack(side="right", padx=2)
+        score = r["health"]["score"]
+        self.subtitle.config(
+            text=f"Health  {score if score is not None else '—'}/100     •     {r['installed']} installed     •     "
+            + path
+            + ("   •   Managed / read only" if readonly and not self.demo else "")
+        )
+        if self.repair_mode:
+            summary = r["repair_summary"]
+            self.title.config(text="Repair preview")
+            self.subtitle.config(
+                text=f"Health  {summary['before']} → {summary['after']} / 100    •    {len(summary['added'])} additions    •    {len(summary['unavailable'])} unavailable    •    {summary['source'][:55]}"
+            )
         self.apply_btn.config(
             state="normal" if allow else "disabled",
-            text="Restore" if self.restore_id else "Apply plan",
+            text="Restore"
+            if self.restore_id
+            else "Apply repair"
+            if self.repair_mode
+            else "Apply plan",
         )
         self.render()
 
@@ -633,7 +744,16 @@ class App:
                     + k.title().ljust(10)
                     + (f"{d['folder']}   {d['sha256'] or 'unreadable'}" if d else "—")
                 )
-            if v["after"] and not self.demo and not self.restore_id:
+            if v["status"] == "missing":
+                suggestion = next(
+                    (row for row in self.job.report["repairs"] if row["target"] == v["target"]),
+                    None,
+                )
+                if suggestion:
+                    body += (
+                        "\n\n" + suggestion["suggestion"] + " " + (suggestion["source"] or "")
+                    )
+            if v["after"] and not self.demo and not self.restore_id and not self.repair_mode:
                 act = "Undo acceptance" if v["accepted"] else "Accept for this session"
         elif t == "Changes":
             c, f = v
@@ -670,6 +790,8 @@ class App:
             if (
                 not self.demo
                 and not self.restore_id
+                and not self.repair_mode
+                and not protected(self.job.current.root)
                 and v.folder in self.job.current.items
                 and not (self.job.source and v.folder in self.job.source.items)
             ):
@@ -699,6 +821,7 @@ class App:
             self.removed.symmetric_difference_update({v.folder})
             self.select("Impact")
         elif self.tab == "History":
+            self.repair_mode = None
             self.restore_id = v["id"]
             self.paths = {"root": self.paths["root"]}
             self.removed.clear()
@@ -714,6 +837,28 @@ class App:
         if len(r["changes"]) > 12:
             summary += "\n… see Changes for the full list."
         msg = f"{self.job.current.root}\n\n{summary}\n\n{len(r['changes'])} folder changes. {self.cards[-1]['text']} review items.\nWhole folders will be replaced or moved. A backup will be stored beside the collection. Only proceed if you trust the source and reviewed all files.\n\nContinue?"
+        if self.repair_mode:
+            repair = r["repair_summary"]
+            scripts = [
+                c["folder"] + "/" + f["file"]
+                for c in r["changes"]
+                for f in c["files"]
+                if not f["file"].lower().endswith(".md")
+            ]
+            msg = (
+                str(self.job.current.root)
+                + "\nSource: "
+                + repair["source"]
+                + "\n\n"
+                + summary
+                + "\nAdditional dependencies: "
+                + (", ".join(repair["additional"]) or "none")
+                + "\nStill unavailable: "
+                + (", ".join(repair["unavailable"]) or "none")
+                + "\nNon-Markdown files: "
+                + (", ".join(scripts[:10]) or "none")
+                + "\n\nOnly add missing folders. No scripts will run. A restore point will be created. Continue?"
+            )
         if messagebox.askyesno("Confirm local changes", msg, default="no", icon="warning"):
             self.status.config(text="Saving a restore point…")
 

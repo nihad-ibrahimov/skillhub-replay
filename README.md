@@ -12,9 +12,19 @@ On Windows, run **Start.cmd**. The local build opens the packaged desktop app. A
 
 The desktop opens a read-only sample. Select the **publish → brief** row under **Links**. The incoming brief changes an instruction about uploading a report. **Changes** shows the Markdown patch and two supporting file changes. **Impact** shows how archive depends on publish. **Review** shows the two conflicting lines. Open **Dependency map** to explore callers and targets.
 
+## System health and repairs
+
+Choose **Scan all** to inspect standard user-level skill directories and the Codex and Claude plugin caches. Select a collection to see deductions, folder-level checks, and cross-collection conflict evidence. A cache can contain inactive versions. Open a collection to inspect individual edges. Managed caches and the Codex system directory are read-only. Add custom paths with the CLI or select an installed collection manually.
+
+Each static health score starts at 100. An unresolved optional target costs 5 points, or 20 if required by any caller. Each mismatched reference target and invalid header costs 10. Each write blocker costs 15. The minimum is zero. A repeated link to the same missing target in a collection is counted only once. AI findings, unknown provenance, inactive copies and duplicate names are advisory. Read errors are displayed separately. Empty collections have no score. The score describes only the checks performed.
+
+**Repair** appears for missing top-level targets in a writable collection. Select a trusted local source or opt in to a pinned catalog download when offered. The built-in catalog currently supports [Web Quality Skills](https://github.com/addyosmani/web-quality-skills/tree/afa8da942115f2961fdbfa80807ea0b232ff6c00). A caller's SKILL.md digest must match the catalog before a download is offered. This download uses GitHub's archive endpoint, verifies the allowlisted files against SHA-256 digests, and caches the verified collection under the user's .cache/skillhub-replay directory. Scans never download a catalog.
+
+Review the additional dependencies and any scripts. **Apply repair** adds missing folders after confirmation. It cannot replace an existing package. **Undo** previews the latest completed operation, then **Restore** confirms it. The same recovery and stale-file checks apply to repairs.
+
 ## Inspect your collection
 
-1. **Scan my skills** opens the first available local collection in the order Codex, Agents, Claude, Cursor. Or choose **Installed collection** and select the folder containing skill directories.
+1. **My skills** opens the first available local collection in the order Codex, Agents, Claude, Cursor. Or choose **Installed collection** and select the folder containing skill directories.
 2. Choose **Incoming skills** for a single package or a local collection. The preview uses the last directory name as the installation name. Each incoming package replaces the entire matching directory, including obsolete files. Use the CLI for a subset.
 3. Optionally select a **Trusted baseline** with the original directory layout. Compare caller, target and digest under **Links**. Mark a deliberate alternative with **Accept for this session**. A changed caller or target invalidates that acceptance.
 4. To preview an uninstall, select an installed folder under **Skills** and choose **Preview removal**. Inspect **Impact** and **Links**. **Reset preview** clears pending operations.
@@ -44,6 +54,8 @@ Only the explicit model command downloads the pinned [MiniLM NLI model](https://
 & $python -m replay history --root C:\Skills
 ```
 
+For a system overview use **python -m replay scan-all --ai**. Repeat **--root** to supply a custom list of independent collection directories. To simulate a repair use **python -m replay repair --root C:\Skills --source C:\Catalog**. Use **--fetch** in place of the local source to opt in to the pinned archive. Repeat **--target** to narrow the selection. Confirm a repair by repeating the same command with **--confirm FULL_PREVIEW_ID --ack**.
+
 The top-level `id` identifies a preview. To write changes, repeat the plan options using `apply` and add `--confirm FULL_PREVIEW_ID --ack`. For a restore, run `restore SNAPSHOT_ID --root C:\Skills`, review the JSON and repeat with the **new** preview ID and `--ack`. Repeat `--only` or `--remove` for multiple folders. `--accept EDGE_ID` records an explicit alternative for one invocation. CLI results are JSON on stdout. Invalid requests exit nonzero.
 
 ## Read-only MCP integration
@@ -69,7 +81,7 @@ The stdio tools are `scan`, `preview_install` and `preview_remove`. Request a se
 - **Required** is inferred from English prerequisite wording on the reference line. Other links are marked **Reference**. Both count toward possible impact. Impact lists one shortest path per affected caller across both layouts.
 - **Expected source** uses a user-selected baseline or a matching sibling of an incoming caller. Replay matches literal paths first, then the single earlier reference on the same line if a path changed. Moved lines can invalidate that inference. **Unknown** means insufficient evidence. A changed digest alone cannot establish authorship, trust or intent.
 - **Match** compares SKILL.md bytes. A renamed copy allows a changed name field. Supporting file changes are tracked separately. Replay analyzes explicit relative paths ending in SKILL.md in UTF-8 Markdown, including illustrative examples. Dynamically constructed paths, verbal calls, aliases and agent-specific runtime routing can be missed.
-- **AI review** uses the pretrained English MiniLM cross-encoder with local ONNX inference. Rules select related directive pairs and flag opposite language or limited tool choices. The score averages contradiction predictions in both directions. It is advisory. Context, conditional rules, non-English instructions and paraphrases need manual review. Limits are 1,000 directive lines, 3,000 candidate pairs and 48 scored pairs. Check the truncation indicator.
+- **AI review** uses the pretrained English MiniLM cross-encoder with local ONNX inference. Rules select related directive pairs and flag opposite language or limited tool choices. The score averages contradiction predictions in both directions. It is advisory. Context, conditional rules, non-English instructions and paraphrases need manual review. Replay skips headings, fenced code and table rows, matches actions and conditions, and compares identical documents only once. Exact opposing instructions and exclusive settings remain rule findings. Partial and semantic candidates require an average score of at least 0.85 and at least 0.75 in each direction. Limits are 3,000 directives, 1,500 qualifying pairs and 192 scored pairs. Check the truncation indicator.
 - **Scope** excludes system, hidden and tooling directories except curated and experimental collections, links and junctions. Skips are listed. Writable targets must be ordinary top-level folders. A scan allows 24,000 entries, 28 levels, 256 MiB total and 32 MiB per file. Markdown over 1 MB is excluded from text analysis.
 
 ## Recovery and safety
@@ -88,4 +100,4 @@ Replay attempts rollback after a normal error. Multiple directory renames are no
 .\tools\build.ps1
 ```
 
-The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [validation notes](docs/VALIDATION.md) for results and scope.
+The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [validation notes](docs/VALIDATION-0.2.md) for results and scope.

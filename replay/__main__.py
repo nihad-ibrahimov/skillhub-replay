@@ -22,7 +22,14 @@ def main():
     sub = parser.add_subparsers(dest="cmd")
     sub.add_parser("gui", help="Launch the desktop app")
     sub.add_parser("model", help="Download and verify optional local MiniLM weights")
-    for name in ("demo", "scan", "plan", "apply", "history", "restore", "mcp"):
+    discovery = sub.add_parser(
+        "scan-all", help="Audit detected collections and the plugin cache"
+    )
+    discovery.add_argument("--ai", action="store_true")
+    discovery.add_argument(
+        "--root", action="append", type=Path, help="Use specific roots instead of discovery"
+    )
+    for name in ("repair", "demo", "scan", "plan", "apply", "history", "restore", "mcp"):
         p = sub.add_parser(name)
         if name != "demo":
             p.add_argument(
@@ -44,14 +51,26 @@ def main():
             p.add_argument("--accept", action="append", default=[], metavar="EDGE_ID")
         if name == "restore":
             p.add_argument("snapshot")
-        if name in ("apply", "restore"):
+        if name == "repair":
+            choice = p.add_mutually_exclusive_group(required=True)
+            choice.add_argument("--source", type=Path, help="Trusted local catalog")
+            choice.add_argument(
+                "--fetch", action="store_true", help="Download the verified Web Quality catalog"
+            )
+            p.add_argument(
+                "--target",
+                action="append",
+                default=[],
+                help="Limit to these missing skills and their dependencies",
+            )
+        if name in ("repair", "apply", "restore"):
             p.add_argument("--confirm", required=name == "apply", metavar="PREVIEW_ID")
             p.add_argument(
                 "--ack",
                 action="store_true",
                 help="Acknowledge the preview and allow writes",
             )
-        if name in ("demo", "plan", "scan", "restore"):
+        if name in ("repair", "demo", "plan", "scan", "restore"):
             p.add_argument(
                 "--diff", action="store_true", help="Include Markdown patches in JSON"
             )
@@ -77,10 +96,18 @@ def main():
         model_files(download=True)
         print("Verified local tokenizer and weights.")
         return
-    if a.cmd == "history":
+    if a.cmd == "scan-all":
+        from .discovery import scan_all
+
+        out = scan_all(a.ai, a.root)
+    elif a.cmd == "history":
         out = history(a.root)
     else:
-        if a.cmd == "demo":
+        if a.cmd == "repair":
+            from .repair import repair_plan
+
+            job = repair_plan(a.root, a.source, fetch=a.fetch, targets=a.target, ai=a.ai)
+        elif a.cmd == "demo":
             job = sample(a.ai)
         elif a.cmd == "restore":
             job = restore_plan(a.root, a.snapshot, a.ai)

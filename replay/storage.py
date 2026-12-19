@@ -131,7 +131,11 @@ def check(path, expected):
 
 
 def apply(preview, confirm, *, restore_id=None):
+    from .discovery import protected
+
     root = preview.current.root
+    if protected(root):
+        raise Problem("This managed collection is read-only.")
     if confirm != preview.report["id"]:
         raise Problem("Confirmation must match the full preview ID.")
     if preview.report["blocked"] or not preview.report["changes"]:

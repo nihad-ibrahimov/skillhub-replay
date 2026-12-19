@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 
 from .conflicts import analyze
+from .health import summarize
 from .inventory import (
     Catalog,
     Problem,
@@ -336,6 +337,7 @@ def plan(root, source=None, baseline=None, only=(), remove=(), ai=False, accepte
         impacted=impacts(before, after, changes),
         analysis=analysis,
     )
+    summarize(report, after)
     return Plan(
         current,
         after,

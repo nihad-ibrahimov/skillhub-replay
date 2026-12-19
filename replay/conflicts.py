@@ -1,7 +1,6 @@
 """Optional local English NLI. No remote inference or model auto-download."""
 
 import os
-import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -82,89 +81,17 @@ def predict(pairs):
     return scores
 
 
-NEG = re.compile(r"\b(never|avoid|not|don't|cannot|forbidden|prohibited)\b", re.I)
-DIRECTIVE = re.compile(
-    r"\b(always|must|shall|should|only|never|avoid|required|don't|do not|cannot|forbidden|prohibited)\b",
-    re.I,
-)
-STOP = set(
-    "always must shall should only never avoid required don do not cannot forbidden prohibited you your it on in of from to the is that this an for and with by use be or all when before after are any can without every if file files".split()
-)
-
-
-def instructions(items):
-    for key, pkg in sorted(items.items()):
-        code = False
-        for n, text in enumerate(pkg.docs.get("SKILL.md", "").splitlines(), 1):
-            if n <= pkg.start:
-                continue
-            if text.lstrip().startswith(("~~~", "```")):
-                code = not code
-                continue
-            if code or len(text) > 320 or not DIRECTIVE.search(text):
-                continue
-            clean = re.sub(r"[*`_]", "", text.strip("- >*\t"))
-            words = set(re.findall("[a-z]{3,}", clean.lower())) - STOP
-            if words:
-                yield (
-                    dict(folder=key, file="SKILL.md", line=n, text=clean),
-                    words,
-                    bool(NEG.search(clean)),
-                )
-
-
-# Short, exclusive directives often have no shared content words.
-CHOICE = re.compile(
-    r"^(?:always use|only use|use only|you must use|must use) (npm|yarn|pnpm|bun|json|yaml|toml|xml)(?: only)?[.!]?$",
-    re.I,
-)
-MANAGERS = {"npm", "pnpm", "yarn", "bun"}
-
-
-def choice(text):
-    match = CHOICE.fullmatch(text.strip())
-    return match[1].lower() if match else ""
-
-
 def analyze(items, ai):
-    from itertools import islice
+    from .directives import candidates
 
-    entries = list(islice(instructions(items), 1001))
-    pairs = []
-    picks = [choice(row["text"]) for row, _, _ in entries]
-    for i, (a, x, neg) in enumerate(entries[:1000]):
-        for j, (b, y, other) in enumerate(entries[:i]):
-            if a["folder"] == b["folder"]:
-                continue
-            overlap = x & y
-            left, right = picks[i], picks[j]
-            exclusive = (
-                left and right and left != right and (left in MANAGERS) == (right in MANAGERS)
-            )
-            exact_opposites = x == y and neg != other
-            if exclusive:
-                pairs.append((2.1, a, b, [left, right]))
-            elif exact_opposites or (
-                len(overlap) >= 2 and len(overlap) / min(len(x), len(y)) >= 0.48
-            ):
-                rank = (neg != other) + len(overlap) / len(x | y)
-                pairs.append((rank, a, b, sorted(overlap)[:6]))
-            if len(pairs) >= 3000:
-                break
-        if len(pairs) >= 3000:
-            break
-    candidates = sorted(pairs, key=lambda p: -p[0])[:48]
-    engine = "rules"
-    warning = ""
+    pairs, stats = candidates(items)
     scores = []
+    warning = ""
+    engine = "rules"
     if ai:
         try:
             scores = predict(
-                [
-                    (x["text"], y["text"])
-                    for _, a, b, _ in candidates
-                    for x, y in [(a, b), (b, a)]
-                ]
+                [(x["text"], y["text"]) for _, _, _, a, b in pairs for x, y in [(a, b), (b, a)]]
             )
             engine = "MiniLM NLI + rules"
         except Exception as exc:
@@ -172,29 +99,19 @@ def analyze(items, ai):
                 str(exc) if isinstance(exc, Problem) else "Model unavailable. Using rules."
             )
     findings = []
-    for i, (rank, a, b, common) in enumerate(candidates):
-        score = round(sum(scores[2 * i : 2 * i + 2]) / 2, 3) if scores else None
-        if rank <= 1 and (score is None or score < 0.8):
+    for i, (_, kind, why, a, b) in enumerate(pairs):
+        both = scores[2 * i : 2 * i + 2]
+        score = round(sum(both) / 2, 3) if both else None
+        # Partial matches require independent support in both inference directions.
+        if kind in ("partial", "semantic") and (not both or min(both) < 0.75 or score < 0.85):
             continue
-        why = (
-            "Opposite wording about "
-            if rank > 1
-            else "NLI suggests incompatible instructions about "
-        )
-        if rank > 2:
-            why = "Different tool or format choices: "
         findings.append(
             dict(
                 a=a,
                 b=b,
-                reason=why + ", ".join(common) + ". Check if both apply to the same task.",
+                reason=why + " Check that both apply to this task.",
+                evidence=kind,
                 contradiction_score=score,
             )
         )
-    return dict(
-        engine=engine,
-        warning=warning,
-        compared=len(candidates),
-        truncated=len(entries) > 1000 or len(pairs) > 48,
-        findings=findings,
-    )
+    return dict(engine=engine, warning=warning, compared=len(pairs), findings=findings, **stats)
