@@ -1,0 +1,62 @@
+name: Windows release build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'desktop_entry.py'
+      - 'replay/**'
+      - 'demo/**'
+      - 'docs/**'
+      - 'tools/**'
+      - 'requirements*.txt'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Install build dependencies
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE) { throw 'Could not create the build environment' }
+          .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
+      - name: Run tests
+        run: .\.venv\Scripts\python.exe -m unittest discover -s tests
+      - name: Verify compiler and package unsigned binaries
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+          $file = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $compiler = Join-Path $env:RUNNER_TEMP 'inno'
+          Invoke-WebRequest -Uri $url -OutFile $file
+          if ((Get-FileHash $file).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
+            throw 'Unexpected Inno Setup compiler checksum'
+          }
+          $proc = Start-Process $file -ArgumentList "/VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /PORTABLE=1 /NOICONS /DIR=""$compiler""" -WindowStyle Hidden -PassThru -Wait
+          if ($proc.ExitCode) { throw 'Compiler setup failed' }
+          .\tools\package.ps1 -Compiler "$compiler\ISCC.exe"
+      - name: Save unsigned candidate for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SkillHub-Replay-Windows-x64
+          path: dist/SkillHub-Replay-*-Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

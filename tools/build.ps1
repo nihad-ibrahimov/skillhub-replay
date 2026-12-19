@@ -3,7 +3,9 @@ Set-Location (Join-Path $PSScriptRoot '..')
 $python = '.\.venv\Scripts\python.exe'
 & $python -m replay model
 if ($LASTEXITCODE) { throw 'Could not verify model' }
-& $python -m PyInstaller --noconfirm --clean --windowed --onedir --icon docs/app.ico --name SkillHubReplay --add-data 'demo;demo' --exclude-module mcp --exclude-module huggingface_hub --collect-binaries onnxruntime desktop_entry.py
+& $python tools/windows_bundle.py version
+if ($LASTEXITCODE) { throw 'Could not create version information' }
+& $python -m PyInstaller --noconfirm --clean --windowed --onedir --version-file build/version.txt --icon docs/app.ico --name SkillHubReplay --add-data 'demo;demo' --exclude-module mcp --exclude-module huggingface_hub --collect-binaries onnxruntime desktop_entry.py
 if ($LASTEXITCODE) { throw 'Build failed' }
 $bundle='dist\SkillHubReplay'
 New-Item -ItemType Directory -Force -Path "$bundle\.models" | Out-Null

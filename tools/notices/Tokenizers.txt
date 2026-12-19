@@ -1,0 +1,4 @@
+Hugging Face Tokenizers
+https://github.com/huggingface/tokenizers
+Apache-2.0
+See Apache-2.0.txt in this folder.

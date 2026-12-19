@@ -2,7 +2,9 @@
 #ifndef BundleDir
   #error Specify the full path to the extracted Windows bundle using /DBundleDir.
 #endif
-#define AppVersion "1.8.0"
+#ifndef AppVersion
+  #define AppVersion "1.8.0"
+#endif
 #define AppExe "SkillHubReplay.exe"
 
 [Setup]
@@ -10,6 +12,9 @@ AppId={{EE8E909F-501F-42A4-B78D-F52C8B3C860D}
 AppName=SkillHub Replay
 AppVersion={#AppVersion}
 VersionInfoVersion={#AppVersion}.0
+VersionInfoProductName=SkillHub Replay
+VersionInfoProductVersion={#AppVersion}.0
+VersionInfoProductTextVersion={#AppVersion}
 VersionInfoDescription=SkillHub Replay Setup
 DefaultDirName={localappdata}\Programs\SkillHub Replay
 PrivilegesRequired=lowest

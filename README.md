@@ -104,3 +104,7 @@ $python = ".\.venv\Scripts\python.exe"
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
 - [Review the English ranking evaluation](docs/VALIDATION-1.7.md). On 60 held-out questions, the expected skill ranked first 48 times and appeared in the top three 53 times.
 - [Build and test the app](docs/GUIDE.md#development) or [learn how recovery works](docs/GUIDE.md#recovery-and-safety).
+
+## License and distribution
+
+The project's original code is available under the [MIT License](LICENSE). Third-party libraries and model files retain their own licenses. See the [Code signing policy](CODE_SIGNING.md) for release verification, maintainer responsibilities and privacy information.
