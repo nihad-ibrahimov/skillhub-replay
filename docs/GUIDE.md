@@ -20,7 +20,19 @@ Use **Overview** for links, changes and impact. **Skills**, **Review** and **His
 
 Press **Ctrl+F** to filter the current list and **Esc** to clear the filter. Use the arrow keys in the list to move between rows. **Ctrl+R** rescans the selected folders.
 
-![Sample dependency map for the publish skill](map.png)
+## Explore the dependency map
+
+**All skills** shows the projected collection for the open folder. Each group contains skills connected by resolved relative links to another `SKILL.md`. Both required links and references count. Repeated links between the same caller and target count once. The suggested group names come from skill names and descriptions. **Isolated skills** have no resolved links in either direction. A tool can still work with others at runtime without declaring a file link.
+
+Blue arrows point from a caller to the skill it reads. A double arrow means both skills read each other. An orange stub marks an unavailable target. Select the caller to inspect its missing paths. Red lines mark potential conflicts from **Review**.
+
+Search by folder with **Ctrl+F**, then press **Enter** or select a match in the menu. Click a skill to focus its neighbors and inspect the sidebar. Drag to pan, scroll vertically, or use **Ctrl+wheel** to zoom. **Fit** frames the collection. **Esc** exits the preview, clears focus, then closes the window.
+
+Select **brief → Preview removal** to see direct callers in orange and indirect callers in purple. This is a read-only simulation based on links. A reference may be optional. The count describes who might be affected, without predicting that a skill will fail.
+
+**AI links** runs the optional local similarity model on demand for collections of up to 600 skills. Purple dashed lines suggest related tools, with at most two suggestions per skill. Similarity scores describe the text of the skills. They do not establish a dependency. Suggestions and conflicts never merge groups or affect the removal preview.
+
+![Sample dependency map focused on brief and its callers](map.png)
 
 ## Local analysis tools
 

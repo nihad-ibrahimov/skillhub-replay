@@ -481,18 +481,7 @@ class App:
             return
         from .graph import explore
 
-        v = self.current()
-        key = None
-        if v:
-            if self.tab == "Links":
-                key = v["caller"]
-            elif self.tab == "Skills":
-                key = v.folder
-            elif self.tab == "Impact":
-                key = v["chain"][-1]
-            elif self.tab == "Changes":
-                key = v[0]["folder"]
-        return explore(self.win, self.job, key)
+        return explore(self.win, self.job)
 
     def open_demo(self):
         if self.busy:

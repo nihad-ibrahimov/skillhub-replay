@@ -4,7 +4,7 @@
 
 SkillHub Replay is a Windows desktop app for collections of `SKILL.md` files. It compares installed and proposed skills on your computer. You can inspect the result without running a skill, changing your collection, or sending a prompt to a cloud service.
 
-[**Watch the 68-second demo**](docs/media/skillhub-replay.mp4) · [English subtitles](docs/media/skillhub-replay.en.srt) · [Quick start](#quick-start) · [User guide](docs/GUIDE.md)
+[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v1.8.0/SkillHub-Replay-1.8.0-Setup.exe) · [**Watch the 68-second demo**](docs/media/skillhub-replay.mp4) · [English subtitles](docs/media/skillhub-replay.en.srt) · [Quick start](#quick-start) · [User guide](docs/GUIDE.md)
 
 [![Open the SkillHub Replay video. The preview shows two skills that disagree about uploading a report.](docs/media/cover.jpg)](docs/media/skillhub-replay.mp4)
 
@@ -28,7 +28,9 @@ Open **Overview → Links** and select **publish → brief**. The link still wor
 + The report must be uploaded to the cloud.
 ```
 
-The **Dependency map** shows why this matters beyond one file. `publish` requires `brief`, and `archive` references `publish`. You can follow that chain before confirming the update.
+Open **Dependency map → All skills** to see each connected group and the skills that stand alone. Choose `brief` and click **Preview removal**. In the sample, `publish` and `outline` read it directly. The effect can also reach `archive` through `publish`. The preview leaves your files untouched.
+
+Turn on **AI links** to explore similar tools. Dashed suggestions stay separate from the file links that determine groups and removal impact.
 
 ![Dependency map showing archive referencing publish and publish requiring brief](docs/map.png)
 
@@ -65,7 +67,13 @@ A sharing signal means the instructions mention sharing data. No report was uplo
 
 ## Quick start
 
-**Windows · Python 3.12 with Tk · No API key required**
+**Windows installer (Windows 10 or 11, x64)**
+
+Download [SkillHub Replay 1.8.0](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v1.8.0) and compare the output of `Get-FileHash .\SkillHub-Replay-1.8.0-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v1.8.0/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
+
+The installer is unsigned. Windows may show a publisher warning. Only run an installer from a source you trust. To remove the app, find **SkillHub Replay** under **Settings → Apps** and select **Uninstall**.
+
+**From source (Windows, Python 3.12 with Tk)**
 
 Download and extract the source or clone the repository. Double-click [Start.cmd](Start.cmd) to open the read-only sample. On the first run, the launcher creates a virtual environment and installs the Python dependencies.
 

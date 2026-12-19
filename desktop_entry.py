@@ -45,6 +45,15 @@ if __name__ == "__main__":
             app.query.set("Conflict")
             root.update()
             assert "NLI scores" in app.text.get("1.0", "end")
+            window = app.graph()
+            window.withdraw()
+            view = window.map_view
+            assert view.select.get() == "All skills"
+            assert len(view.net.groups) == 1
+            view.choose("brief")
+            view.toggle_preview()
+            assert view.affected == {"archive": 2, "publish": 1, "outline": 1}
+            window.destroy()
             root.destroy()
         except Exception:
             sys.exit(1)

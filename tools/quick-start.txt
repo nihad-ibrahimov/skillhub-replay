@@ -1,0 +1,31 @@
+SkillHub Replay  |  Windows quick test
+
+Open SkillHub Replay from your desktop or Start menu. The sample and AI
+models are included. No account, Python installation or API key is needed.
+
+Try the read-only sample
+
+1. In Overview, find the changed link from publish to brief.
+   Open Dependency map. All skills shows each group separately.
+   Select brief and click Preview removal. Look for two direct callers
+   and one indirect caller. This preview leaves your files untouched.
+   Press Esc twice to return to All skills.
+
+2. Open Review and select Conflict. Find the two instructions that
+   disagree about uploading a report.
+
+3. Press Ctrl+K, choose Task simulator and enter this English request.
+
+   Prepare a release summary for internal review
+
+   Click Simulate. Compare Before and After. Possible conflicts and
+   Sharing signals should each go from 0 to 1.
+
+The demo video is in docs\media\skillhub-replay.mp4 in the installation
+folder. Right-click the desktop shortcut and choose Open file location.
+
+If you test your own skills, use a copy. Avoid including private paths,
+credentials or exported reports in feedback.
+
+To uninstall, open Windows Settings > Apps, find SkillHub Replay and
+choose Uninstall.
