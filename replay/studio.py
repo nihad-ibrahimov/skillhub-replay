@@ -391,7 +391,9 @@ class Studio:
             self.engine.config(
                 text="Analysis stopped"
                 if isinstance(data, Exception)
-                else data["engine"] + "   ·   " + data["analysis"]["engine"]
+                else ("Multilingual + English" if data.get("multilingual") else data["engine"])
+                + "   ·   "
+                + data["analysis"]["engine"]
             )
             self.render()
 
@@ -429,7 +431,7 @@ def show_page(studio, d, line):
         ):
             line("What would you like to do?", "h")
             line(
-                "Describe a task above, then select Simulate. Use a short English sentence for best results."
+                "Describe your task in English or Turkish, then select Simulate. Include the action and the tool or output you need."
             )
             line(
                 "Compare installed skills to the current preview. Add incoming skills on the main screen to see proposed changes.",
@@ -471,12 +473,14 @@ def show_page(studio, d, line):
                 line("No clear match. Try adding a tool name or a specific goal.", "muted")
             for hit in row["matches"]:
                 line(f"{hit['folder']}    ·    {hit['score']:.2f} relevance", "accent")
-                line(
-                    "Shared words  ·  " + ", ".join(hit["terms"])
-                    if hit["terms"]
-                    else "Semantic match",
-                    "muted",
-                )
+                reasons = []
+                if hit.get("copies"):
+                    reasons.append(f"{len(hit['copies'])} identical copies grouped")
+                if hit.get("action"):
+                    reasons.append("Action  ·  " + hit["action"])
+                if hit["terms"]:
+                    reasons.append("Matched terms  ·  " + ", ".join(hit["terms"]))
+                line("     ".join(reasons) or "Semantic match", "muted")
             if row["dependencies"]:
                 line("Required   ·   " + ", ".join(row["dependencies"]))
             if row["missing"]:

@@ -106,6 +106,7 @@ def main():
 
         model_files(download=True)
         semantic_files(download=True)
+        semantic_files(download=True, multi=True)
         print("Verified local tokenizer and weights.")
         return
     if a.cmd == "inspect":

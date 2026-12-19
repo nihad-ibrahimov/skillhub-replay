@@ -16,15 +16,28 @@ FILES = {
 }
 
 
-def model_files(download=False):
+MULTI_REV = "2c4055b12046f11709e9df2c122e59ffbdc2f900"
+MULTI_BASE = (
+    f"https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/resolve/{MULTI_REV}/"
+)
+MULTI_FILES = {
+    "tokenizer.json": "b60b6b43406a48bf3638526314f3d232d97058bc93472ff2de930d43686fa441",
+    "onnx/model_quantized.onnx": "66fc00f5f29afcaff34092e1bdd20008ca3918265a82fb9695a551e510cc4ebc",
+}
+
+
+def model_files(download=False, *, multi=False):
+    files, base, prefix = (
+        (MULTI_FILES, MULTI_BASE, "multi-") if multi else (FILES, BASE, "semantic-")
+    )
     paths = []
-    for name, expected in FILES.items():
-        path = MODELS / ("semantic-" + name.split("/")[-1])
+    for name, expected in files.items():
+        path = MODELS / (prefix + name.split("/")[-1])
         if download and not path.exists():
             from urllib.request import urlopen
 
-            with urlopen(BASE + name, timeout=90) as response:
-                data = response.read(32_000_000)
+            with urlopen(base + name, timeout=90) as response:
+                data = response.read(120_000_000)
             if digest(data) != expected:
                 raise Problem("Semantic model download checksum mismatch")
             MODELS.mkdir(exist_ok=True)
@@ -36,15 +49,15 @@ def model_files(download=False):
     return paths
 
 
-@lru_cache(maxsize=1)
-def encoder():
+@lru_cache(maxsize=2)
+def encoder(multi=False):
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
-    vocab, weights = model_files()
+    vocab, weights = model_files(multi=multi)
     tok = Tokenizer.from_file(str(vocab))
     tok.enable_truncation(max_length=144)
-    tok.enable_padding(pad_id=0, pad_token="[PAD]")
+    tok.enable_padding(pad_id=1 if multi else 0, pad_token="<pad>" if multi else "[PAD]")
     ort.disable_telemetry_events()
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
@@ -53,10 +66,10 @@ def encoder():
     return tok, session
 
 
-def embed(sentences):
+def embed(sentences, *, multi=False):
     import numpy as np
 
-    tok, session = encoder()
+    tok, session = encoder(multi)
     out = []
     for i in range(0, len(sentences), 12):
         enc = tok.encode_batch(sentences[i : i + 12])
@@ -101,7 +114,26 @@ ALIASES = {
     "hazırla": "prepare",
     "hata": "debug",
     "hız": "speed",
+    "arama": "search",
+    "sıralama": "ranking",
     "veritabanı": "database",
+    "modül": "module",
+    "sağlayıcı": "provider",
+    "dokümantasyon": "documentation",
+    "uyarı": "warning",
+    "gezinme": "navigation",
+    "simülatör": "simulator",
+    "oturum": "authentication login",
+    "sunucusuz": "serverless",
+    "fonksiyon": "function",
+    "depolama": "storage",
+    "uzaktan": "remote",
+    "makale": "article paper",
+    "geçit": "gateway",
+    "sürücü": "driver",
+    "adaptör": "adapter",
+    "yapılandırma": "configuration",
+    "taşı": "migrate",
     "kod": "code",
     "tarayıcı": "browser",
     "grafik": "chart",
@@ -142,14 +174,150 @@ def summary(pkg):
     return pkg.name[:100].replace("-", " ") + ". " + desc
 
 
+# Action families are shared by queries and candidate names. An occurrence far
+# down in a description need not represent the primary operation of the skill.
+FAMILIES = {
+    "create": "author authoring write writer writing create creates creating creator build builder generate generator",
+    "review": "review reviewable reviewer review audit inspect check evaluate incele denetle",
+    "install": "install installer installation installs setup configure kur yükle",
+    "edit": "edit editing modify update updates upgrade change revise organize düzenle değiştir güncelle",
+    "test": "test tests testing debug debugging diagnose troubleshoot",
+    "export": "export render rendering output",
+    "preview": "preview previews",
+    "draw": "draw paint illustrate illustration imagegen çiz",
+}
+ACTIONS = {word: group for group, words in FAMILIES.items() for word in words.split()}
+ALIASES.update(
+    {
+        "beceri": "skill",
+        "talimat": "instructions",
+        "yönerge": "instructions",
+        "incele": "review",
+        "denetle": "audit",
+        "değişiklik": "changes",
+        "düzenle": "edit",
+        "değiştir": "modify",
+        "güncelle": "update",
+        "yükselt": "upgrade",
+        "yaz": "write",
+        "yeni": "new",
+        "kurulum": "setup",
+        "paketle": "package repository",
+        "dosya": "file",
+        "sınav": "quiz",
+        "soru": "questions",
+        "yorum": "comments",
+        "evcil": "pet",
+        "çevir": "convert",
+        "altyazı": "captions",
+        "önizleme": "preview",
+        "harita": "maps",
+        "dışa": "export",
+        "depo": "repository",
+        "sadeleştir": "simplify",
+        "bileşen": "component",
+        "kaynak": "source",
+        "çalıştır": "run",
+        "kullanıcı": "user",
+        "erişim": "access",
+        "güvenlik": "security",
+        "uygulama": "application",
+        "geliştir": "develop",
+        "ölç": "measure",
+        "dağıtım": "deployment",
+        "işlem": "operation",
+        "eğit": "training",
+        "sürüm": "version",
+        "dönüştür": "convert",
+        "veri": "data",
+    }
+)
+TURKISH = re.compile(r"[çğıöşü]|\b(?:için|bir|ve|ile|yeni|kur|yaz|ekle|yap)\b", re.I)
+
+
+def normalized(value):
+    return " ".join(re.findall(r"[^\W_]+", value.casefold().replace("i\u0307", "i")))
+
+
+def intent(value):
+    return next((ACTIONS[w] for w in normalized(value).split() if w in ACTIONS), None)
+
+
+def enrich(task):
+    # Preserve original text for the multilingual encoder.
+    parts = [expand(task)]
+    if TURKISH.search(task):
+        for pattern, phrase in [
+            (
+                r"\b(?:web sitesi\w*|arayüz\w*)\b.*\b(?:tasarla|oluştur|hazırla)",
+                "build new frontend website",
+            ),
+            (
+                r"\b(?:skill\w*|beceri\w*)\b.*\b(?:yaz|oluştur|hazırla)",
+                "create skill instructions",
+            ),
+            (r"\bgerçek zaman", "realtime"),
+            (r"\bveri küme", "dataset"),
+            (r"\byapay zeka", "AI"),
+            (r"\bçekme iste", "pull request"),
+            (r"\barama motor\w*", "search engine optimization"),
+            (r"\b(?:git\s+)?(?:dal|dallar)\b.*\baç", "create git branch"),
+            (r"\b(?:sına\w*|alıştırma\w*)\b.*\bsoru\w*", "practice quiz questions"),
+            (
+                r"\b(?:tekrar|çalışma)\b.*\b(?:hafta\w*|planla|takvim\w*)",
+                "study revision schedule",
+            ),
+        ]:
+            if re.search(pattern, task, re.I):
+                parts.insert(0, phrase)
+    for pattern, phrase in [
+        (
+            r"\b(?:reusable|agent|assistant|codex)\b.*\b(?:instructions|workflow|capability)\b",
+            "skill instructions",
+        ),
+        (r"\b(?:author|authoring)\b", "create write"),
+        (r"\b(?:quiz|self assessment|flashcards)\b", "generate practice questions"),
+        (r"\b(?:reply to|respond to)\b.{0,45}\bfeedback\b", "reply comments"),
+        (r"\b(?:new|create|write|author|build)\b.{0,70}\bskills?\b", "create skill"),
+        (r"\b(?:beceri\w*|skill\w*)\b.*\bkur\b", "install skill"),
+        (r"\b(?:paint|draw|illustrat\w*|çiz)\b", "generate image illustration"),
+        (r"\b(?:ekran okuyucu|screen reader)\b", "accessibility"),
+        (r"\b(?:git|staged)\b.*\bmessage\b", "commit"),
+        (
+            r"\b(?:patch|code change|diff)\b.*\b(?:mistakes|defects|issues|bugs)\b",
+            "review code changes",
+        ),
+    ]:
+        if re.search(pattern, task, re.I):
+            parts.insert(0, phrase)
+    return " ".join(parts)
+
+
+def title_match(title, query):
+    if not title:
+        return False
+    return f" {title} " in f" {query} "
+
+
+def primary(pkg):
+    name = normalized(pkg.name)
+    desc = normalized(str(pkg.meta.get("description", ""))[:115])
+    return intent(name) or intent(desc)
+
+
 class Index:
     """Index both sides once. Identical summaries get the same vector on both sides."""
 
     def __init__(self, packages, ai):
+        packages = list(packages)
         self.texts = list(dict.fromkeys(summary(p) for p in packages))
+        names = {normalized(p.name) for p in packages}
+        self.families = Counter(n.split()[0] for n in names if " " in n)
         self.ids = {t: i for i, t in enumerate(self.texts)}
         self.words = [terms(t) for t in self.texts]
         self.freq = Counter(w for group in self.words for w in group)
+        self.short_vectors = None
+        self.multilingual_failed = False
         self.vectors = None
         self.warning = ""
         if ai and self.texts:
@@ -161,42 +329,125 @@ class Index:
     def id(self, pkg):
         return self.ids[summary(pkg)]
 
+    def multilingual(self, task):
+        """Load the second encoder only for task search, not duplicate scans."""
+        if self.vectors is None or self.multilingual_failed:
+            return None
+        try:
+            if self.short_vectors is None:
+                self.short_vectors = embed([t[:240] for t in self.texts], multi=True)
+            return self.short_vectors @ embed([task], multi=True)[0]
+        except Exception:
+            self.multilingual_failed = True
+            self.warning = "Multilingual model unavailable. Using English embeddings."
+            return None
+
     def rank(self, items, task):
-        query = expand(task)
+        if not items or not task.strip():
+            return []
+        query = enrich(task)
         tokens = terms(query)
+        raw = normalized(task)
+        turkish = bool(TURKISH.search(task))
+        action = intent(task) or intent(query)
         weight = {
             t: 1 + log((1 + len(self.texts)) / (1 + self.freq[t])) for t in sorted(tokens)
         }
-        vector = None
-        if self.vectors is not None and tokens:
-            vector = embed([query])[0]
+        total = max(sum(weight.values()), 1)
+        vector = embed([query])[0] if self.vectors is not None and tokens else None
+        multilingual = self.multilingual(task) if vector is not None else None
         matches = []
         for key, p in items.items():
             idx = self.id(p)
             shared = tokens & self.words[idx]
-            lexical = sum(weight[t] for t in sorted(shared)) / max(sum(weight.values()), 1)
-            similarity = float(self.vectors[idx] @ vector) if vector is not None else 0
-            name = p.name.lower().strip()
-            explicit = name in tokens or (len(name) > 3 and name in query.lower().split())
-            if (
-                not explicit
-                and similarity < 0.42
-                and not (shared and (similarity >= 0.27 or lexical >= 0.28))
+            lexical = sum(weight[t] for t in sorted(shared)) / total
+            title = normalized(p.name)
+            title_words = terms(title)
+            hits = title_words & tokens
+            coverage = len(hits) / max(1, len(title_words))
+            # Title coverage alone can favor a generic tool over a specific phrase.
+            if len(title_words) > 1 and len(hits) == 1:
+                coverage *= 0.45
+            explicit = title_match(title, raw) and (len(title_words) > 1 or len(title) > 2)
+            # Mentioning a product shared by several tools is weak evidence for its overview.
+            if self.families[title] >= 2 and raw != title:
+                explicit = False
+                coverage *= 0.12
+            direct = (
+                task.strip().lower().strip("$") == p.name.strip().lower()
+                or "$" + p.name.lower() in task.lower().split()
+            )
+            cosine = float(self.vectors[idx] @ vector) if vector is not None else 0
+            multi = float(multilingual[idx]) if multilingual is not None else None
+            semantic = cosine
+            if multi is not None:
+                alpha = 0.67 if turkish else 0.23
+                semantic = (1 - alpha) * cosine + alpha * multi
+                if turkish and cosine > multi and shared:
+                    semantic = 0.65 * cosine + 0.35 * multi
+            role = primary(p)
+            aligned = action and role == action
+            if not (
+                direct
+                or explicit
+                or (vector is None and aligned and len(shared) >= 2)
+                or cosine >= 0.42
+                or aligned
+                and cosine >= 0.35
+                or multi is not None
+                and multi >= 0.46
+                or shared
+                and (semantic >= 0.24 or lexical >= 0.28 or coverage >= 0.5)
             ):
                 continue
-            score = max(
-                0.93 if explicit else 0,
-                0.76 * similarity + 0.24 * lexical if vector is not None else lexical,
-            )
+            score = 0.66 * semantic + 0.26 * lexical if vector is not None else 0.70 * lexical
+            score += 0.115 * coverage
+            if len(shared) > 1:
+                score += min(len(shared) - 1, 3) * 0.024
+            if "skill" in query.lower().split() and "skill" in title.split():
+                score += 0.09
+            if aligned:
+                score += 0.075
+            elif (
+                action
+                and role
+                and action in ("create", "install", "review")
+                and role in ("create", "install", "review")
+            ):
+                score -= 0.055
+            if explicit:
+                score += 0.15 if len(title_words) > 1 else 0.08
+            if direct:
+                score = 1.0
             matches.append(
                 dict(
                     folder=key,
-                    score=round(score, 3),
-                    semantic=round(similarity, 3) if vector is not None else None,
+                    score=1.0 if direct else round(min(0.99, score), 3),
+                    semantic=round(cosine, 3) if vector is not None else None,
+                    multilingual=round(multi, 3) if multi is not None else None,
+                    action=action if aligned else None,
                     terms=sorted(shared)[:10],
                 )
             )
         matches.sort(key=lambda m: (-m["score"], m["folder"]))
         if not matches:
             return []
-        return [m for m in matches[:6] if m["score"] >= min(matches[0]["score"] * 0.64, 0.41)]
+        # Preserve independently resolved relative dependencies. Group only exact
+        # package copies without parent-relative links in the indexed Markdown.
+        selected = []
+        seen = {}
+        cutoff = min(matches[0]["score"] * 0.65, 0.43)
+        for match in matches:
+            if match["score"] < cutoff:
+                break
+            pkg = items[match["folder"]]
+            identity = (pkg.name, pkg.hash)
+            if identity in seen:
+                seen[identity].setdefault("copies", []).append(match["folder"])
+                continue
+            if len(selected) >= 6:
+                continue
+            selected.append(match)
+            if pkg.files and pkg.hash and not any("../" in body for body in pkg.docs.values()):
+                seen[identity] = match
+        return selected

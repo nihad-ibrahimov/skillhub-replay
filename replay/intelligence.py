@@ -309,6 +309,8 @@ def inspect_plan(job, task="", ai=False, profile=None):
         projected = (
             simulate(after, task, idx, ai, profile) if job.current.items != after else prev
         )
+        result["warning"] = idx.warning
+        result["multilingual"] = idx.short_vectors is not None and not idx.multilingual_failed
         result["simulation"] = dict(
             before=prev,
             after=projected,

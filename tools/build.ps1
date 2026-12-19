@@ -7,7 +7,7 @@ if ($LASTEXITCODE) { throw 'Could not verify model' }
 if ($LASTEXITCODE) { throw 'Build failed' }
 $bundle='dist\SkillHubReplay'
 New-Item -ItemType Directory -Force -Path "$bundle\.models" | Out-Null
-foreach ($model in 'tokenizer.json','model_quint8_avx2.onnx','semantic-tokenizer.json','semantic-model_quint8_avx2.onnx') {
+foreach ($model in 'tokenizer.json','model_quint8_avx2.onnx','semantic-tokenizer.json','semantic-model_quint8_avx2.onnx','multi-model_quantized.onnx','multi-tokenizer.json') {
     Copy-Item -LiteralPath ".models\$model" -Destination "$bundle\.models"
 }
 $test=Start-Process -FilePath "$bundle\SkillHubReplay.exe" -ArgumentList '--self-test' -WindowStyle Hidden -PassThru -Wait

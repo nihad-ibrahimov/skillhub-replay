@@ -34,6 +34,7 @@ if __name__ == "__main__":
                 app.job, "Prepare a release summary for internal review", True
             )
             assert analysis["engine"] == "MiniLM embeddings"
+            assert analysis["multilingual"]
             assert analysis["simulation"]["before"]["conflicts"] == 0
             assert analysis["simulation"]["after"]["conflicts"] == 1
             assert analysis["simulation"]["after"]["signals"]["sharing"] == 1
