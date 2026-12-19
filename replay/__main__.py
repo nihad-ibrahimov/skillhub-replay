@@ -22,6 +22,16 @@ def main():
     sub = parser.add_subparsers(dest="cmd")
     sub.add_parser("gui", help="Launch the desktop app")
     sub.add_parser("model", help="Download and verify optional local MiniLM weights")
+    insights = sub.add_parser("inspect", help="Offline skill analysis and task simulation")
+    insights.add_argument("--root", type=Path, required=True)
+    insights.add_argument("--source", type=Path)
+    insights.add_argument("--task", default="")
+    insights.add_argument(
+        "--include",
+        action="append",
+        help="Allow only this folder in the simulation. Repeat for several.",
+    )
+    insights.add_argument("--ai", action="store_true")
     discovery = sub.add_parser(
         "scan-all", help="Audit detected collections and the plugin cache"
     )
@@ -92,11 +102,17 @@ def main():
         return
     if a.cmd == "model":
         from .conflicts import model_files
+        from .semantic import model_files as semantic_files
 
         model_files(download=True)
+        semantic_files(download=True)
         print("Verified local tokenizer and weights.")
         return
-    if a.cmd == "scan-all":
+    if a.cmd == "inspect":
+        from .intelligence import inspect_plan
+
+        out = inspect_plan(plan(a.root, a.source, ai=a.ai), a.task, a.ai, a.include)
+    elif a.cmd == "scan-all":
         from .discovery import scan_all
 
         out = scan_all(a.ai, a.root)

@@ -5,25 +5,8 @@ from tkinter import ttk
 
 from PIL import Image, ImageDraw
 
+from .palette import colors as palette
 from .ui import (
-    ACCENT,
-    AMBER,
-    BLUE,
-    DEEP,
-    FAINT,
-    GREEN,
-    INK,
-    LINE,
-    MID,
-    MINT,
-    MUTED,
-    PEACH,
-    RED,
-    ROSE,
-    SKY,
-    SOFT,
-    TINT,
-    WHITE,
     cached,
     draw,
     face,
@@ -35,21 +18,22 @@ from .ui import (
 )
 
 
-def text(c, x, y, s, px=14, strong=False, color=INK, anchor="w"):
+def text(c, x, y, s, px=14, strong=False, color=None, anchor="w"):
+    color = color or palette.INK
     return c.create_text(x, y, text=s, fill=color, font=face(px, strong), anchor=anchor)
 
 
 def status_colors(name):
     name = str(name).lower()
     if name in {"changed", "review", "modify", "update", "advisory", "resources changed"}:
-        return PEACH, AMBER
+        return palette.PEACH, palette.AMBER
     if name in {"resolved", "accepted", "installed", "add", "repaired", "install", "match"}:
-        return MINT, GREEN
+        return palette.MINT, palette.GREEN
     if name in {"new", "direct", "restore", "info"}:
-        return SKY, BLUE
+        return palette.SKY, palette.BLUE
     if name in {"missing", "broken", "outside", "remove", "delete", "stop", "high"}:
-        return ROSE, RED
-    return TINT, DEEP
+        return palette.ROSE, palette.RED
+    return palette.TINT, palette.DEEP
 
 
 def badge(cv, x, y, name):
@@ -77,7 +61,7 @@ class Metric(tk.Canvas):
             height=90,
             width=30,
             highlightthickness=0,
-            bg=WHITE,
+            bg=palette.WHITE,
             bd=0,
             cursor="hand2",
             takefocus=True,
@@ -91,7 +75,7 @@ class Metric(tk.Canvas):
         for key in ("<Enter>", "<FocusIn>"):
             self.bind(key, lambda e: outer.config(highlightbackground="#bdb2fb"))
         for key in ("<Leave>", "<FocusOut>"):
-            self.bind(key, lambda e: outer.config(highlightbackground=LINE))
+            self.bind(key, lambda e: outer.config(highlightbackground=palette.LINE))
 
     def config(self, **kwargs):
         if "text" in kwargs:
@@ -115,9 +99,9 @@ class Metric(tk.Canvas):
         # The health ring is the only quantitative graphic on the overview.
         if self.glyph == "health":
             val = int(self.value) if str(self.value).isdigit() else 0
-            color = GREEN if val >= 85 else AMBER if val >= 60 else RED
+            color = palette.GREEN if val >= 85 else palette.AMBER if val >= 60 else palette.RED
             if not str(self.value).isdigit():
-                color = FAINT
+                color = palette.FAINT
 
             def ring():
                 im = Image.new("RGBA", (192, 192))
@@ -127,7 +111,9 @@ class Metric(tk.Canvas):
                     d.arc((9, 9, 183, 183), -90, round(-90 + 3.6 * val), fill=color, width=17)
                 return im.resize((46, 46), Image.Resampling.LANCZOS)
 
-            self.create_image(w - pad - 23, center, image=cached(self, ("ring", val), ring))
+            self.create_image(
+                w - pad - 23, center, image=cached(self, ("ring", val, color), ring)
+            )
             draw(self, w - pad - 23, center, "shield", 20, color)
         else:
             plate(self, w - pad - 40, center - 20, 40, 40, 12, self.pale)
@@ -140,17 +126,17 @@ class Metric(tk.Canvas):
                 "Affected skills": "Affected",
                 "Health score": "Health",
             }.get(title, title)
-        text(self, pad, center - 15, title, 13, True, MUTED)
+        text(self, pad, center - 15, title, 13, True, palette.MUTED)
         n = text(self, pad, center + 12, self.value, 26, True)
         if self.glyph == "health" and w >= 154:
-            text(self, self.bbox(n)[2] + 2, center + 15, "/ 100", 12, False, MUTED)
+            text(self, self.bbox(n)[2] + 2, center + 15, "/ 100", 12, False, palette.MUTED)
 
 
 class FilePicker(tk.Canvas):
     def __init__(self, parent, title, command, clear=None):
         super().__init__(
             parent,
-            bg=WHITE,
+            bg=palette.WHITE,
             width=80,
             height=54,
             highlightthickness=0,
@@ -193,9 +179,9 @@ class FilePicker(tk.Canvas):
         if w < 50:
             return
         if self.hover:
-            plate(self, 0, 1, w, 52, 8, SOFT)
-        draw(self, 20, 26, "folder", 18, ACCENT if self.hover else MUTED)
-        text(self, 38, 16, self.title, 13, True, MID)
+            plate(self, 0, 1, w, 52, 8, palette.SOFT)
+        draw(self, 20, 26, "folder", 18, palette.ACCENT if self.hover else palette.MUTED)
+        text(self, 38, 16, self.title, 13, True, palette.MID)
         text(
             self,
             38,
@@ -203,17 +189,17 @@ class FilePicker(tk.Canvas):
             fit(self, self.value or "Choose folder", face(12), w - 68),
             12,
             False,
-            MUTED,
+            palette.MUTED,
         )
         name = "next" if not self.clear or self.sample else "close" if self.value else "plus"
-        draw(self, w - 15, 26, name, 15, FAINT)
+        draw(self, w - 15, 26, name, 15, palette.FAINT)
 
 
 class Switch(tk.Canvas):
     def __init__(self, parent, value, command):
         super().__init__(
             parent,
-            bg=WHITE,
+            bg=palette.WHITE,
             width=80,
             height=32,
             highlightthickness=0,
@@ -238,17 +224,25 @@ class Switch(tk.Canvas):
         if w < 60:
             return
         on = self.value.get()
-        draw(self, 17, 16, "spark", 19, ACCENT)
-        text(self, 35, 16, "Local AI", 14, True, DEEP if self.focus_get() == self else INK)
-        plate(self, w - 45, 6, 36, 20, 10, ACCENT if on else FAINT)
-        plate(self, w - (28 if on else 42), 9, 14, 14, 7, WHITE)
+        draw(self, 17, 16, "spark", 19, palette.ACCENT)
+        text(
+            self,
+            35,
+            16,
+            "Local AI",
+            14,
+            True,
+            palette.DEEP if self.focus_get() == self else palette.INK,
+        )
+        plate(self, w - 45, 6, 36, 20, 10, palette.ACCENT if on else palette.FAINT)
+        plate(self, w - (28 if on else 42), 9, 14, 14, 7, palette.WHITE)
 
 
 class Results(tk.Frame):
     """Draw only rows in the viewport. Keep the selected item visible on keyboard moves."""
 
     def __init__(self, parent, choose):
-        super().__init__(parent, bg=WHITE, bd=0)
+        super().__init__(parent, bg=palette.WHITE, bd=0)
         self.choose = choose
         self.rows = []
         self.headers = []
@@ -256,11 +250,17 @@ class Results(tk.Frame):
         self.hover = -1
         self.offset = 0
         self.rh = 50
-        self.head = tk.Canvas(self, bg=SOFT, height=35, highlightthickness=0, bd=0)
+        self.head = tk.Canvas(self, bg=palette.SOFT, height=35, highlightthickness=0, bd=0)
         self.head.pack(fill="x")
         self.bar = ttk.Scrollbar(self, orient="vertical", command=self.scroll)
         self.body = tk.Canvas(
-            self, bg=WHITE, height=10, width=50, bd=0, highlightthickness=0, takefocus=True
+            self,
+            bg=palette.WHITE,
+            height=10,
+            width=50,
+            bd=0,
+            highlightthickness=0,
+            takefocus=True,
         )
         self.body.pack(side="left", fill="both", expand=True)
         self.body.bind("<Configure>", self.render)
@@ -341,20 +341,20 @@ class Results(tk.Frame):
         if self.tab == "Review":
             cols = (22, int(w * 0.25), int(w * 0.44), int(w * 0.8))
         for x, name in zip(cols, self.headers, strict=True):
-            text(self.head, x, 17, name, 12, True, MUTED)
+            text(self.head, x, 17, name, 12, True, palette.MUTED)
         if not total:
-            text(cv, w // 2, h // 2, self.empty, 14, False, MUTED, "center")
+            text(cv, w // 2, h // 2, self.empty, 14, False, palette.MUTED, "center")
             return
         for i in range(self.offset, min(total, self.offset + page + 1)):
             vals, warn = self.rows[i]
             y = (i - self.offset) * self.rh
             mid = y + self.rh // 2
             active = i == self.index
-            bg = TINT if active else SOFT if i == self.hover else WHITE
+            bg = palette.TINT if active else palette.SOFT if i == self.hover else palette.WHITE
             cv.create_rectangle(0, y, w, y + self.rh, fill=bg, outline="")
             if active:
-                cv.create_rectangle(0, y, 3, y + self.rh, fill=ACCENT, outline="")
-            cv.create_line(0, y + self.rh - 1, w, y + self.rh - 1, fill="#edf0f6")
+                cv.create_rectangle(0, y, 3, y + self.rh, fill=palette.ACCENT, outline="")
+            cv.create_line(0, y + self.rh - 1, w, y + self.rh - 1, fill=palette.LINE)
             sym = {
                 "Links": "cube",
                 "Skills": "cube",
@@ -363,13 +363,19 @@ class Results(tk.Frame):
                 "Changes": "file",
                 "History": "history",
             }[self.tab]
-            draw(cv, cols[0] + 9, mid, sym, 18, ACCENT if active else MUTED)
+            draw(cv, cols[0] + 9, mid, sym, 18, palette.ACCENT if active else palette.MUTED)
             for k, x in enumerate(cols):
                 left = x + (29 if k == 0 else 0)
                 if k == 3 and self.tab not in ("History", "Impact"):
                     badge(cv, x, mid, str(vals[k]))
                 else:
-                    color = DEEP if active and k == 0 else INK if k < 2 else MID
+                    color = (
+                        palette.DEEP
+                        if active and k == 0
+                        else palette.INK
+                        if k < 2
+                        else palette.MID
+                    )
                     end = (cols[k + 1] if k < 3 else w - 20) - (
                         36 if k == 0 and self.tab == "Links" else 14
                     )
@@ -378,5 +384,5 @@ class Results(tk.Frame):
             if active and cv.focus_get() == cv:
                 cv.create_rectangle(1, y, w - 1, y + self.rh - 1, outline="#c6bdf7")
             if self.tab == "Links":
-                draw(cv, cols[1] - 32, mid, "arrow", 16, FAINT)
-            draw(cv, w - 21, mid, "next", 15, ACCENT if active else FAINT)
+                draw(cv, cols[1] - 32, mid, "arrow", 16, palette.FAINT)
+            draw(cv, w - 21, mid, "next", 15, palette.ACCENT if active else palette.FAINT)

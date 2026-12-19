@@ -4,16 +4,8 @@ import tkinter as tk
 from collections import defaultdict
 from tkinter import ttk
 
+from .palette import colors as palette
 from .ui import (
-    ACCENT,
-    AMBER,
-    BG,
-    DEEP,
-    INK,
-    MUTED,
-    PEACH,
-    TINT,
-    WHITE,
     draw,
     face,
     fit,
@@ -29,29 +21,29 @@ def explore(parent, job, focus=None):
     win.title("SkillHub Replay   /   Dependency map")
     win.geometry("940x520")
     win.minsize(740, 375)
-    win.configure(bg=BG)
+    win.configure(bg=palette.BG)
     win.bind("<Escape>", lambda _: win.destroy())
-    head = tk.Frame(win, bg=BG)
+    head = tk.Frame(win, bg=palette.BG)
     head.pack(fill="x", padx=24, pady=(21, 5))
-    label(head, "Dependency map", 23, INK, True).pack(side="left")
+    label(head, "Dependency map", 23, palette.INK, True).pack(side="left")
     names = sorted(set(job.after) | set(job.current.items))
     select = ttk.Combobox(head, values=names, width=28, state="readonly", font=face(14))
     select.pack(side="right")
-    label(head, "Selected skill", 13, MUTED).pack(side="right", padx=11)
-    label(win, "Follow a skill to see what reads it and which files it reads.", 14, MUTED).pack(
-        fill="x", padx=24, pady=(0, 18)
-    )
-    foot = tk.Frame(win, bg=BG)
+    label(head, "Selected skill", 13, palette.MUTED).pack(side="right", padx=11)
+    label(
+        win, "Follow a skill to see what reads it and which files it reads.", 14, palette.MUTED
+    ).pack(fill="x", padx=24, pady=(0, 18))
+    foot = tk.Frame(win, bg=palette.BG)
     foot.pack(side="bottom", fill="x", padx=25, pady=15)
-    label(foot, "●   Selected", 13, DEEP, True).pack(side="left", padx=(0, 17))
-    label(foot, "●   Review link", 13, AMBER, True).pack(side="left", padx=(0, 17))
-    info = label(foot, "", 13, MUTED)
+    label(foot, "●   Selected", 13, palette.DEEP, True).pack(side="left", padx=(0, 17))
+    label(foot, "●   Review link", 13, palette.AMBER, True).pack(side="left", padx=(0, 17))
+    info = label(foot, "", 13, palette.MUTED)
     info.pack(side="right")
     outer, area = rounded(win, px=9, py=10)
     outer.pack(fill="both", expand=True, padx=23)
-    headings = tk.Canvas(area, bg=WHITE, height=38, bd=0, highlightthickness=0)
+    headings = tk.Canvas(area, bg=palette.WHITE, height=38, bd=0, highlightthickness=0)
     headings.pack(fill="x")
-    view = tk.Canvas(area, bg=WHITE, bd=0, highlightthickness=0)
+    view = tk.Canvas(area, bg=palette.WHITE, bd=0, highlightthickness=0)
     scroll = ttk.Scrollbar(area, command=view.yview)
 
     def scrolling(first, last):
@@ -75,7 +67,7 @@ def explore(parent, job, focus=None):
         headings.delete("all")
         key = select.get()
         if not key:
-            text(view, 24, 44, "No skills in this collection", 14, False, MUTED)
+            text(view, 24, 44, "No skills in this collection", 14, False, palette.MUTED)
             return
         groups = [incoming[key], outgoing[key]]
         w = max(640, view.winfo_width())
@@ -85,7 +77,7 @@ def explore(parent, job, focus=None):
         xs = [round(w * 0.16), w // 2, round(w * 0.84)]
         half = min(int(w * 0.134), 161)
         for x, title in zip(xs, ["READ BY", "SELECTED SKILL", "READS"], strict=True):
-            text(headings, x, 19, title, 11, True, MUTED, "center")
+            text(headings, x, 19, title, 11, True, palette.MUTED, "center")
         nodes = []
         for i, group in enumerate(groups):
             x = xs[i * 2]
@@ -97,7 +89,7 @@ def explore(parent, job, focus=None):
                     "No callers" if not i else "No outgoing links",
                     13,
                     False,
-                    MUTED,
+                    palette.MUTED,
                     "center",
                 )
             for j, (name, edges) in enumerate(sorted(group.items())):
@@ -162,8 +154,8 @@ def explore(parent, job, focus=None):
         for i, (x, y, name, caption, risk) in enumerate(nodes):
             tag = f"node{i}"
             selected = name == key
-            bg = ACCENT if selected else PEACH if risk else TINT
-            fg = WHITE if selected else AMBER if risk else DEEP
+            bg = palette.ACCENT if selected else palette.PEACH if risk else palette.TINT
+            fg = palette.WHITE if selected else palette.AMBER if risk else palette.DEEP
             plate(
                 view,
                 x - half,
@@ -172,7 +164,7 @@ def explore(parent, job, focus=None):
                 72,
                 12,
                 bg,
-                DEEP if selected else "#f0d9b7" if risk else "#e2dbff",
+                palette.DEEP if selected else "#f0d9b7" if risk else "#e2dbff",
             )
             draw(view, x - half + 23, y, "cube", 21, fg)
             text(
@@ -182,7 +174,7 @@ def explore(parent, job, focus=None):
                 fit(view, name, face(15, True), 2 * half - 55),
                 15,
                 True,
-                WHITE if selected else INK,
+                palette.WHITE if selected else palette.INK,
             )
             text(
                 view,

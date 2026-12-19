@@ -7,32 +7,19 @@ from pathlib import Path
 from queue import Empty, Queue
 from tkinter import filedialog, messagebox, ttk
 
+from . import preferences
 from .__main__ import sample
 from .conflicts import MODELS
 from .dashboard import dashboard
 from .discovery import protected, scan_all
 from .engine import diff_text, plan
 from .inventory import defaults
+from .monitor import Monitor
+from .palette import colors as palette
+from .palette import set_theme
 from .repair import repair_plan
 from .storage import apply, history, restore_plan
 from .ui import (
-    ACCENT,
-    AMBER,
-    BG,
-    BLUE,
-    DEEP,
-    FAINT,
-    GREEN,
-    INK,
-    MID,
-    MINT,
-    MUTED,
-    PEACH,
-    RED,
-    ROSE,
-    SKY,
-    TINT,
-    WHITE,
     Button,
     face,
     fit,
@@ -48,13 +35,16 @@ from .views import FilePicker, Metric, Results, Switch
 class App:
     def __init__(self, root):
         self.win = root
+        self.settings = preferences.read()
+        set_theme(self.settings["dark"])
+        self.monitor = Monitor(self)
         theme(root)
         root.title("SkillHub Replay")
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         w, h = min(1280, sw - 44), min(800, sh - 76)
         root.geometry(f"{w}x{h}+{(sw - w) // 2}+{max(0, (sh - h - 44) // 2)}")
         root.minsize(980, 640)
-        root.configure(bg=BG)
+        root.configure(bg=palette.BG)
         self.job = None
         self.busy = False
         self.demo = True
@@ -74,25 +64,70 @@ class App:
         self.visible = []
         self.build_sidebar(root)
         self.build_main(root)
+        root.bind("<Control-k>", lambda e: self.tools())
         root.bind("<Control-f>", self.focus_search)
         root.bind("<Control-r>", lambda e: None if self.busy else self.scan())
         root.bind("<Escape>", lambda _: self.query.set(""))
         self.query.trace_add("write", lambda *_: self.render())
         self.open_demo()
 
+    def tools(self):
+        from .studio import commands
+
+        if not self.busy:
+            return commands(self)
+
+    def change_theme(self):
+        if self.busy:
+            return
+        data = dict(self.settings, dark=not self.settings["dark"])
+        try:
+            preferences.save(data)
+        except (ValueError, OSError) as exc:
+            messagebox.showerror("Preferences", str(exc))
+            return
+        self.settings = data
+        set_theme(data["dark"])
+        index = self.tree.index
+        for child in self.win.winfo_children():
+            child.destroy()
+        theme(self.win)
+        self.win.configure(bg=palette.BG)
+        self.build_sidebar(self.win)
+        self.build_main(self.win)
+        for k, b in self.path_btn.items():
+            val = self.paths.get(k)
+            b.config(
+                text=(val if self.demo else Path(val).name or val) if val else "",
+                sample=self.demo,
+            )
+        if self.job:
+            self.loaded((self.job, self.snapshots))
+            self.tree.select(index)
+        else:
+            self.open_demo()
+        self.win.event_generate(
+            "<Configure>", width=self.win.winfo_width(), height=self.win.winfo_height()
+        )
+
     def build_sidebar(self, root):
-        aside = tk.Frame(root, width=232, bg=WHITE)
+        aside = tk.Frame(root, width=232, bg=palette.WHITE)
         aside.pack(side="left", fill="y")
         aside.pack_propagate(False)
         line(root, True).pack(side="left", fill="y")
-        side = self.side = tk.Frame(aside, bg=WHITE)
+        side = self.side = tk.Frame(aside, bg=palette.WHITE)
         side.pack(fill="both", expand=True, padx=15, pady=18)
-        logo = tk.Frame(side, bg=WHITE)
-        logo.pack(fill="x", padx=5, pady=(4, 17))
+        logo = tk.Frame(side, bg=palette.WHITE)
+        logo.pack(fill="x", padx=5, pady=(4, 9))
         label(logo, "", image=icon(root, "brand", 36)).pack(side="left", padx=(0, 8))
-        label(logo, "SkillHub", 20, INK, True).pack(side="left")
-        label(logo, " Replay", 20, ACCENT, True).pack(side="left")
-        label(side, "WORKSPACE", 11, MUTED, True).pack(fill="x", padx=12, pady=(0, 7))
+        label(logo, "SkillHub", 20, palette.INK, True).pack(side="left")
+        label(logo, " Replay", 20, palette.ACCENT, True).pack(side="left")
+        top = tk.Frame(side, bg=palette.WHITE)
+        top.pack(fill="x", pady=(0, 4))
+        label(top, "WORKSPACE", 11, palette.MUTED, True).pack(side="left", padx=(12, 0))
+        Button(top, "Tools   Ctrl K", self.tools, "", "tinted", 98, 25, size=12).pack(
+            side="right"
+        )
         self.nav = {}
         for key, name, glyph in [
             ("Links", "Overview", "overview"),
@@ -113,7 +148,7 @@ class App:
             b.pack(fill="x", pady=1)
             self.nav[key] = b
         line(side).pack(fill="x", padx=8, pady=11)
-        label(side, "FOLDERS", 11, MUTED, True).pack(fill="x", padx=12, pady=(0, 5))
+        label(side, "FOLDERS", 11, palette.MUTED, True).pack(fill="x", padx=12, pady=(0, 5))
         self.path_btn = {}
         for key, name in [
             ("root", "Installed skills"),
@@ -128,17 +163,17 @@ class App:
             )
             b.pack(fill="x")
             self.path_btn[key] = b
-        self.utilities = tk.Frame(side, bg=WHITE)
+        self.utilities = tk.Frame(side, bg=palette.WHITE)
         self.utilities.pack(fill="x", pady=(4, 0))
         self.open_sample = Button(
             self.utilities, "Sample", self.open_demo, "overview", "quiet", 101, 29, size=13
         )
-        actions = tk.Frame(side, bg=WHITE)
+        actions = tk.Frame(side, bg=palette.WHITE)
         actions.pack(side="bottom", fill="x")
         line(actions).pack(fill="x", padx=6, pady=(1, 9))
         self.toggle = Switch(actions, self.ai, self.scan)
         self.toggle.pack(fill="x")
-        self.model_label = label(actions, "", 12, MUTED, wraplength=190, justify="left")
+        self.model_label = label(actions, "", 12, palette.MUTED, wraplength=190, justify="left")
         self.model_label.bind("<Button-1>", lambda _: self.model_info())
         self.model_label.config(cursor="hand2")
         self.model_label.pack(fill="x", padx=(10, 0), pady=(2, 9))
@@ -150,13 +185,13 @@ class App:
         )
 
     def build_main(self, root):
-        main = tk.Frame(root, bg=BG)
+        main = tk.Frame(root, bg=palette.BG)
         main.pack(fill="both", expand=True, padx=29, pady=(23, 12))
-        head = tk.Frame(main, bg=BG)
+        head = tk.Frame(main, bg=palette.BG)
         head.pack(fill="x")
-        self.title = label(head, "Change preview", 28, INK, True)
+        self.title = label(head, "Change preview", 28, palette.INK, True)
         self.title.pack(side="left")
-        self.actions = tk.Frame(head, bg=BG)
+        self.actions = tk.Frame(head, bg=palette.BG)
         self.actions.pack(side="right", pady=(2, 0))
         self.apply_btn = Button(
             self.actions,
@@ -172,17 +207,17 @@ class App:
         self.undo_btn = Button(self.actions, "Undo", self.undo, "undo")
         self.refresh_btn = Button(self.actions, "Rescan", self.scan, "refresh")
         self.quick_btn = Button(self.actions, "My skills", self.quick, "folder", "primary")
-        self.subtitle = label(main, "Opening sample…", 14, MUTED)
-        self.subtitle.pack(fill="x", pady=(4, 17))
-        cards = tk.Frame(main, bg=BG, height=99)
+        self.subtitle = label(main, "Opening sample…", 14, palette.MUTED)
+        self.subtitle.pack(fill="x", pady=(4, 9))
+        cards = tk.Frame(main, bg=palette.BG, height=99)
         cards.pack(fill="x")
         self.cards = []
         for i, (caption, glyph, col, pale, tab) in enumerate(
             [
-                ("Health score", "health", GREEN, MINT, None),
-                ("Projected skills", "cube", ACCENT, TINT, "Skills"),
-                ("Folder changes", "changes", BLUE, SKY, "Changes"),
-                ("Needs review", "review", AMBER, PEACH, "Review"),
+                ("Health score", "health", palette.GREEN, palette.MINT, None),
+                ("Projected skills", "cube", palette.ACCENT, palette.TINT, "Skills"),
+                ("Folder changes", "changes", palette.BLUE, palette.SKY, "Changes"),
+                ("Needs review", "review", palette.AMBER, palette.PEACH, "Review"),
             ]
         ):
             cards.columnconfigure(i, weight=1, uniform="card")
@@ -197,18 +232,18 @@ class App:
                     i,
                 )
             )
-        foot = tk.Frame(main, bg=BG)
+        foot = tk.Frame(main, bg=palette.BG)
         foot.pack(side="bottom", fill="x", pady=(9, 0))
-        self.status = label(foot, "Reading local files…", 12, MUTED)
+        self.status = label(foot, "Reading local files…", 12, palette.MUTED)
         self.status.pack(side="left")
-        self.footnote = label(foot, "", 12, MUTED)
+        self.footnote = label(foot, "", 12, palette.MUTED)
         self.footnote.pack(side="right")
         self.split = tk.PanedWindow(
             main,
             orient="vertical",
             sashwidth=14,
             sashrelief="flat",
-            bg=BG,
+            bg=palette.BG,
             bd=0,
             showhandle=False,
         )
@@ -217,17 +252,17 @@ class App:
         self.details, details = rounded(self.split)
         self.split.add(self.table, minsize=159, stretch="always")
         self.split.add(self.details, minsize=110, height=193, stretch="never")
-        toolbar = tk.Frame(main_table, bg=WHITE, height=61)
+        toolbar = tk.Frame(main_table, bg=palette.WHITE, height=61)
         toolbar.pack(fill="x", padx=18)
         toolbar.pack_propagate(False)
         self.tab_labels = {}
         self.tab_line = {}
-        self.section = label(toolbar, "", 17, INK, True)
+        self.section = label(toolbar, "", 17, palette.INK, True)
         for t in self.tabs[:3]:
-            holder = tk.Frame(toolbar, bg=WHITE, cursor="hand2")
-            tag = label(holder, t, 14, MUTED, True, cursor="hand2")
+            holder = tk.Frame(toolbar, bg=palette.WHITE, cursor="hand2")
+            tag = label(holder, t, 14, palette.MUTED, True, cursor="hand2")
             tag.pack(padx=5, pady=(18, 16))
-            rule = tk.Frame(holder, bg=WHITE, height=3)
+            rule = tk.Frame(holder, bg=palette.WHITE, height=3)
             rule.pack(side="bottom", fill="x")
             self.tab_labels[t] = tag
             self.tab_line[t] = rule
@@ -237,33 +272,37 @@ class App:
             root.bind(f"<Control-Key-{n + 1}>", lambda e, k=t: self.select(k))
         box, field = rounded(toolbar, r=8, px=9, py=6)
         box.pack(side="right", pady=11)
-        label(field, "", image=icon(root, "search", 17, FAINT)).pack(side="left", padx=(1, 6))
+        label(field, "", image=icon(root, "search", 17, palette.FAINT)).pack(
+            side="left", padx=(1, 6)
+        )
         self.search = tk.Entry(
             field,
             textvariable=self.query,
-            bg=WHITE,
-            fg=INK,
+            bg=palette.WHITE,
+            fg=palette.INK,
             font=face(13),
             relief="flat",
             bd=0,
             width=18,
-            insertbackground=ACCENT,
+            insertbackground=palette.ACCENT,
         )
         self.search.pack(side="left")
-        self.hint = label(field, "Filter results", 13, MUTED, cursor="xterm")
+        self.hint = label(field, "Filter results", 13, palette.MUTED, cursor="xterm")
         self.hint.bind("<Button-1>", self.focus_search)
         self.search.bind("<FocusIn>", lambda e: self.hint.place_forget())
         self.search.bind("<FocusOut>", lambda _: self.search_hint())
         self.search.bind("<Return>", lambda _: self.tree.body.focus_set())
-        self.clear = label(field, "", image=icon(root, "close", 15, MUTED), cursor="hand2")
+        self.clear = label(
+            field, "", image=icon(root, "close", 15, palette.MUTED), cursor="hand2"
+        )
         self.clear.pack(side="left", padx=(5, 0))
         self.clear.bind("<Button-1>", lambda _: self.query.set(""))
         line(main_table).pack(fill="x")
         self.tree = Results(main_table, self.detail)
         self.tree.pack(fill="both", expand=True, pady=(0, 9))
-        band = tk.Frame(details, bg=WHITE)
+        band = tk.Frame(details, bg=palette.WHITE)
         band.pack(fill="x", padx=19, pady=(11, 7))
-        self.heading = label(band, "Details", 16, INK, True)
+        self.heading = label(band, "Details", 16, palette.INK, True)
         self.heading.pack(side="left")
         self.more = Button(
             band, "Full details", self.show_details, "details", "quiet", height=31, size=13
@@ -273,8 +312,8 @@ class App:
         self.text = tk.Text(
             details,
             wrap="word",
-            bg=WHITE,
-            fg=MID,
+            bg=palette.WHITE,
+            fg=palette.MID,
             bd=0,
             highlightthickness=0,
             font=face(14),
@@ -284,30 +323,30 @@ class App:
             spacing3=3,
             padx=0,
             pady=0,
-            selectbackground="#ddd6ff",
-            selectforeground=INK,
+            selectbackground=palette.TINT,
+            selectforeground=palette.INK,
         )
         self.scroll = ttk.Scrollbar(details, command=self.text.yview)
         self.text.configure(yscrollcommand=self.text_scroll)
         self.text.pack(fill="both", expand=True, padx=(20, 16), pady=(0, 13))
         for tag, fg, style in [
-            ("muted", MUTED, face(13)),
-            ("em", INK, face(14, True)),
-            ("code", MID, face(13, mono=True)),
-            ("ok", GREEN, face(13, True)),
-            ("warn", AMBER, face(13, True)),
-            ("danger", RED, face(13, True)),
-            ("path", DEEP, face(13, mono=True)),
+            ("muted", palette.MUTED, face(13)),
+            ("em", palette.INK, face(14, True)),
+            ("code", palette.MID, face(13, mono=True)),
+            ("ok", palette.GREEN, face(13, True)),
+            ("warn", palette.AMBER, face(13, True)),
+            ("danger", palette.RED, face(13, True)),
+            ("path", palette.DEEP, face(13, mono=True)),
         ]:
             self.text.tag_configure(tag, foreground=fg, font=style)
         self.text.tag_configure(
-            "cut", foreground=RED, background=ROSE, font=face(13, mono=True)
+            "cut", foreground=palette.RED, background=palette.ROSE, font=face(13, mono=True)
         )
         self.text.tag_configure(
-            "added", foreground=GREEN, background=MINT, font=face(13, mono=True)
+            "added", foreground=palette.GREEN, background=palette.MINT, font=face(13, mono=True)
         )
         self.text.tag_configure("spacing", spacing1=6)
-        self.win.bind("<Configure>", self.resize, add="+")
+        self.win.bind("<Configure>", self.resize)
         self.dimensions = None
 
     def resize(self, e):
@@ -363,7 +402,9 @@ class App:
         else:
             self.hint.place_forget()
         self.clear.config(
-            image=icon(self.win, "close", 15, MUTED if self.query.get() else WHITE)
+            image=icon(
+                self.win, "close", 15, palette.MUTED if self.query.get() else palette.WHITE
+            )
         )
 
     def show_details(self):
@@ -400,12 +441,12 @@ class App:
         win.title("SkillHub Replay")
         win.geometry("780x395")
         win.minsize(520, 270)
-        win.config(bg=BG)
+        win.config(bg=palette.BG)
         win.transient(self.win)
         win.bind("<Escape>", lambda _: win.destroy())
-        head = tk.Frame(win, bg=BG)
+        head = tk.Frame(win, bg=palette.BG)
         head.pack(fill="x", padx=22, pady=17)
-        label(head, heading, 19, INK, True).pack(side="left")
+        label(head, heading, 19, palette.INK, True).pack(side="left")
 
         def copy():
             self.win.clipboard_clear()
@@ -418,8 +459,8 @@ class App:
         outer.pack(fill="both", expand=True, padx=22, pady=(0, 22))
         view = tk.Text(
             area,
-            bg=WHITE,
-            fg=MID,
+            bg=palette.WHITE,
+            fg=palette.MID,
             font=face(14, mono=True),
             wrap="word",
             padx=3,
@@ -577,7 +618,7 @@ class App:
     def run(self, fn, done):
         self.busy = True
         self.apply_btn.config(state="disabled")
-        self.footnote.config(text="Working…", fg=ACCENT)
+        self.footnote.config(text="Working…", fg=palette.ACCENT)
         self.win.config(cursor="watch")
         self.win.protocol(
             "WM_DELETE_WINDOW",
@@ -612,7 +653,7 @@ class App:
                 self.render()
                 self.status.config(text="Operation stopped. Check your folders, then rescan.")
                 self.subtitle.config(text="No current preview")
-                self.footnote.config(text="Scan stopped", fg=RED)
+                self.footnote.config(text="Scan stopped", fg=palette.RED)
                 for card in self.cards:
                     card.config(text="–")
                 messagebox.showerror("Replay", val)
@@ -651,6 +692,10 @@ class App:
         self.run(load, self.loaded)
 
     def loaded(self, pair):
+        if not self.job or self.job.current.root != pair[0].current.root:
+            if self.monitor.active:
+                self.monitor.toggle()
+            self.monitor.last = []
         self.job, self.snapshots = pair
         r = self.job.report
         a = r["analysis"]
@@ -854,8 +899,8 @@ class App:
             if main:
                 tag.master.pack(side="left", fill="y", padx=(0, 17))
                 selected = key == self.tab
-                tag.config(fg=ACCENT if selected else MUTED)
-                self.tab_line[key].config(bg=ACCENT if selected else WHITE)
+                tag.config(fg=palette.ACCENT if selected else palette.MUTED)
+                self.tab_line[key].config(bg=palette.ACCENT if selected else palette.WHITE)
         if not main:
             self.section.config(
                 text={
@@ -904,7 +949,17 @@ class App:
             self.status.config(
                 text=f"{n} {'result' if n == 1 else 'results'}    ·    {len(r['skipped'])} excluded"
             )
-            self.footnote.config(text=msg, fg=AMBER if r["blocked"] else MUTED)
+            if self.monitor.active:
+                msg = (
+                    ("Watching" if self.monitor.eligible() else "Watch paused")
+                    + "   ·   "
+                    + (
+                        str(len(self.monitor.last)) + " updates"
+                        if self.monitor.last and not r["blocked"]
+                        else msg
+                    )
+                )
+            self.footnote.config(text=msg, fg=palette.AMBER if r["blocked"] else palette.MUTED)
 
     def current(self):
         i = self.tree.index

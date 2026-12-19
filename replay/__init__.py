@@ -1,3 +1,3 @@
 """SkillHub Replay. Offline preview for local agent skills."""
 
-__version__ = "0.4.0"
+__version__ = "1.0.0"

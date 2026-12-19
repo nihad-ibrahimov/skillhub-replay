@@ -358,6 +358,20 @@ def compare(a, b):
     if opposite and a.negative != b.negative:
         return None
     if same and a.negative == b.negative:
+        # Parallel playbooks often reuse one tool for distinct deliverables.
+        # Compare explicit action labels before scoring the shared boilerplate.
+        labels = [row.row["text"].partition(":") for row in (a, b)]
+        if all(sep and len(label) < 56 for label, sep, _ in labels):
+            objects = [
+                {noun(t) for t in WORDS.findall(label.lower()) if t not in STOP} - {a.action}
+                for label, _, _ in labels
+            ]
+            if (
+                all(objects)
+                and objects[0].isdisjoint(objects[1])
+                and all(label.lower().startswith(a.action + " ") for label, _, _ in labels)
+            ):
+                return None
         if a.clause != b.clause and len(content) >= 2 and full_sim >= 0.65:
             return (
                 full_sim * 0.45,

@@ -26,6 +26,17 @@ if __name__ == "__main__":
             r = app.job.report
             assert r["analysis"]["findings"][0]["contradiction_score"] > 0.9
             assert len(r["changes"]) == 2
+            from replay.intelligence import inspect_plan
+            from replay.studio import PAGES
+
+            assert PAGES
+            analysis = inspect_plan(
+                app.job, "Prepare a release summary for internal review", True
+            )
+            assert analysis["engine"] == "MiniLM embeddings"
+            assert analysis["simulation"]["before"]["conflicts"] == 0
+            assert analysis["simulation"]["after"]["conflicts"] == 1
+            assert analysis["simulation"]["after"]["signals"]["sharing"] == 1
             for key in app.tabs:
                 app.select(key)
                 root.update()

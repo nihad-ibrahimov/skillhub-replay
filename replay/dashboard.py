@@ -3,33 +3,35 @@
 import tkinter as tk
 from tkinter import ttk
 
+from .palette import colors as palette
+
 
 def dashboard(parent, data, choose):
-    from .ui import ACCENT, AMBER, BG, INK, MID, MUTED, WHITE, Button, face, label, rounded
+    from .ui import Button, face, label, rounded
 
     win = tk.Toplevel(parent)
     win.title("SkillHub Replay   /   System health")
     win.geometry("935x670")
     win.minsize(730, 510)
-    win.configure(bg=BG)
+    win.configure(bg=palette.BG)
     win.bind("<Escape>", lambda _: win.destroy())
-    frame = tk.Frame(win, bg=BG)
+    frame = tk.Frame(win, bg=palette.BG)
     frame.pack(fill="both", expand=True, padx=24, pady=21)
-    heading = tk.Frame(frame, bg=BG)
+    heading = tk.Frame(frame, bg=palette.BG)
     heading.pack(fill="x")
-    label(heading, "System health", 25, INK, True).pack(side="left")
+    label(heading, "System health", 25, palette.INK, True).pack(side="left")
     score = data["score"]
-    label(heading, f"{score if score is not None else '—'} / 100", 23, ACCENT, True).pack(
-        side="right"
-    )
+    label(
+        heading, f"{score if score is not None else '—'} / 100", 23, palette.ACCENT, True
+    ).pack(side="right")
     a = data["analysis"]
     label(
         frame,
         f"{data['installed']} skills    ·    {a['compared']} comparisons    ·    {len(a['findings'])} AI advisories    ·    {len(data['errors'])} scan errors",
         14,
-        MUTED,
+        palette.MUTED,
     ).pack(fill="x", pady=(6, 18))
-    footer = tk.Frame(frame, bg=BG)
+    footer = tk.Frame(frame, bg=palette.BG)
     footer.pack(fill="x", side="bottom", pady=(14, 0))
     summary, panel = rounded(frame, px=8, py=9)
     summary.pack(fill="x", pady=(0, 14))
@@ -73,16 +75,18 @@ def dashboard(parent, data, choose):
         area,
         wrap="word",
         font=face(14),
-        bg=WHITE,
-        fg=MID,
+        bg=palette.WHITE,
+        fg=palette.MID,
         bd=0,
         highlightthickness=0,
         spacing3=5,
         height=4,
     )
-    view.tag_configure("title", font=face(15, True), foreground=INK, spacing1=3, spacing3=7)
-    view.tag_configure("warn", foreground=AMBER, font=face(14, True))
-    view.tag_configure("path", foreground=ACCENT, font=face(14, True))
+    view.tag_configure(
+        "title", font=face(15, True), foreground=palette.INK, spacing1=3, spacing3=7
+    )
+    view.tag_configure("warn", foreground=palette.AMBER, font=face(14, True))
+    view.tag_configure("path", foreground=palette.ACCENT, font=face(14, True))
     scroll = ttk.Scrollbar(area, command=view.yview)
     view.config(yscrollcommand=scroll.set)
     scroll.pack(side="right", fill="y")
@@ -167,6 +171,9 @@ def dashboard(parent, data, choose):
         state="normal" if data["collections"] else "disabled",
     ).pack(side="right")
     label(
-        footer, "Cached skills may be inactive. Scores cover readable folders.", 13, MUTED
+        footer,
+        "Cached skills may be inactive. Scores cover readable folders.",
+        13,
+        palette.MUTED,
     ).pack(side="left")
     return win

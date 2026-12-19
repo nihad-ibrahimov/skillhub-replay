@@ -6,32 +6,15 @@ from tkinter import font, ttk
 
 from PIL import Image, ImageDraw, ImageTk
 
-BG = "#f6f7fb"
-WHITE = "#ffffff"
-INK = "#202238"
-MID = "#42465d"
-MUTED = "#676e86"
-FAINT = "#858da5"
-LINE = "#e2e5ef"
-SOFT = "#f7f8fc"
-ACCENT = "#6349dc"
-DEEP = "#4e37c4"
-TINT = "#f0edff"
-GREEN = "#14795e"
-MINT = "#e6f7ef"
-AMBER = "#a1570b"
-PEACH = "#fff2df"
-BLUE = "#2e63be"
-SKY = "#eaf2ff"
-RED = "#b93e4b"
-ROSE = "#ffeaed"
+from .palette import colors as palette
 
 
 def face(px=14, strong=False, mono=False):
     return ("Consolas" if mono else "Segoe UI Semibold" if strong else "Segoe UI", -px)
 
 
-def label(parent, text, size=14, color=INK, bold=False, **kw):
+def label(parent, text, size=14, color=None, bold=False, **kw):
+    color = color or palette.INK
     return tk.Label(
         parent,
         text=text,
@@ -47,7 +30,9 @@ def label(parent, text, size=14, color=INK, bold=False, **kw):
 
 
 def line(parent, vertical=False):
-    return tk.Frame(parent, bg=LINE, width=1 if vertical else 0, height=0 if vertical else 1)
+    return tk.Frame(
+        parent, bg=palette.LINE, width=1 if vertical else 0, height=0 if vertical else 1
+    )
 
 
 def theme(root):
@@ -56,39 +41,39 @@ def theme(root):
     style.configure(
         "Vertical.TScrollbar",
         background="#d5d9e7",
-        troughcolor=WHITE,
-        arrowcolor=MUTED,
-        bordercolor=WHITE,
-        lightcolor=WHITE,
-        darkcolor=WHITE,
+        troughcolor=palette.WHITE,
+        arrowcolor=palette.MUTED,
+        bordercolor=palette.WHITE,
+        lightcolor=palette.WHITE,
+        darkcolor=palette.WHITE,
         arrowsize=10,
         width=11,
         gripcount=0,
     )
-    style.map("Vertical.TScrollbar", background=[("active", FAINT)])
+    style.map("Vertical.TScrollbar", background=[("active", palette.FAINT)])
     style.configure(
         "TCombobox",
         font=face(14),
-        foreground=INK,
-        fieldbackground=WHITE,
-        background=WHITE,
-        arrowcolor=MUTED,
-        bordercolor=LINE,
+        foreground=palette.INK,
+        fieldbackground=palette.WHITE,
+        background=palette.WHITE,
+        arrowcolor=palette.MUTED,
+        bordercolor=palette.LINE,
         padding=7,
-        lightcolor=WHITE,
-        darkcolor=WHITE,
+        lightcolor=palette.WHITE,
+        darkcolor=palette.WHITE,
     )
     style.map(
         "TCombobox",
-        fieldbackground=[("readonly", WHITE)],
-        selectbackground=[("readonly", WHITE)],
-        selectforeground=[("readonly", INK)],
+        fieldbackground=[("readonly", palette.WHITE)],
+        selectbackground=[("readonly", palette.WHITE)],
+        selectforeground=[("readonly", palette.INK)],
     )
     style.configure(
         "Treeview",
-        background=WHITE,
-        fieldbackground=WHITE,
-        foreground=INK,
+        background=palette.WHITE,
+        fieldbackground=palette.WHITE,
+        foreground=palette.INK,
         rowheight=42,
         font=face(13),
         borderwidth=0,
@@ -96,14 +81,18 @@ def theme(root):
     style.configure(
         "Treeview.Heading",
         font=face(12, True),
-        foreground=MUTED,
-        background=SOFT,
+        foreground=palette.MUTED,
+        background=palette.SOFT,
         relief="flat",
         padding=(6, 8),
         borderwidth=0,
     )
     style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
-    style.map("Treeview", background=[("selected", TINT)], foreground=[("selected", DEEP)])
+    style.map(
+        "Treeview",
+        background=[("selected", palette.TINT)],
+        foreground=[("selected", palette.DEEP)],
+    )
     root.option_add("*Menu.font", face(14))
     root.option_add("*TCombobox*Listbox.font", face(14))
     root.iconphoto(True, icon(root, "brand", 36))
@@ -154,7 +143,8 @@ def plate(cv, x, y, w, h, r, color, border=None):
     cv.create_image(x, y, image=img, anchor="nw")
 
 
-def artwork(name, size=20, color=ACCENT):
+def artwork(name, size=20, color=None):
+    color = color or palette.ACCENT
     s = 5
     im = Image.new("RGBA", (size * s, size * s))
     d = ImageDraw.Draw(im)
@@ -182,8 +172,8 @@ def artwork(name, size=20, color=ACCENT):
         )
 
     if name == "brand":
-        for y, c in [(11, DEEP), (6.5, "#826af2"), (2, "#b6a7ff")]:
-            d.polygon(pts((1, y + 5, 12, y, 23, y + 5, 12, y + 10)), fill=c)
+        for y, shade in [(11, palette.DEEP), (6.5, "#826af2"), (2, "#b6a7ff")]:
+            d.polygon(pts((1, y + 5, 12, y, 23, y + 5, 12, y + 10)), fill=shade)
         d.polygon(pts((1, 7, 12, 2, 23, 7, 12, 12)), fill="#7456f2")
         d.polygon(pts((1, 7, 12, 12, 12, 13.4, 1, 8.4)), fill="#5036c6")
         d.polygon(pts((12, 12, 23, 7, 23, 8.4, 12, 13.4)), fill="#927bfb")
@@ -306,7 +296,8 @@ def artwork(name, size=20, color=ACCENT):
     return im.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def icon(parent, name, size=18, color=ACCENT):
+def icon(parent, name, size=18, color=None):
+    color = color or palette.ACCENT
     return cached(parent, ("ic", name, size, color), lambda: artwork(name, size, color))
 
 
@@ -314,7 +305,9 @@ def draw(cv, x, y, name, size, color):
     cv.create_image(x, y, image=icon(cv, name, size, color))
 
 
-def rounded(parent, r=13, *, fill=WHITE, outline=LINE, px=1, py=1):
+def rounded(parent, r=13, *, fill=None, outline=None, px=1, py=1):
+    fill = fill or palette.WHITE
+    outline = outline or palette.LINE
     """Frame with a one-pixel outline and antialiased corners; pack the returned outer frame."""
     outer = tk.Frame(
         parent,
@@ -429,19 +422,27 @@ class Button(tk.Button):
             width = max(self.winfo_width() - 2, self.fixed or 10)
         height = self.high
         disabled = self.cget("state") == "disabled"
-        bg, fg, border = WHITE, MID, LINE
+        bg, fg, border = palette.WHITE, palette.MID, palette.LINE
         if self.kind == "primary":
-            bg, fg, border = (DEEP if self.hover else ACCENT), WHITE, None
+            bg, fg, border = (
+                (palette.DEEP if self.hover else palette.ACCENT),
+                palette.WHITE,
+                None,
+            )
         elif self.kind == "tinted" or self.on:
-            bg, fg, border = TINT, DEEP, None
+            bg, fg, border = palette.TINT, palette.DEEP, None
         elif nav or self.kind == "quiet":
-            bg, fg, border = (SOFT if self.hover else self.master["bg"]), MID, None
+            bg, fg, border = (
+                (palette.SOFT if self.hover else self.master["bg"]),
+                palette.MID,
+                None,
+            )
         elif self.hover:
-            bg, fg, border = TINT, DEEP, "#d9d1fd"
+            bg, fg, border = palette.TINT, palette.DEEP, palette.LINE
         if disabled:
-            bg, fg, border = "#ebeef5", FAINT, None
+            bg, fg, border = palette.SOFT, palette.FAINT, None
         if self.focus_get() == self:
-            border = ACCENT
+            border = palette.ACCENT
 
         def make():
             im = round_image(width, height, 9, bg, border)
@@ -459,12 +460,12 @@ class Button(tk.Button):
                 painter.rounded_rectangle(
                     (width - bw - 12, height // 2 - 10, width - 12, height // 2 + 10),
                     radius=8,
-                    fill=PEACH,
+                    fill=palette.PEACH,
                 )
                 painter.text(
                     (width - 12 - bw // 2, height // 2 - 1),
                     badge,
-                    fill=AMBER,
+                    fill=palette.AMBER,
                     font=ui_font(12, True),
                     anchor="mm",
                 )
@@ -484,7 +485,9 @@ class Button(tk.Button):
             strong,
         )
         self.image = cached(self, key, make)
-        super().config(image=self.image, width=width, height=height, disabledforeground=FAINT)
+        super().config(
+            image=self.image, width=width, height=height, disabledforeground=palette.FAINT
+        )
 
 
 @lru_cache(maxsize=32)

@@ -20,6 +20,26 @@ Press **Ctrl+F** to filter the current list and **Esc** to clear the filter. Use
 
 ![Sample dependency map for the publish skill](docs/map.png)
 
+## Local analysis tools
+
+Press **Ctrl+K** or click **Tools**. Search by feature, use the arrow keys and press Enter. The read-only sample includes a release summary task.
+
+![Task simulator showing an additional conflict and a sharing signal](docs/simulation.png)
+
+- **Task simulator** estimates the impact of a task on the installed and projected collections. It ranks up to six direct matches from skill names and descriptions, then follows required links. It lists missing or excluded dependencies. Relevance combines embedding similarity with weighted keyword overlap. Scores are ranking aids. Real agents may load different instructions.
+- **Skill Doctor** links issues to recommended checks. Smart Merge combines source locations with conservative rule templates for review. Coverage suggestions use collection descriptions. No generated draft edits the originals.
+- **Permissions** lists instruction overrides, deletion, command, network, sensitive sharing and consent signals with file and line evidence. It scans Markdown prose using English patterns. Examples, negations and unusual phrasing can still mislead it. Fenced code, script behavior and actual permissions are outside this check. Each package returns at most 250 signals. Verify the context before granting access.
+- **Context & duplicates** separates exact package matches from identical instructions and possible semantic overlap. Shared boilerplate and opposite actions are filtered. The optimizer highlights repeated paragraphs and estimates SKILL.md size at four UTF-8 bytes per token. Billing, runtime loading and tokenizer behavior vary.
+- **Updates** compares files, extracted directives and permission signals. To watch a folder, open an installed collection without a pending preview, then select **Watch** in Tools. Replay polls every 15 seconds while open. It pauses during edits, stops on collection changes and retains only the latest monitored difference in memory.
+- **Simulation profiles** provides Coding, Design and Research presets. Select folders and type a name to save a custom scope. Choose that profile in Task simulator. Profiles affect simulation only. Other analysis pages cover the whole preview. The local settings file at ~/.skillhub-replay/preferences.json stores theme and folder names. It never stores task text.
+- **Agent compatibility** flags metadata, discovery and integration assumptions. Tools can open detected Codex, Claude, Cursor and other skill collections individually. This checks shared SKILL.md conventions only. It does not install adapters or certify runtime compatibility.
+- **Dark mode** changes the desktop palette and preserves the current preview.
+
+The optional local AI switch enables English NLI and semantic retrieval. A small vocabulary expands common Turkish task keywords. English works best. Without weights, keywords and explicit rules still work. Deep analysis supports up to 600 skill folders across both versions and task descriptions up to 1,200 characters. Use smaller collections for larger audits.
+
+The CLI exposes the same analysis through **inspect**. Repeat **--include** to scope the simulation by folder. Inspect output includes excerpts and file paths. Keep it private.
+
+
 ## Conflict review
 
 When local AI is enabled, Replay checks implied requirements and conflicting language requests for the same output. It considers the section hierarchy, bold list labels, explicit conditions and product versions. For example, an instruction that a release note is mandatory can conflict with an instruction prohibiting its creation. An existing release note might satisfy both. Review the two source locations before deciding.
@@ -59,9 +79,10 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m replay gui
 ```
 
-Only the explicit model command downloads the pinned [MiniLM NLI model](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/tree/b95119ce93d3e065de6214e38cd4a97b0f2f2c6d) and tokenizer. Replay verifies both digests before loading. Rules work without the download.
+Only the explicit model command downloads the pinned [MiniLM NLI model](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/tree/b95119ce93d3e065de6214e38cd4a97b0f2f2c6d) and [all-MiniLM-L6-v2 embedding model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41) with their tokenizers. Replay verifies the four SHA-256 digests before loading. Rules work without the download.
 
 ```powershell
+& $python -m replay inspect --root demo/current --source demo/incoming --ai --task "Prepare a release summary for internal review"
 & $python -m replay scan --root C:\Skills --baseline C:\Original
 & $python -m replay plan --root C:\Skills --source C:\Candidate --only brief --ai --diff
 & $python -m replay plan --root C:\Skills --remove brief
@@ -114,4 +135,4 @@ Replay attempts rollback after a normal error. Multiple directory renames are no
 .\tools\build.ps1
 ```
 
-The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. See [the 0.3 engine validation notes](docs/VALIDATION-0.3.md) for results and scope.
+The build runs a hidden desktop and model smoke test. The source tree provides the CLI and MCP server. The portable executable provides the GUI. Read the [1.0 evaluation](docs/VALIDATION-1.0.md) and [the 0.3 engine validation notes](docs/VALIDATION-0.3.md) for results and scope.
