@@ -1,0 +1,85 @@
+1
+00:00:00,500 --> 00:00:03,770
+Should this report go to the cloud,
+or stay on your computer?
+
+2
+00:00:04,820 --> 00:00:07,556
+Two AI skills can give opposite answers.
+
+3
+00:00:07,681 --> 00:00:12,039
+SkillHub Replay lets you spot the conflict
+before you install an update.
+
+4
+00:00:12,890 --> 00:00:17,120
+In this sample, Publish reads instructions
+from another skill called Brief.
+
+5
+00:00:17,245 --> 00:00:20,301
+The link still works,
+but the instructions have changed.
+
+6
+00:00:21,370 --> 00:00:23,061
+Open the dependency map.
+
+7
+00:00:23,186 --> 00:00:26,392
+Archive reads Publish, and Publish depends on Brief.
+
+8
+00:00:26,517 --> 00:00:29,018
+Even a small edit can affect the whole chain.
+
+9
+00:00:29,850 --> 00:00:32,309
+In Review, you can see the exact lines.
+
+10
+00:00:32,434 --> 00:00:35,192
+Publish says the report
+must not be uploaded.
+
+11
+00:00:35,317 --> 00:00:37,264
+The new version of Brief says it must.
+
+12
+00:00:38,540 --> 00:00:41,959
+To see what that means for your work,
+open the task simulator.
+
+13
+00:00:42,840 --> 00:00:44,616
+Type a request, like this one.
+
+14
+00:00:44,741 --> 00:00:47,542
+Prepare a release summary
+for internal review.
+
+15
+00:00:48,430 --> 00:00:49,886
+Compare the two columns.
+
+16
+00:00:50,011 --> 00:00:55,052
+The update adds one possible conflict,
+and one new signal that data may be shared.
+
+17
+00:00:55,840 --> 00:01:00,027
+Replay runs the analysis locally,
+without executing either skill.
+
+18
+00:01:00,152 --> 00:01:02,696
+Your files stay unchanged during the preview.
+
+19
+00:01:03,520 --> 00:01:06,982
+Open the sample in SkillHub Replay,
+and try it yourself.
