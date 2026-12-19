@@ -98,6 +98,10 @@ HOLDOUT = {
 }
 
 
+QUESTIONS = {name + "17": BLIND[name] for name in ("work", "accounts", "production", "media")}
+QUESTIONS["engineering17"] = BLIND["engineering_new"]
+
+
 def load(group, cache):
     items = {}
     labels = {}
@@ -116,12 +120,15 @@ def load(group, cache):
                 items[name + "/" + k] = pkg
                 labels[name + "/" + k] = k.split("/")[-1]
     unique = (
-        group in HOLDOUT
+        group in QUESTIONS
+        or group in HOLDOUT
         or group in BLIND
         or group in FIELD
         or (group in FRESH and group != "rephrased")
     )
-    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT | GROUPS)[group]:
+    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT | QUESTIONS | GROUPS)[
+        group
+    ]:
         _, _, docs = json.loads((cache / (repo + ".json")).read_text("utf-8"))
         # Plugin and standalone copies can share a folder label. Prefer the
         # standalone file so the new catalogs have one candidate per label.
@@ -175,6 +182,9 @@ def evaluate(group, cache, ai):
     if group in BLIND or group in HOLDOUT:
         filename = "holdout.psv" if group in HOLDOUT else "english.psv"
         languages.extend(["brief", "conversation", "outcome"])
+    if group in QUESTIONS:
+        filename = "questions.psv"
+        languages = ["english", "conversation", "outcome"]
     with Path(__file__).with_name(filename).open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="|"):
             if row["group"] != group:
@@ -227,7 +237,7 @@ def main():
     p.add_argument(
         "--group",
         action="append",
-        choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT,
+        choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD | BLIND | HOLDOUT | QUESTIONS,
     )
     p.add_argument(
         "--technical", action="store_true", help="Use the three new catalogs in CACHE."

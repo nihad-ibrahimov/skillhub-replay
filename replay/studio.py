@@ -471,6 +471,12 @@ def show_page(studio, d, line):
             line(title + "   /   Task matches", "h")
             if not row["matches"]:
                 line("No clear match. Try adding a tool name or a specific goal.", "muted")
+            if title == "After" and row.get("close_choices"):
+                first, second = row["close_choices"]
+                line(
+                    f"Close match. Add ${first} or ${second} to your task to put it first.",
+                    "muted",
+                )
             for hit in row["matches"]:
                 line(f"{hit['folder']}    ·    {hit['score']:.2f} relevance", "accent")
                 reasons = []
@@ -478,6 +484,9 @@ def show_page(studio, d, line):
                     reasons.append(f"{len(hit['copies'])} identical copies grouped")
                 if hit.get("action"):
                     reasons.append("Action  ·  " + hit["action"])
+                inferred = sorted(set(hit.get("concepts", [])) - set(hit["terms"]))
+                if inferred:
+                    reasons.append("Related concept  ·  " + ", ".join(inferred))
                 if hit["terms"]:
                     reasons.append("Matched terms  ·  " + ", ".join(hit["terms"]))
                 line("     ".join(reasons) or "Semantic match", "muted")

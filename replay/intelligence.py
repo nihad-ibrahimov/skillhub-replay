@@ -253,6 +253,21 @@ def doctor(job):
     return tips
 
 
+def close_choices(matches, active):
+    """Offer explicit names only for two close, unambiguous skill references."""
+    if len(matches) < 2 or matches[0]["score"] == 1.0:
+        return []
+    if round(matches[0]["score"] - matches[1]["score"], 3) > 0.06:
+        return []
+    names = [active[m["folder"]].name for m in matches[:2]]
+    if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", n) for n in names):
+        return []
+    for name in names:
+        if sum(p.name.casefold() == name.casefold() for p in active.values()) != 1:
+            return []
+    return names
+
+
 def simulate(items, task, index, ai, profile=None):
     active = {k: p for k, p in items.items() if profile is None or k in profile}
     matches = index.rank(active, task)
@@ -272,6 +287,7 @@ def simulate(items, task, index, ai, profile=None):
     analysis = analyze(selected, ai)
     return dict(
         matches=matches,
+        close_choices=close_choices(matches, active),
         dependencies=list(selected)[len(matches) :],
         missing=sorted(missing),
         skills=len(selected),

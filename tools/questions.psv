@@ -1,0 +1,75 @@
+group|target|english|conversation|outcome
+work17|accessibility-review|Can someone who uses a keyboard get through this form?|Are the colors in this mockup readable for everyone?|Could you check the design against WCAG?
+work17|account-research|Can you look into a company before I pitch them?|Who are the main decision makers at this target account?|What should I know about this company before my first sales call?
+work17|account-tiering|Which accounts deserve our best reps?|Can we group our customers into tiers based on potential?|How would you rank the accounts on this list?
+work17|ad-manager|Which paid campaigns are wasting our budget?|How are our ads doing this week?|Can I manage our advertising campaigns from here?
+work17|build-dashboard|Can I get a live dashboard of our sales numbers?|Could we put these charts together on a single page?|How do we build an interactive dashboard from this spreadsheet?
+work17|cash-flow-snapshot|How much cash will be left after we pay everyone?|Can you give me a quick picture of our cash flow?|Do we have enough money coming in to cover this month's bills?
+work17|comp-analysis|Are our engineers getting market salaries?|How does our pay compare to similar companies?|What salary range should we use for this position?
+work17|crm-hygiene-check|Which CRM records are out of date?|Can you look for missing fields in our sales database?|Is our CRM clean enough for reporting?
+work17|customer-escalation|Can we escalate this angry customer's case to management?|Who needs to step in for this frustrated client?|How do we handle a customer escalation?
+work17|customer-health|Which customers look likely to leave?|Can you score our customer accounts by health?|Which of our customers should we check in with before renewal?
+work17|design-handoff|Can you prepare these designs for the developers?|What measurements should the engineers get from Figma?|How do I hand off this screen to engineering?
+work17|design-system|Can we standardize buttons and color tokens across the product?|What components are missing from our design library?|How should I organize reusable design components?
+work17|draft-offer|Could you write an offer letter for our new hire?|What should the employment offer say about compensation?|Can you prepare a formal job offer for our top candidate?
+work17|financial-statements|Can you prepare a balance sheet from these figures?|What would our profit and loss statement look like?|Could you put together our quarterly financial statements?
+work17|incident-response|Our service is down right now, who should do what?|Can you coordinate the response to an ongoing outage?|What do we do in the first ten minutes of a production incident?
+work17|memory-management|Can you remember what these team acronyms mean?|How can you keep track of our team's shorthand?|Where should I store your long term working context?
+work17|oauth|Can you walk me through OAuth for a Zoom integration?|How do we refresh our Zoom access tokens?|Which Zoom authorization flow should my app use?
+work17|org-planning|How should we structure the team next year?|Can you plan our headcount across departments?|What would a new org chart look like after the reorganization?
+work17|pay-the-bills|Which supplier bills need paying this week?|How do I settle these unpaid invoices from vendors?|Can you help me organize the next round of bill payments?
+work17|process-doc|Could you turn our workflow into a standard operating procedure?|How do I document each step of this internal process?|Can we make a repeatable SOP out of my notes?
+work17|-|How long does a giraffe sleep?|What do koalas eat?|Why do penguins huddle?
+work17|-|How does a trombone change pitch?|What is the difference between a viola and violin?|How do I tune my ukulele?
+work17|-|How do I practice a backhand in tennis?|How many players are on a basketball team?|Why do runners start in different lanes?
+work17|-|How long do I roast a sweet potato?|Can I make pancakes without eggs?|How do I keep my bread from drying out?
+engineering17|backtesting-frameworks|Would my trading strategy have worked last year?|How can I simulate trades on historical prices?|Can we test this portfolio rule against past market data?
+engineering17|database-migration|How can I move existing database records without downtime?|Can we roll out this schema change safely?|What is the safest way to migrate our database?
+engineering17|dependency-upgrade|How do I update these libraries without breaking my app?|Can we upgrade this dependency across major versions?|Will bumping these packages introduce breaking changes?
+engineering17|e2e-testing-patterns|Can we test checkout all the way through in Playwright?|How do I stop my Cypress tests from randomly failing?|Can you write a browser test for the whole signup journey?
+engineering17|employment-contract-templates|Could you draft an employment agreement for a contractor?|What should our hiring contract include?|Is there a template for an employee agreement?
+engineering17|file-conversion|How do I convert this PDF into Markdown?|Can we change the format of these documents in bulk?|Can you turn this Word file into a PDF?
+engineering17|godot-gdscript-patterns|How do signals work in Godot?|Can you implement player movement with GDScript?|Where should I put shared game state in Godot?
+engineering17|grafana-dashboards|Can we visualize the request rate in Grafana?|How do I create a Grafana dashboard from scratch?|Can I put CPU usage and RAM on a Grafana panel?
+engineering17|hybrid-search-implementation|How do I combine BM25 and embeddings?|Can we search by both keywords and meaning?|How should we merge vector matches with full text results?
+engineering17|javascript-testing-patterns|How do I mock a module with Jest?|Can you write Vitest cases for this JavaScript function?|How do I test my JS utilities in isolation?
+engineering17|k8s-manifest-generator|Can you write the YAML to deploy this on Kubernetes?|How do I expose a pod with a Kubernetes Service?|Can I get a Kubernetes deployment manifest for this image?
+engineering17|mobile-android-design|How do we make this Android screen follow Material Design?|Could you design a settings page in Jetpack Compose?|What should the navigation look like on Android?
+engineering17|mobile-ios-design|How would this screen look as a native iPhone app?|Can you lay out this SwiftUI settings view?|Does this follow Apple's human interface guidelines?
+engineering17|monorepo-management|How do I manage multiple packages in one repo?|Should we switch our teams to a monorepo?|Can we organize shared dependencies across these workspaces?
+engineering17|nextjs-app-router-patterns|How do I use nested layouts in Next.js?|Can I stream a server component with the App Router?|How should we structure routes in a modern Next app?
+engineering17|prometheus-configuration|How do I configure Prometheus to scrape our service?|Can you set up alerting rules for Prometheus?|Why isn't Prometheus collecting any metrics from this target?
+engineering17|python-background-jobs|Can I run this Python task in the background?|How should I set up Celery workers for this app?|Can the API queue a long job and return immediately?
+engineering17|python-performance-optimization|Why is my Python script so slow?|Can you show me which Python function takes the most time?|How do I make this loop faster in Python?
+engineering17|python-type-safety|Why does mypy complain about this annotation?|Can you add type hints to my Python package?|How should I type this Python callback?
+engineering17|terraform-module-library|Can we build reusable Terraform modules?|How should I share Terraform resources across projects?|Can you turn these Terraform files into a module?
+engineering17|-|Why do bees make honey?|What is the biggest fish in the ocean?|How do salmon find their way home?
+engineering17|-|Can you teach me to knit a scarf?|How do I sew on a button?|What size needle should I use for wool?
+engineering17|-|How often should I water a cactus?|When is the best time to plant tulips?|Why do autumn leaves turn yellow?
+engineering17|-|How long is a day on Venus?|Why do stars twinkle?|How can I spot Jupiter in the night sky?
+accounts17|kyc-rules|How risky is this new client under our KYC policy?|Which onboarding records need enhanced due diligence?|Can you apply the firm's compliance rules to this customer record?
+accounts17|idea-generation|Can you screen stocks to give me new investment ideas?|How do I find interesting equities based on their financial ratios?|Which stocks might be worth adding to my watchlist?
+accounts17|bond-futures-basis|Which bond is cheapest to deliver into this futures contract?|Could you check the basis on these Treasury futures?|What is the price difference between a bond and its future?
+accounts17|fx-carry-trade|Which currency pairs look attractive for carry trades?|Can I profit from borrowing in one currency and investing in another?|Can you compare the interest rate differences across FX pairs?
+accounts17|option-vol-analysis|Can we inspect implied volatility across strikes?|What do the Greeks tell me about these options?|Does the volatility surface look expensive for this stock?
+accounts17|tear-sheet|Could you make a tear sheet from Capital IQ?|Can you condense this company into a one page investment summary?|Where can I get a single page of company facts for a client?
+accounts17|thesis-tracker|Is our investment thesis for this holding still intact?|Could you update our original reasons for buying these shares?|How can we track our investment assumptions over time?
+accounts17|ai-readiness|Where should we invest in AI across our companies?|Which portfolio businesses would get the most from automation with AI?|Can you prioritize the best opportunities to adopt artificial intelligence?
+accounts17|value-creation-plan|What should we improve after buying this business?|How can we create value during the first hundred days after acquisition?|Which levers can lift revenue and cut costs after the deal closes?
+accounts17|-|Why do birds sing at dawn?|How deep is the Pacific Ocean?|Do dolphins sleep underwater?
+accounts17|-|Can you show me how to fold a napkin?|Where did origami begin?|How do I carve a pumpkin?
+production17|app-observability|Could you show me the service map in Grafana Cloud?|How do I see the error rate and duration of application requests?|Where can I monitor my app's RED metrics?
+production17|cloud-integrations|How can I link my AWS account to Grafana Cloud?|Can we set up the Azure integration with Grafana?|Why did my Grafana Cloud integration with AWS stop working?
+production17|dpm-finder|Which Prometheus metrics account for most of my Grafana bill?|Can you find the metrics generating the most data points per minute?|What time series cost the most to ingest?
+production17|alerting-irm|How do I set up alert notifications in Grafana?|Can Grafana route a critical alert to our incident team?|Where do I set the contact point for Grafana alerts?
+production17|alloy|Can you configure Grafana Alloy to collect logs and traces?|How can Alloy forward my telemetry to multiple destinations?|Is there a way to combine our collectors in a single Alloy config?
+production17|beyla|How do I instrument HTTP traffic with Grafana Beyla?|Can we trace gRPC calls with eBPF without changing my code?|How can I automatically observe database calls without adding an SDK?
+production17|grafana-oss|How do I provision a local Grafana dashboard using YAML?|Can you set up data sources for self hosted Grafana?|Where do I configure the open source edition of Grafana?
+production17|audit-and-reduce-dependencies|Can we remove unnecessary JavaScript dependencies?|How do I shrink my pnpm project without breaking the lockfile?|Which packages can I safely remove from this workspace?
+production17|-|How does a compass work?|Where is the magnetic north pole?|What causes ocean tides?
+production17|-|Can you teach me the breaststroke?|How do I get better at floating?|What is the fastest swimming stroke?
+media17|migration|How do I move my OpenAI speech integration to ElevenLabs?|Can you switch our voice code from OpenAI to ElevenLabs?|What needs to change if I replace OpenAI audio with ElevenLabs?
+media17|n8n-ai-nodes-official|Can I classify incoming messages with an AI node in n8n?|How can I connect a language model to my n8n workflow?|Which n8n node can extract structured fields from text with AI?
+media17|atlassian-design|Could you style this prototype using the Atlassian Design System?|How can we make our mockup look consistent with Jira?|Which Atlassian design tokens should I use for this page?
+media17|-|What is a cumulonimbus cloud?|Where does mist come from?|Why is fog thicker near the ground?
+media17|-|How far can a kangaroo jump?|Where do wombats live?|What is the biggest marsupial?

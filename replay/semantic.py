@@ -8,6 +8,7 @@ from math import log
 from .concepts import concepts, speech_direction
 from .conflicts import MODELS
 from .inventory import Problem, digest
+from .phrasing import content, focused_query, phrase_index, supported_topic, topic_matches
 
 REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 BASE = f"https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/{REV}/"
@@ -165,6 +166,14 @@ FAMILIES = {
     "draw": "draw paint illustrate illustration imagegen",
 }
 ACTIONS = {word: group for group, words in FAMILIES.items() for word in words.split()}
+
+
+# Short verb names can occur in ordinary questions with no tool intent.
+VERB_TITLES = (
+    set(ACTIONS)
+    | {"migrate"}
+    | set("start run test set find help search send read setup manage".split())
+)
 
 
 def normalized(value):
@@ -360,8 +369,11 @@ class Index:
         names = {normalized(p.name) for p in packages}
         self.vocabulary = set().union(*(terms(name) for name in names))
         self.families = Counter(n.split()[0] for n in names if " " in n)
+        self.phrases = phrase_index(self.texts)
         self.ids = {t: i for i, t in enumerate(self.texts)}
         self.words = [terms(t) for t in self.texts]
+        self.leads = [content(terms(t[:210])) for t in self.texts]
+        self.lead_freq = Counter(w for words in self.leads for w in words)
         self.freq = Counter(w for group in self.words for w in group)
         self.reranked = False
         self.reranker_failed = False
@@ -381,6 +393,7 @@ class Index:
             return []
         raw = normalized(task)
         literal = set(raw.split())
+        topics = topic_matches(raw, self.phrases)
         extra = concepts(raw, self.vocabulary)
         direction = speech_direction(raw)
         if direction and (
@@ -420,8 +433,22 @@ class Index:
         vector = embed([query])[0] if self.vectors is not None and tokens else None
         matches = []
         questions = task.rstrip().endswith("?") or short != task.strip()
+        keywords = content(terms(task)) if questions else set()
+        rare = {w for w in keywords if 0 < self.lead_freq[w] <= max(2, len(self.leads) * 0.04)}
+        focus = focused_query(task) if questions else task
+        # A shortened question can lose details. Reserve the extra lookup for
+        # weak retrieval and keep the original prompt for the cross-encoder.
+        indexed = {key: self.id(pkg) for key, pkg in items.items()}
+        similarities = {}
+        if vector is not None:
+            similarities = {i: float(self.vectors[i] @ vector) for i in set(indexed.values())}
+            if focus not in (task, query) and max(similarities.values()) < 0.32:
+                second = embed([focus])[0]
+                for i, base in similarities.items():
+                    alt = float(self.vectors[i] @ second)
+                    similarities[i] += 0.60 * max(0.0, alt - base)
         for key, p in items.items():
-            idx = self.id(p)
+            idx = indexed[key]
             shared = tokens & self.words[idx]
             lexical = sum(weights[t] for t in sorted(shared)) / total
             title = normalized(p.name)
@@ -431,6 +458,9 @@ class Index:
             if len(title_words) > 1 and len(hits) == 1:
                 coverage *= 0.45
             explicit = title_match(title, raw) and (len(title_words) > 1 or len(title) > 2)
+            if questions and title in VERB_TITLES:
+                explicit = False
+                coverage *= 0.12
             if self.families[title] >= 2 and raw != title:
                 explicit = False
                 coverage *= 0.12
@@ -442,13 +472,28 @@ class Index:
                 direct or explicit or (title_words and title_words <= tokens)
             ):
                 continue
+            # Only count inflections not already rewarded by lexical overlap.
+            evidence = (rare & self.leads[idx]) - content(shared) if rare else set()
+            if evidence and not (evidence & content(title_words) or len(evidence) > 1):
+                evidence.clear()
+            topic = supported_topic(topics.get(idx), title_words, literal, shared)
             specific = hints & title_words
-            cosine = float(self.vectors[idx] @ vector) if vector is not None else 0
+            cosine = similarities.get(idx, 0.0)
             if (
                 vector is not None
-                and not (direct or explicit or specific)
+                and not (direct or explicit or specific or topic)
+                and not evidence
                 and cosine < 0.21
                 and not hits
+            ):
+                continue
+            if (
+                vector is None
+                and questions
+                and not (direct or explicit or specific or topic)
+                and shared
+                and shared <= VERB_TITLES
+                and len(tokens - shared) > 0
             ):
                 continue
             role = primary(p)
@@ -456,6 +501,8 @@ class Index:
             if not (
                 direct
                 or explicit
+                or (topic and (shared or cosine >= 0.14 or " " in topic))
+                or (evidence and cosine >= 0.235)
                 or cosine >= (0.32 if questions else 0.35)
                 or (aligned and cosine >= 0.35)
                 or shared
@@ -465,13 +512,24 @@ class Index:
                 continue
             if (
                 vector is not None
-                and not (direct or explicit or specific)
+                and not (direct or explicit or specific or topic)
+                and not evidence
                 and cosine < 0.26
                 and len(shared) <= 1
             ):
                 continue
             score = 0.66 * cosine + 0.26 * lexical if vector is not None else 0.70 * lexical
             score += 0.115 * coverage + 0.024 * min(max(len(shared) - 1, 0), 3)
+            if evidence:
+                score += 0.035 * min(len(evidence), 3)
+                if evidence & content(title_words):
+                    score += 0.025
+            if topic:
+                score += 0.24
+                if title_match(topic, title):
+                    score += 0.12 if topic != title else 0.25
+                if title_words & literal:
+                    score += 0.075
             if direction and title == direction:
                 score += 0.46
             elif (
@@ -523,7 +581,7 @@ class Index:
                     semantic=round(cosine, 3) if vector is not None else None,
                     relevance=None,
                     action=action if aligned else None,
-                    concepts=sorted(specific),
+                    concepts=sorted(specific | ({topic} if topic else set())),
                     terms=sorted(shared)[:10],
                 )
             )
