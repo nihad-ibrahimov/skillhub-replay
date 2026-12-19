@@ -44,6 +44,16 @@ TECHNICAL = {
 RESERVED = {"platform": ["microsoft_skills", "mattpocock_skills"]}
 
 
+FRESH = {
+    "workspace": ["googleworkspace_cli"],
+    "aws": ["aws_agent-toolkit-for-aws"],
+    "development": ["android_skills", "obra_superpowers", "inngest_inngest-skills"],
+    "services": ["elastic_agent-skills", "redis_agent-skills", "posthog_skills"],
+    "sdk": ["microsoft_skills"],
+    "rephrased": ["microsoft_skills", "mattpocock_skills"],
+}
+
+
 def load(group, cache):
     items = {}
     labels = {}
@@ -61,9 +71,22 @@ def load(group, cache):
             ).items.items():
                 items[name + "/" + k] = pkg
                 labels[name + "/" + k] = k.split("/")[-1]
-    for repo in (TECHNICAL | RESERVED | GROUPS)[group]:
+    for repo in (TECHNICAL | RESERVED | FRESH | GROUPS)[group]:
         _, _, docs = json.loads((cache / (repo + ".json")).read_text("utf-8"))
-        for name, body in sorted(docs.items()):
+        # Plugin and standalone copies can share a folder label. Prefer the
+        # standalone file so the new catalogs have one candidate per label.
+        seen = set()
+        for name, body in sorted(
+            docs.items(),
+            key=lambda pair: (
+                group in FRESH and group != "rephrased" and not pair[0].startswith("skills/"),
+                pair[0],
+            ),
+        ):
+            label = name.split("/")[-2]
+            if group in FRESH and group != "rephrased" and label in seen:
+                continue
+            seen.add(label)
             key = repo + "/" + name
             target = name.split("/")[-2]
             meta, start, issue = header(body)
@@ -97,6 +120,9 @@ def evaluate(group, cache, ai):
     if group in RESERVED:
         filename = "platform.psv"
         languages.append("informal")
+    if group in FRESH:
+        filename = "rephrased.psv" if group == "rephrased" else "everyday.psv"
+        languages.extend(["informal", "chat"])
     with Path(__file__).with_name(filename).open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="|"):
             if row["group"] != group:
@@ -143,16 +169,22 @@ def evaluate(group, cache, ai):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("cache", type=Path)
-    p.add_argument("--group", action="append", choices=GROUPS | TECHNICAL | RESERVED)
+    p.add_argument("--group", action="append", choices=GROUPS | TECHNICAL | RESERVED | FRESH)
     p.add_argument(
         "--technical", action="store_true", help="Use the three new catalogs in CACHE."
+    )
+    p.add_argument(
+        "--everyday",
+        action="store_true",
+        help="Run everyday requests and extra Azure SDK tasks.",
     )
     p.add_argument("--keywords", action="store_true")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     rows = [
         r
-        for group in args.group or (TECHNICAL if args.technical else GROUPS)
+        for group in args.group
+        or (FRESH if args.everyday else TECHNICAL if args.technical else GROUPS)
         for r in evaluate(group, args.cache, not args.keywords)
     ]
     if args.output:

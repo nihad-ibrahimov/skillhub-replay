@@ -1,0 +1,156 @@
+group|target|english|turkish|informal|chat
+workspace|gws-gmail-reply-all|Reply to everyone on a Gmail thread|Gmail konuşmasındaki herkese yanıt ver|gmail tumune cevap yaz|Mailde kim varsa hepsine dönelim
+workspace|gws-gmail-forward|Forward the email to my manager|E-postayı yöneticime ilet|gmail mailini baskasina yonlendir|Şu maili müdüre paslar mısın
+workspace|gws-gmail-triage|Summarize unread messages in the inbox|Okunmamış Gmail iletilerini önceliklendir|gelen kutusundaki okunmamis mailleri ozetle|Bugün hangi maillere bakmam lazım
+workspace|gws-drive-upload|Upload a local file to Drive|Yerel dosyamı Google Drive'a yükle|pcdeki dosyayi drivea at|Şu PDF'i Drive’a koysana
+workspace|gws-sheets-append|Append a new row to my Google Sheet|Google E-Tablolar belgesinin sonuna satır ekle|sheets tablosuna satir ekle|Şunu da tablonun en altına yazalım
+workspace|gws-sheets-read|Read a range of cells in Sheets|Tablodan seçtiğim hücrelerin değerlerini oku|sheets a1 b5 araligini getir|Bu Sheet'te A sütununda ne var
+workspace|gws-docs-write|Append this paragraph to a Google Doc|Google Dokümanlar dosyasına metin ekle|google docs sonuna yazi ekle|Bu paragrafı da dokümanın sonuna koy
+workspace|gws-calendar-agenda|Show the agenda for tomorrow|Yarının takvim programını göster|yarin takvimde ne var|Yarın gündemim nasıl görünüyor
+workspace|recipe-backup-sheet-as-csv|Back up my spreadsheet as CSV|Hesap tablosunun CSV yedeğini al|sheeti csv olarak yedekle|Tablo kaybolmasın CSV kopyasını alalım
+workspace|recipe-batch-invite-to-event|Invite a list of guests to an event at once|Etkinliğe toplu davet gönder|etkinlige herkesi topluca davet et|Şu listedekilerin hepsini aynı toplantıya çağıralım
+workspace|recipe-block-focus-time|Reserve focus time on my calendar|Takvimimde odaklanma zamanı ayır|takvime odaklanma blogu koy|Öğleden sonrayı kapat da çalışabileyim
+workspace|recipe-bulk-download-folder|Download an entire Drive folder|Drive klasöründeki bütün dosyaları indir|drive klasorunu toplu indir|Klasörü komple bilgisayara alsana
+workspace|recipe-collect-form-responses|Collect answers from a Google Form|Form yanıtlarını topla|google form cevaplarini al|Formu dolduranlar ne yazmış
+workspace|recipe-compare-sheet-tabs|Compare two tabs in the spreadsheet|Hesap tablosundaki iki sekmeyi karşılaştır|sheets iki sekme farklarini bul|Bu iki sayfadaki satırlar aynı mı
+workspace|recipe-create-feedback-form|Create a feedback survey in Google Forms|Geri bildirim anketi oluştur|forms ile memnuniyet anketi hazirla|Katılanlar fikirlerini yazsın diye bir form açalım
+workspace|recipe-create-gmail-filter|Create a Gmail filter for receipts|Makbuzlar için Gmail filtresi kur|gmail otomatik filtre ekle|Bu göndericiden gelenler otomatik ayrılsın
+workspace|recipe-create-vacation-responder|Configure an out of office email response|Gmail tatil yanıtlayıcısını ayarla|izindeyim otomatik mail cevabi kur|Tatilde olduğum sürece mail atanlara otomatik dönsün
+workspace|recipe-draft-email-from-doc|Draft a Gmail message from a document|Dokümandan e-posta taslağı hazırla|docstan mail taslagi cikar|Şu belgeyi maile çevirelim ama henüz gitmesin
+workspace|recipe-find-free-time|Find a shared free slot for the team|Ekibin ortak boş saatini bul|herkesin musait oldugu saati bul|Ne zaman hepimiz boşuz
+workspace|recipe-find-large-files|Find the largest files in Google Drive|Drive'da en çok yer kaplayan dosyaları bul|drive buyuk dosyalari listele|Drive dolmuş ne bu kadar yer tutuyor
+workspace|recipe-reschedule-meeting|Reschedule an existing meeting|Toplantının saatini değiştir|takvimdeki toplantiyi ertele|Bugünkü görüşmeyi yarına kaydıralım
+workspace|recipe-review-meet-participants|List the people who attended a Meet call|Meet toplantısına katılanları listele|meet katilimcilarini kontrol et|Dünkü Meet'e kimler gelmiş
+workspace|recipe-review-overdue-tasks|Review overdue tasks|Süresi geçmiş görevleri incele|geciken islerimi goster|Teslim tarihi geçen ne kaldı
+workspace|recipe-save-email-attachments|Save Gmail attachments to Drive|Gelen e-posta eklerini Drive'a kaydet|mail eklerini drive a aktar|Faturalar ekte gelmiş Drive'a atsana
+workspace|recipe-schedule-recurring-event|Schedule a repeating calendar event|Yinelenen takvim etkinliği oluştur|her hafta tekrarlanan etkinlik kur|Her cuma aynı saatte takvimde görünsün
+workspace|recipe-share-folder-with-team|Share a Drive folder with the team|Drive klasörünü ekiple paylaş|ekibe klasor erisimi ver|Şu klasörü bütün takım açabilsin
+workspace|recipe-sync-contacts-to-sheet|Sync Google contacts into a spreadsheet|Google kişilerini tabloyla eşitle|kisileri sheetse aktar|Rehberdekileri bir tabloya dökelim
+workspace|gws-workflow-email-to-task|Turn this email into a task|E-postayı göreve dönüştür|mailden gorev olustur|Bu maildeki işi yapılacaklara al
+workspace|gws-workflow-meeting-prep|Prepare a briefing for my next meeting|Sıradaki toplantı için hazırlık notları çıkar|toplanti oncesi hazirlik yap|Az sonra toplantım var bana ön bilgi ver
+workspace|gws-workflow-weekly-digest|Compile my weekly activity digest|Haftalık etkinlik özetimi hazırla|haftalik ozet cikar|Bu hafta neler yaptık toparlasana
+workspace|-|Explain why leaves change color|Yapraklar neden sararır|agaclar niye yaprak doker|Kışın ağaçlar niye çıplak kalır
+workspace|-|How long should rice cook|Pilav kaç dakikada pişer|pirinc nasil pisirilir|Pilavın altını ne zaman kapatayım
+workspace|-|How far is the Moon|Ay dünyadan ne kadar uzakta|dunya ay arasi kac km|Ay'a gitsek kaç kilometre gideriz
+aws|aws-billing-and-cost-management|Review AWS billing and monthly spending|AWS fatura ve harcamalarını incele|aws masraflarima bak|AWS'ye bu ay niye fazla ödemişiz
+aws|estimating-aws-workload-costs|Estimate the cost of a proposed AWS workload|Planlanan AWS iş yükünün maliyetini tahmin et|aws yeni proje maliyet hesabi yap|AWS'de bunu kursak bize kaça patlar
+aws|debugging-lambda-timeouts|Diagnose Lambda invocations timing out|Lambda işlevinin zaman aşımını incele|lambda timeout hatasini coz|Lambda süreyi aşıp duruyor neden
+aws|enabling-lambda-vpc-internet-access|Give a VPC Lambda internet access|VPC'deki Lambda için internet erişimi sağla|lambda vpc internete ciksin|Lambda'yı VPC'ye aldım dışarı bağlanamıyor
+aws|exporting-rds-to-s3|Export an RDS snapshot to S3|RDS anlık görüntüsünü S3'e aktar|rds verisini s3 e at|RDS'deki yedeği S3'e çıkarabilir miyiz
+aws|setting-up-cloudwatch-alarm-notifications|Configure CloudWatch alarm notifications|CloudWatch alarm bildirimlerini kur|cloudwatch alarm gelince bildirim gonder|CloudWatch alarm verince haberim olsun
+aws|setting-up-cloudtrail-multi-region|Set up CloudTrail across all regions|Tüm bölgelerde CloudTrail etkinleştir|cloudtrail butun bolgelerde calissin|Tek bölge yetmiyor CloudTrail her yerde açık olsun
+aws|querying-aws-athena|Run a query using Athena|Athena üzerinden sorgu çalıştır|athenada sql sorgula|Şu veriye Athena'dan bakalım
+aws|querying-aws-cloudwatch|Search log entries in CloudWatch|CloudWatch günlüklerini sorgula|cloudwatch loglarda ara|Dünün hatalarını CloudWatch'ta bulsana
+aws|querying-aws-redshift|Query my Redshift database|Redshift veritabanında sorgu çalıştır|redshift sql sonucu getir|Şu SQL'i Redshift'te koştursana
+aws|troubleshooting-efs|Troubleshoot an EFS mount failure|EFS bağlama hatasını gider|efs mount olmuyor|EFS'yi sunucuya takamadım bir bak
+aws|troubleshooting-s3-files|Diagnose a missing file in S3|S3'teki dosya erişim sorununu incele|s3 dosyam acilmiyor|S3'te dosya vardı şimdi bulamıyorum
+aws|troubleshoot-spark-job|Troubleshoot a failed Spark job|Başarısız Spark işini incele|spark job neden patladi|Spark işi yarıda duruyor sebebi ne
+aws|deploying-containers-to-amazon-lightsail|Deploy a container to Lightsail|Lightsail üzerinde konteyner yayımla|docker containeri lightsaila koy|Şu imajı Lightsail'de ayağa kaldıralım
+aws|creating-api-gateway-stage|Create an API Gateway deployment stage|API Gateway dağıtım aşaması oluştur|api gateway yeni stage ekle|Gateway'de test için ayrı bir stage lazım
+aws|creating-production-vpc-multi-az|Build a production VPC in multiple availability zones|Birden fazla erişilebilirlik alanında üretim VPC'si kur|multi az vpc hazirla|Canlı VPC tek bölgede kalmasın birkaç AZ olsun
+aws|launching-ec2-instance-with-best-practices|Launch a new EC2 instance following best practices|Önerilen ayarlarla EC2 sunucusu başlat|yeni ec2 instance ac|AWS'de düzgün ayarlarla bir EC2 kaldıralım
+aws|managing-glue-jobs|Manage AWS Glue jobs|AWS Glue işlerini yönet|glue joblarini duzenle|Glue'daki işleri nereden yönetiyoruz
+aws|managing-amazon-kinesis-data-streams|Manage a Kinesis data stream|Kinesis veri akışlarını yönet|kinesis stream ayarla|Kinesis'teki akışı ayarlasana
+aws|managing-amazon-msk|Manage Kafka clusters in Amazon MSK|Amazon MSK kümelerini yönet|msk kafka kumesi ayarla|Kafka zaten MSK'de ayarlarına bakalım
+aws|migrating-to-amazon-redshift|Migrate the warehouse into Redshift|Veri ambarını Redshift'e taşı|redshifte gecis yapalim|Ambarı artık Redshift'e alsak
+aws|gcp-to-aws|Migrate services from Google Cloud to AWS|Google Cloud servislerini AWS'ye taşı|gcpden awse gecelim|Google bulutundan çıkıp AWS'ye geçiyoruz
+aws|heroku-to-aws|Move a Heroku application to AWS|Heroku uygulamasını AWS'ye aktar|herokudan aws ye gecis|Heroku'daki uygulamayı AWS'ye alalım
+aws|render-to-aws|Migrate my Render app to AWS|Render uygulamasını AWS'ye taşı|renderdan awse tasima yap|Render kullanmayı bırakıp AWS'ye geçsek
+aws|llm-to-bedrock|Move LLM inference to Bedrock|Dil modeli çıkarımını Bedrock'a taşı|llm bedrock gecisi yap|Model çağrıları bundan sonra Bedrock'tan geçsin
+aws|processing-s3-uploads-with-step-functions|Process new S3 uploads with Step Functions|S3 yüklemelerini Step Functions ile işle|s3 dosya gelince step functions calistir|S3'e bir şey düşünce Step Functions devreye girsin
+aws|debugging-mwaa-workflow|Debug a broken MWAA workflow|MWAA iş akışındaki hatayı gider|mwaa dag neden calismiyor|MWAA'da akış yine patladı bi bak
+aws|upgrading-mwaa-environments|Upgrade the MWAA environment|MWAA ortamının sürümünü yükselt|mwaa versiyon guncelle|MWAA eski kalmış yeni sürüme geçelim
+aws|testing-mwaa-workflow|Test my MWAA workflow|MWAA iş akışını test et|mwaa dag testi yap|MWAA akışını bir deneyelim
+aws|ocr-document-processing-skill|Extract text from scanned documents with OCR|Taranmış belgeyi OCR ile metne dönüştür|ocr belge oku|Taradığım evraktaki yazıları çıkarsana
+aws|-|When do birds migrate|Kuşlar ne zaman göç eder|kuslar niye goc eder|Leylekler ne zaman döner
+aws|-|How do you tune a violin|Keman nasıl akort edilir|keman akordu nasil yapilir|Kemanın sesi bozuk nasıl ayarlayayım
+aws|-|Give me a lentil soup recipe|Mercimek çorbası tarifi ver|mercimek corbasi yapalim|Bir tencere mercimek çorbasına ne koyayım
+development|agp-9-upgrade|Upgrade to Android Gradle Plugin 9|Android Gradle eklentisini 9 sürümüne yükselt|agp 9 gecisi yap|Projeyi AGP 9'a alsak ne değişir
+development|android-profiler|Profile the Android application|Android uygulamasının performans profilini çıkar|android profiler calistir|Android'de nereye ne kadar zaman gidiyor ölçelim
+development|anr-audit-and-fix|Investigate Android ANRs|Android yanıt vermiyor hatasını gider|android anr neden oluyor|Uygulama donup yanıt vermiyor diyor
+development|camerax|Integrate CameraX|Android projesine CameraX ekle|camerax ile kamera ac|Kamerayı CameraX üzerinden kullanalım
+development|edge-to-edge|Enable edge to edge display|Android'de ekranı kenardan kenara kullan|edge to edge ekran yap|İçerik durum çubuğunun arkasına kadar uzansın
+development|ios-to-android|Port this iOS app to Android|iOS uygulamasını Android'e taşı|ios uygulamasini androide cevir|iPhone için yaptığımızı Android'e de alalım
+development|jetpack-compose-performance|Optimize Jetpack Compose rendering|Jetpack Compose performansını iyileştir|compose ui yavas hizlandir|Compose'da kaydırırken çok takılıyor
+development|migrate-xml-views-to-jetpack-compose|Migrate XML views to Compose|XML görünümlerini Jetpack Compose'a aktar|xml ekranlari compose yap|Eski XML arayüzü bırakıp Compose'a geçelim
+development|play-billing-library-version-upgrade|Upgrade Play Billing Library|Google Play faturalandırma kitaplığını güncelle|play billing versiyon yukselt|Play Billing eski kalmış son sürümü kuralım
+development|phone-number-verification|Implement phone number verification|Telefon numarası doğrulaması ekle|telefon no dogrula|Bu numara gerçekten kullanıcının mı kontrol edelim
+development|media3-cast-integration|Integrate Cast into Media3|Media3 için Cast desteği ekle|media3 cast entegrasyonu yap|Media3 oynatıcıdan TV'ye yayın atalım
+development|wear-widgets|Design widgets for Wear OS|Wear OS için widget hazırla|wear os widget yap|Saatte küçük bir araç gözüksün
+development|testing-setup|Set up tests in my Android project|Android projesinde test altyapısını kur|android test ortami kur|Android'de hiç test yok en baştan ayarlayalım
+development|ink-custom-brush-builder|Build a custom Ink brush|Ink için özel fırça tasarla|ink firca yap|Ink'te kendi fırçamı nasıl yaparım
+development|leanback-to-compose-tv-migration|Replace Leanback with Compose TV|Leanback arayüzünü Compose TV'ye taşı|leanbackten compose tvye gec|TV uygulamasında Leanback yerine Compose kullanalım
+development|using-git-worktrees|Create a separate Git worktree|Ayrı bir Git çalışma ağacı oluştur|git worktree ac|Öbür dalı ayrı klasörde worktree ile açalım
+development|test-driven-development|Implement with test driven development|Test güdümlü geliştirme yap|tdd ile kodla|Önce testi yazalım sonra kodu
+development|writing-plans|Write a detailed implementation plan|Ayrıntılı uygulama planı yaz|kodlama plani cikar|Koda geçmeden adım adım plan yapalım
+development|executing-plans|Execute this existing implementation plan|Hazır geliştirme planını uygula|mevcut plani calistir|Plan hazır artık adımları yapalım
+development|receiving-code-review|Assess feedback from a code reviewer|Kod incelemesindeki geri bildirimleri değerlendir|review yorumlarina bak|PR'a yorum gelmiş haklılar mı bakalım
+development|requesting-code-review|Request a review of my implementation|Yazdığım kod için inceleme talep et|kod incelemesi iste|Kodu bitirdim birileri gözden geçirsin
+development|verification-before-completion|Verify the work before claiming completion|Tamamlandı demeden önce sonucu doğrula|bitti demeden kontrol et|Oldu mu son kez kanıtıyla bakalım
+development|writing-skills|Author new reusable agent skills|Yeni bir ajan becerisi yaz|yeni skill olustur|Bunu bir daha kullanmak için skill yapalım
+development|inngest-realtime|Stream updates with Inngest Realtime|Inngest ile gerçek zamanlı güncelleme gönder|inngest realtime ayarla|Inngest çalışırken ekranda anlık ilerleme görelim
+development|inngest-events|Define and send Inngest events|Inngest olaylarını tanımla ve gönder|inngest event yolla|Inngest'e olay nasıl yollarım
+development|inngest-steps|Organize an Inngest function into steps|Inngest işlevini adımlara ayır|inngest step ekle|Inngest'te bunu adım adım koşturalım
+development|inngest-middleware|Add Inngest middleware|Inngest ara katmanı ekle|inngest middleware yaz|Her Inngest çağrısının önüne middleware koyalım
+development|inngest-flow-control|Limit concurrent Inngest executions|Inngest eşzamanlı çalışma sınırını ayarla|inngest rate limit koy|Inngest'te aynı anda en fazla beş iş dönsün
+development|inngest-setup|Set up Inngest in a new project|Yeni projeye Inngest kur|inngest kurulumu yap|Inngest'i sıfırdan bağlayalım
+development|inngest-v3-v4-migration|Upgrade Inngest from v3 to v4|Inngest sürüm 3'ten 4'e geç|inngest v4 gecisi|Inngest üçte kalmış dörde alalım
+development|-|What do rabbits eat|Tavşanlar ne yer|tavsan neyle beslenir|Tavşanıma ne verebilirim
+development|-|How many laps make a mile|Bir mil kaç tur eder|mil kac metre|Bir mil koşsam ne kadar giderim
+development|-|Explain the tides|Gelgit nasıl oluşur|deniz niye cekilir|Deniz suyu neden yükseliyor
+services|elasticsearch-cluster-health|Check Elasticsearch cluster health|Elasticsearch kümesinin sağlık durumuna bak|elastic cluster sagligini kontrol et|Elasticsearch kümesi iyi durumda mı
+services|elasticsearch-query-optimization|Speed up Elasticsearch queries|Elasticsearch sorgularını hızlandır|elastic query optimizasyonu yap|Elastic'te sorgular çok yavaş ne yapabiliriz
+services|elasticsearch-reindex|Reindex an Elasticsearch index|Elasticsearch dizinini yeniden indeksle|elastic reindex yap|Elastic'te eski indeksi yenisine aktaralım
+services|elasticsearch-index-design|Design Elasticsearch index mappings|Elasticsearch indeks şemasını tasarla|elastic mapping hazirla|Elastic'te alan tiplerini nasıl kurgulasak
+services|elasticsearch-search-relevance|Improve the relevance of search results|Elasticsearch arama sonuçlarının alakasını iyileştir|elastic arama siralamasi duzelt|Alakasız şeyler aramada en üste geliyor
+services|elasticsearch-ingest|Create an Elasticsearch ingest pipeline|Elasticsearch veri alım hattı kur|elastic ingest pipeline olustur|Veri Elastic'e girerken işlensin
+services|elasticsearch-esql|Write an ESQL query|Elasticsearch için ESQL sorgusu yaz|esql ile sorgula|Bunu ESQL'de nasıl yazarız
+services|kibana-dashboards|Build a Kibana dashboard|Kibana gösterge paneli hazırla|kibana dashboard yap|Kibana'da grafiklerin olduğu bir pano açalım
+services|kibana-alerting-rules|Configure Kibana alerting rules|Kibana uyarı kurallarını ayarla|kibana alarm kurali ekle|Kibana'da eşik aşılınca alarm çalsın
+services|kibana-cases|Manage cases in Kibana|Kibana vakalarını yönet|kibana case olustur|Kibana'da buna bir vaka açalım
+services|kibana-workflows|Automate tasks with Kibana workflows|Kibana iş akışını otomatikleştir|kibana workflow ayarla|Bu işi Kibana'da otomatik akışa bağlayalım
+services|kibana-agent-builder|Build an agent with Kibana Agent Builder|Kibana ile özel bir ajan oluştur|kibana agent builder kullan|Kibana içinde bir asistan yapalım
+services|k8s-investigation|Investigate Kubernetes failures with Elastic|Elastic ile Kubernetes sorunlarını incele|elastic k8s sorun analizi yap|Kubernetes niye bozulmuş Elastic'ten bakalım
+services|llm-obs|Observe LLM traces in Elastic|Elastic üzerinde LLM izlerini incele|llm observability ayarla|Model çağrılarının izini Elastic'te görelim
+services|redis-clustering|Configure Redis clustering|Redis kümesini yapılandır|redis cluster ayarla|Redis'i tek makineden kümeye alalım
+services|redis-connections|Configure a Redis connection pool|Redis bağlantı havuzu oluştur|redis connection pool kur|Redis'e her seferinde yeni bağlantı açmayalım
+services|redis-observability|Monitor Redis metrics|Redis performans ölçümlerini izle|redis monitoring yap|Redis'in durumunu nereden izleriz
+services|redis-search|Set up full text search with Redis|Redis üzerinde tam metin araması kur|redis metin arama yap|Redis'teki yazılarda arama yapalım
+services|redis-semantic-cache|Cache similar prompts in Redis|Redis ile anlamsal önbellek kur|redis semantic cache ekle|Benzer sorulara tekrar model çağırmadan Redis'ten dönelim
+services|add-agent-memory|Give my agent persistent Redis memory|Ajana Redis tabanlı kalıcı hafıza ekle|redis agent memory kur|Asistan eski konuşmaları Redis'te hatırlasın
+services|redis-docs-mcp|Connect Redis docs via MCP|Redis belgelerini MCP ile bağla|redis docs mcp kur|MCP'den Redis dokümanına bakalım
+services|add-intent-router|Route requests by intent with Redis|Redis ile istekleri niyete göre yönlendir|redis intent router ekle|Redis isteğin amacına bakıp doğru yere yollasın
+services|posthog-survey-creator|Create a PostHog survey|PostHog kullanıcı anketi hazırla|posthog anket olustur|PostHog'dan kullanıcılara bir soru soralım
+services|posthog-debugger|Debug a PostHog integration|PostHog bağlantısındaki hatayı gider|posthog debug yap|PostHog çalışmıyor bi bak
+services|posthog-onboarding|Improve an existing customer's PostHog setup|Müşterinin mevcut PostHog kurulumunu iyileştir|musterinin posthog ayarlarini iyilestir|PostHog'u zaten kullanıyoruz nasıl daha iyi kullanırız
+services|monthly-to-annual|Propose a monthly to annual billing conversion|Müşteriyi aylık ödemeden yıllık ödemeye geçir|aylik plani yillik yap|Her ay yerine senelik ödesin
+services|account-handover|Prepare a customer account handover|Müşteri hesabı için devir notu hazırla|musteri hesap devri yap|Bu müşteriyi başka ekip arkadaşıma devrediyorum
+services|workload-analysis|Visualize customer account workloads|Müşteri hesaplarının iş yükünü görselleştir|hesaplarin is yuku analizi yap|Müşteri hesapları ne kadar iş çıkarıyor grafiğini görelim
+services|user-deep-dive|Investigate an individual user's activity|Tek bir kullanıcının etkinliğini ayrıntılı incele|kullanici detay analizi yap|Bu kullanıcı üründe ne yapmış bakalım
+services|inbound-lead|Qualify an inbound sales lead|Gelen satış fırsatını değerlendir|inbound lead incele|Bize yazan bu aday müşteriyle ilgilenelim
+services|-|What makes bread rise|Ekmek neden kabarır|hamur niye kabarir|Hamuru nasıl kabartırım
+services|-|Explain lunar eclipses|Ay tutulması nasıl olur|ay tutulmasi nedir|Ay niye karardı
+services|-|When should I water basil|Fesleğen ne sıklıkla sulanır|feslegen ne zaman sulanir|Fesleğene bugün su vereyim mi
+sdk|azure-ai-anomalydetector-java|Detect anomalies on Azure using Java|Java ile Azure üzerinde anormallikleri tespit et|java azure anomali bul|Java'da Azure ile sıra dışı değerleri nasıl bulurum
+sdk|azure-ai-contentsafety-ts|Moderate harmful content in TypeScript using Azure AI|TypeScript ile Azure içerik güvenliği denetimi yap|ts azure content safety ekle|TypeScript uygulamamda Azure sakıncalı içeriği ayıklasın
+sdk|azure-ai-contentsafety-py|Use Python for Azure AI Content Safety|Azure içerik güvenliği için Python kullan|python azure uygunsuz icerik kontrolu|Azure ile kötü içerikleri Python'da süzebilir miyiz
+sdk|azure-ai-vision-imageanalysis-py|Analyze images with Azure Vision in Python|Python ile Azure üzerinden görüntü analizi yap|python azure resim analizi|Python'da fotoğrafta ne olduğunu Azure söylesin
+sdk|azure-ai-vision-imageanalysis-java|Caption an image with Azure Vision using Java|Java ile Azure Vision görsel açıklaması üret|java azure resim analiz et|Java uygulamasında Azure fotoğrafı tarif etsin
+sdk|azure-ai-document-intelligence-ts|Extract invoices using Azure Document Intelligence for TypeScript|TypeScript ile Azure belge zekasından fatura bilgilerini al|ts azure document intelligence fatura oku|Azure'da faturayı alanlarına ayıran TypeScript örneği var mı
+sdk|azure-ai-voicelive-dotnet|Use Azure Voice Live in C#|C# ile Azure Voice Live sesli asistanı kur|dotnet azure voice live bagla|C# uygulamasında Azure ile canlı sesli sohbet olsun
+sdk|azure-ai-voicelive-py|Use Azure Voice Live with Python|Python ile Azure Voice Live bağlantısı aç|azure voice live python ornegi|Python'da Azure'a konuşup anında sesli cevap alalım
+sdk|azure-monitor-ingestion-java|Send application logs to Azure Monitor using Java|Java kayıtlarını Azure Monitor'a gönder|java azure monitor log yukle|Java'daki loglar Azure Monitor'a aksın
+sdk|azure-monitor-ingestion-py|Ingest custom logs into Azure Monitor using Python|Python özel günlüklerini Azure Monitor'a aktar|python azure monitor log gonder|Python loglarını Azure Monitor'a nasıl yollarım
+sdk|azure-monitor-query-py|Query existing Azure Monitor logs in Python|Python ile Azure Monitor günlüklerini sorgula|python azure monitor loglarda ara|Dünkü logları Azure Monitor'dan Python'la çekelim
+sdk|azure-appconfiguration-py|Read Azure App Configuration from Python|Python ile Azure uygulama yapılandırmasını oku|azure app config python kullan|Python ayarları Azure App Configuration'dan alsın
+sdk|azure-appconfiguration-java|Use Azure App Configuration in Java|Java ile Azure uygulama yapılandırmasını bağla|java azure app configuration kur|Java'da ayarları Azure App Configuration'a taşıyalım
+sdk|azure-servicebus-ts|Send Azure Service Bus messages with TypeScript|TypeScript ile Azure Service Bus mesajı gönder|ts azure service bus mesaji yolla|TypeScript'ten Service Bus'a mesaj nasıl atarım
+sdk|azure-servicebus-py|Receive Azure Service Bus messages using Python|Python ile Azure Service Bus iletilerini al|python service bus mesaj oku|Python'dan Azure Service Bus kuyruğunu dinlesek
+sdk|azure-storage-queue-ts|Read Azure Queue Storage with TypeScript|TypeScript ile Azure kuyruk deposunu oku|ts azure storage queue kullan|TypeScript'te Azure Storage kuyruğuna bakalım
+sdk|azure-storage-blob-ts|Upload a blob with Azure Storage for TypeScript|TypeScript ile Azure Blob deposuna dosya yükle|ts azure blob dosya gonder|TypeScript'ten şu dosyayı Azure Blob'a atalım
+sdk|azure-storage-file-share-py|Use Azure Files shares from Python|Python ile Azure dosya paylaşımlarını listele|python azure file share kullan|Azure Files'taki ortak klasöre Python'dan bakayım
+sdk|azure-search-documents-dotnet|Search a document index using Azure AI Search in C#|C# ile Azure AI Search belgelerinde arama yap|dotnet azure search dokuman ara|Azure'daki arama indeksini C#'tan sorgulayalım
+sdk|azure-search-documents-py|Query documents with Azure AI Search using Python|Azure AI Search belgelerini Python ile sorgula|python azure search belge ara|Python'dan Azure AI Search'te belge nasıl bulurum
+sdk|-|Why do zebras have stripes|Zebralar neden çizgilidir|zebra niye cizgili|Zebranın çizgileri ne işe yarıyor
+sdk|-|What causes hiccups|Hıçkırık neden olur|hickirik nasil gecer|Hıçkırık tuttu ne yapayım
+sdk|-|What is a sonnet|Sone nedir|sone kac dize|Sone nasıl bir şiir türü

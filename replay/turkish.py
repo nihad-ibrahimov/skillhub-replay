@@ -101,6 +101,41 @@ HINTS = frozenset(
 )
 
 
+# Informal requests often arrive without capitals, punctuation or diacritics.
+# Match whole Turkish words so English identifiers are left intact.
+RESTORE = {
+    fold(w): w
+    for w in """
+aç açalım açılmıyor başlat bağlantı bağlantıları başlık başka bütün bugün
+çalışmıyor çalıştır çıkart çıkar çevir çevirisi çiz düşür düşürmek düzenle
+dosyaları düştü dök gönder göreyim görürüm göster göre görsel görselleştir
+güncelle hangi hakkında hazırlayalım hazırla hızlı içine için işlemi kayıt
+kullanımı nasıl nereden niye oluştur oluşturalım önce ölç özgün özet öğren
+paylaş sil şu sınırı sınırını şuna takım Türkçe verileri yazı yazıya yapacağım
+yapalım yükle yönlendir yönet görüntüle lazım ayır değiştir değişmiş başlıyor böl doğrula iste
+toplantı hatayı sayfası saati faturasını kaynakları doküman çalışsın yapabilir
+açıklamasını açıklama gönderir misin mısın düzeltebilir bakar çıkıyor gösterir
+""".split()
+}
+HINTS |= set(RESTORE) | set(
+    "baksana gorebilir miyim biraz reis bunu nerede nerde nedir nasil hangi yapar eder ayir bakayim isterim olmus oluyo olmuyor istiyom yapcam gelsin ekler misin bana bize kotu neden acaba falan yok var dusursek yarin olustursana atsana gelse nasilsa edelim alalim kuralim bakalim".split()
+)
+CHAT_PREFIX = re.compile(
+    r"^(?:(?:ya|hadi|reis|abi|kanka|lutfen|lütfen|bi|bana)\b[\s,]+)+", re.I
+)
+
+
+def translation_input(task):
+    """Clean only the optional translation input. Keep literal queries for matching."""
+    clean = CHAT_PREFIX.sub("", task.strip())
+
+    def restore(match):
+        word = match.group()
+        return RESTORE.get(word, word)
+
+    return re.sub(r"\b[a-z]+\b", restore, clean) or task
+
+
 def is_turkish(text):
     return bool(
         re.search("[çğıöşüÇĞİÖŞÜ]", text) or HINTS.intersection(re.findall(r"\w+", fold(text)))
@@ -109,6 +144,110 @@ def is_turkish(text):
 
 # Match concepts independently of vendor and skill folder names.
 PHRASES = [
+    (r"\b(?:telefon|gsm|cep)\b.{0,24}\b(?:dogrula|onayla)\w*", "phone number verification"),
+    (r"\b(?:inceleme|degerlendirme|review)\w*\s+(?:iste|talep)\w*", "requesting review"),
+    (r"\bbilgi\w* (?:topla|derle)\w*", "research"),
+    # Colloquial actions have different meanings depending on their object.
+    (r"\b(?:tumune|herkese|hepsine|tumu)\b.{0,32}\b(?:don|yanit|cevap)\w*", "reply all"),
+    (r"\b(?:ilet|iletir|yonlendir|pasla)\w*\b", "forward"),
+    (r"\b(?:okunmamis|okunmayan)\w*", "unread inbox triage"),
+    (r"\b(?:mail|posta)\w*.{0,36}\b(?:isler|yapilacak|gorev)\w*", "email task"),
+    (r"\b(?:otomatik|tatil)\w*.{0,24}\b(?:yanit|cevap)\w*", "auto responder vacation"),
+    (r"\b(?:katilimci|katilan)\w*", "participants attendees"),
+    (r"\b(?:geciken|gecikmis|suresi gec\w*|tarihi gec\w*)\b", "overdue"),
+    (r"\b(?:anket\w*|geri bildirim\w*)", "feedback survey"),
+    (r"\b(?:odaklan\w*|odak suresi)\b", "focus time"),
+    (r"\b(?:klasor|dizin)\w*", "folder"),
+    (r"\b(?:klasor|dosya)\w*.{0,40}\b(?:bilgisayar|pc)\w*", "download"),
+    (r"\b(?:dokuman|evrak)\w*", "document"),
+    (r"\b(?:rehber|kisiler)\w*", "contacts"),
+    (r"\b(?:en altina|sonuna|son satir\w*)\b", "append write"),
+    (
+        r"\b(?:aralig\w*|sutun\w*|hucre\w*)\b.{0,35}\b(?:getir|oku|goster|ne var)\b",
+        "read range",
+    ),
+    (r"\b(?:takvim\w*|ajanda\w*)\b.{0,30}\b(?:neler|ne var|program\w*)\b", "agenda"),
+    (
+        r"\b(?:tekrarla\w*|her (?:hafta|ay|gun|pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar))\b.{0,50}\b(?:takvim|toplanti|etkinlik)\w*",
+        "recurring event",
+    ),
+    (r"\b(?:davet|cagir)\w*", "invite"),
+    (r"\b(?:deneyelim|test edelim|sinayalim)\b", "testing test"),
+    (r"\b(?:tasiyalim|tasimak|gecelim|gecis)\b", "migrate migration"),
+    (r"\b(?:zaman asim\w*|sure\w* as\w*|timeout\w*)", "timeout"),
+    (r"\b(?:akisi|akislar\w*|akis)\b", "stream workflow"),
+    (r"\b(?:ayaga kaldir\w*|canliya cik\w*)", "deploy launch"),
+    (
+        r"\b(?:taranmis|taradig\w*)\b.{0,40}\b(?:evrak|belge|yazi)\w*",
+        "ocr document recognition",
+    ),
+    (
+        r"\b(?:ne kadar tut\w*|kaca (?:patlar|gelir|cikar)|maliyet\w* (?:tahmin|hesap|hesabi)\w*)",
+        "cost estimate estimating",
+    ),
+    (r"\b(?:fazla ode\w*|fatura\w* (?:art\w*|yuksek))", "billing cost"),
+    (r"\bsql\b.{0,30}\b(?:calistir|kostur|sonuc)\w*", "query querying"),
+    (r"\b(?:yanit|cevap)\w* (?:ver|yaz)\w*|\b(?:yanitla|cevapla)\w*", "reply"),
+    (r"\b(?:saat|tarih)\w* (?:degistir|kaydir)\w*|\bertele\w*", "reschedule"),
+    (r"\b(?:bosta|bosuz|musait\w*|bos (?:vakit|saat|zaman)\w*)\b", "free time availability"),
+    (r"\b(?:sunucu|servis)\w* (?:kesinti\w*|coktu)\b", "service outage incident"),
+    (r"\b(?:uyari|alarm|bildirim)\w*", "alert notification"),
+    (r"\b(?:gecikme|yavas\w*)\b", "latency performance"),
+    (r"\b(?:kume|kumesi|kumesini|kumede)\b", "cluster"),
+    (r"\b(?:olay|etkinlik)\w*", "event"),
+    (r"\b(?:maliyet|masraf|harcama)\w*", "cost"),
+    (r"\b(?:gunlukler|loglar)\w*", "logs"),
+    (r"\b(?:resim|fotograf|gorsel)\w* (?:analiz|tani|incele)\w*", "image analysis"),
+    (
+        r"\b(?:fatura|masraf|maliyet|harcama|ucret)\w*.{0,38}\b(?:azalt|dusur|kis\b|optimi|ucuz|tasarruf)|\b(?:tasarruf|ucuzlat)\w*",
+        "cost optimization savings",
+    ),
+    (r"\b(?:azure kubernetes service|aks)\b", "aks"),
+    (r"\b(?:pods?|podlar\w*|podu\w*)\b", "pod"),
+    (
+        r"\b(?:troubleshoot\w*|crashloop\w*|acilmiyor\w*|baslam\w*yor|baslamayan|calismiyor\w*|coktu|patladi|ayaga kalkmi\w*|failing pods?)\b",
+        "troubleshooting debug incident",
+    ),
+    (
+        r"\b(?:kok neden\w*|root cause|yazilim hatasi|bugs? (?:neden|niye|sebeb\w*)|software defect\w*|hata\w* (?:neden|niye|sebeb)\w*)\b",
+        "diagnosing bugs debug",
+    ),
+    (
+        r"\b(?:dokuman|belge|document)\w*.{0,36}\b(?:cevir|tercume|translat)\w*|\b(?:cevir|tercume|translat)\w*.{0,30}\b(?:dokuman|belge|document)\w*",
+        "document translation",
+    ),
+    (r"\b(?:duygu\w*|sentiment)\b", "sentiment analysis"),
+    (r"\b(?:kota\w*|quotas?)\b", "quotas usage limit"),
+    (
+        r"\b(?:kaynak\w*|altyapi\w*|resources?)\b.{0,50}\b(?:harita|gorsellestir|diyagram|diagram|visualiz|sema)\w*",
+        "resource visualizer diagram",
+    ),
+    (r"\b(?:uyumluluk|mevzuat|compliance)\w*", "compliance audit"),
+    (
+        r"\b(?:alan modeli\w*|is alani\w*|domain model\w*|ortak kavram\w*)",
+        "domain modeling glossary",
+    ),
+    (
+        r"\b(?:spec\w*|plan\w*|sartname\w*|split|break)\b.{0,55}\b(?:ticket\w*|is kay\w*|gorev\w*)\b.{0,35}\b(?:ayir|bol|parcala)\w*|\b(?:split|break|divide)\b.{0,65}\btickets?\b",
+        "break spec tickets",
+    ),
+    (
+        r"\b(?:cekme iste\w*|pull request|pr)\b.{0,30}\b(?:acikla\w*|body|description|metn\w*)\b|\bbody of (?:a |the )?pull request",
+        "pr body description",
+    ),
+    (
+        r"\b(?:logs?|kayit\w*|gunluk\w*)\b.{0,28}\b(?:ara|sorgula\w*|filtrele|listele)\b",
+        "query logs",
+    ),
+    (r"\b(?:sorgula\w*|query)\b", "query"),
+    (r"\b(?:randevu|toplanti)\w*", "meeting"),
+    (r"\b(?:takvim|ajanda)\w*", "calendar"),
+    (r"\b(?:paylas|paylastir)\w*", "share"),
+    (r"\b(?:yukle|upload)\w*", "upload"),
+    (r"\b(?:indir\w*|download)\b", "download"),
+    (r"\b(?:yedekle\w*|yedek al\w*)", "backup"),
+    (r"\b(?:temizle|kaldir|sil)\b", "remove"),
+    (r"\b(?:onizle\w*|on izleme)\b", "preview"),
     (
         r"\b(?:iki|cift|2) (?:adim|asama|faktor|kadem)\w*|\b(?:2fa|mfa|totp)\b",
         "two factor authentication 2FA",
@@ -149,7 +288,10 @@ PHRASES = [
         r"\b(?:metn\w*|yazi\w*)\s+ses\w*|\b(?:seslendir|sesli oku)\w*",
         "text to speech narration",
     ),
-    (r"\b(?:ses|konusma)\w*.*\b(?:yazi|metn)\w*", "transcribe audio speech to text"),
+    (
+        r"\b(?:ses|konusma)\w*.*\b(?:yazi|metn)\w*",
+        "transcription transcribe audio speech to text",
+    ),
     (r"\balt ?yazi\w*", "subtitles captions"),
     (r"\bekran goruntu\w*", "screenshot screen capture"),
     (r"\b(?:ses kaydi|ses dosya)\w*", "audio recording"),

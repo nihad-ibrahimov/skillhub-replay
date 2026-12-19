@@ -443,7 +443,7 @@ class Index:
         if self.vectors is not None and turkish and not self.translation_failed:
             try:
                 if not self.translation or self.translation[0] != task:
-                    self.translation = (task, tr.translate(task))
+                    self.translation = (task, tr.translate(tr.translation_input(task)))
                 translated = self.translation[1]
             except Exception:
                 self.translation_failed = True
@@ -477,9 +477,28 @@ class Index:
         for token in translated_terms & weight.keys():
             weight[token] *= 0.6
         total = max(sum(weight.values()), 1)
-        vector = english = None
+        vector = english = focus_scores = None
         if self.vectors is not None and tokens:
-            vector = embed([query])[0]
+            # A short English paraphrase lets the encoder compare the requested
+            # operation to long SDK summaries without losing literal product names.
+            focus = list(
+                dict.fromkeys(
+                    [
+                        *products,
+                        *concepts,
+                        *[
+                            w
+                            for w in normalized(task).split()
+                            if w in self.vocabulary and w not in STOP
+                        ],
+                    ]
+                )
+            )
+            focused = turkish and bool(concepts) and len(focus) >= 2
+            embeddings = embed([query, " ".join(focus)] if focused else [query])
+            vector = embeddings[0]
+            if focused:
+                focus_scores = self.vectors @ embeddings[1]
             if translated:
                 english = self.vectors @ embed([translated])[0]
         multilingual = self.multilingual(task) if vector is not None else None
@@ -518,6 +537,20 @@ class Index:
                 translated_score = float(english[idx])
                 weight_tr = 0.27 if translated_score >= semantic else 0.10
                 semantic = (1 - weight_tr) * semantic + weight_tr * translated_score
+            if focus_scores is not None:
+                semantic += 0.25 * max(0, float(focus_scores[idx]) - semantic)
+            # "How long" or "how many" shared with a description provides
+            # little evidence without either topical or semantic overlap.
+            if (
+                not turkish
+                and not (shared - {"how", "long", "many", "much", "often"})
+                and not direct
+                and not explicit
+                and vector is not None
+                and cosine < 0.25
+                and semantic < 0.35
+            ):
+                continue
             role = primary(p)
             aligned = action and role == action
             if not (
@@ -573,6 +606,7 @@ class Index:
             matches.append(
                 dict(
                     folder=key,
+                    priority=(direct, score),
                     score=1.0 if direct else round(max(0, min(0.99, score)), 3),
                     semantic=round(cosine, 3) if vector is not None else None,
                     multilingual=round(multi, 3) if multi is not None else None,
@@ -584,7 +618,11 @@ class Index:
                     terms=sorted(shared)[:10],
                 )
             )
-        matches.sort(key=lambda m: (-m["score"], m["folder"]))
+        # Multiple strong candidates can saturate the display score. Preserve
+        # their unrounded ordering and always honor explicit skill references.
+        matches.sort(key=lambda m: (not m["priority"][0], -m["priority"][1], m["folder"]))
+        for match in matches:
+            del match["priority"]
         if not matches:
             return []
         # Preserve independently resolved relative dependencies. Group only exact
