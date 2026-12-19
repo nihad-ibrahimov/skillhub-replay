@@ -392,7 +392,11 @@ class Studio:
                 text="Analysis stopped"
                 if isinstance(data, Exception)
                 else (
-                    "TR + multilingual"
+                    "TR + E5"
+                    if data.get("turkish_translation") and data.get("e5")
+                    else "MiniLM + E5"
+                    if data.get("e5")
+                    else "TR + multilingual"
                     if data.get("turkish_translation") and data.get("multilingual")
                     else "Multilingual + English"
                     if data.get("multilingual")

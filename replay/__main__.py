@@ -108,6 +108,7 @@ def main():
         model_files(download=True)
         semantic_files(download=True)
         semantic_files(download=True, multi=True)
+        semantic_files(download=True, e5=True)
         turkish_files(download=True)
         print("Verified local tokenizer and weights.")
         return

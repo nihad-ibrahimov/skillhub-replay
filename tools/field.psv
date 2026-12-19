@@ -1,0 +1,224 @@
+group|target|english|turkish|informal|chat
+cloudops|agent-platform-access-audit|Audit access to Agent Platform|Agent Platform erişimlerini denetle|agent platform izin denetimi yap|Ajan platformunda kimin neye yetkisi var
+cloudops|agent-platform-agent-registry|Register an agent on Agent Platform|Ajanı Agent Platform kayıt defterine ekle|agent registry kaydi yap|Yeni ajanı platformun kataloğuna koyalım
+cloudops|agent-platform-alert-configuration|Set alerts for Agent Platform|Ajan platformuna uyarı tanımla|agent platform alarm kur|Agent Platform'da sorun olunca haber gelsin
+cloudops|agent-platform-deploy|Deploy an Agent Platform agent|Ajanı Agent Platform'a yayımla|agent platform deploy yap|Ajanı Google'ın platformunda canlıya çıkaralım
+cloudops|agent-platform-troubleshooting|Troubleshoot Agent Platform failures|Agent Platform hatalarını incele|agent platform calismiyor|Agent Platform sürekli patlıyor bir bakar mısın
+cloudops|agent-platform-model-registry|Manage Google Agent Platform model registry|Agent Platform model kayıtlarını yönet|model registry listele|Platformdaki modelleri nereden yönetiyoruz
+cloudops|agent-platform-prompt-management|Manage prompts on Agent Platform|Agent Platform istemlerini düzenle|agent platform prompt ayarla|Google'da ajan komutlarının sürümlerini tutalım
+cloudops|agent-platform-migrate-from-ai-studio|Migrate from AI Studio to Agent Platform|AI Studio projesini Agent Platform'a taşı|ai studiodan agent platforma gec|AI Studio'da denedim şimdi ajan platformuna alalım
+cloudops|api-gateway-openapi-spec-authoring|Draft an OpenAPI spec for API Gateway|API Gateway için OpenAPI tanımı yaz|gateway openapi dosyasi yap|Gateway'e vereceğimiz OpenAPI belgesini çıkar
+cloudops|api-gateway-troubleshooting|Diagnose a Google API Gateway error|Google API Gateway hatasını çöz|api gateway hata veriyor|İstekler gateway'den geçmiyor ne olmuş
+cloudops|api-gateway-mcp-server|Use API Gateway via MCP|API Gateway MCP sunucusunu kullan|gateway mcp bagla|MCP'den API Gateway'e ulaşsak
+cloudops|application-integration-authoring|Author a Google Application Integration flow|Application Integration akışı hazırla|application integration flow yaz|Google Application Integration'da bir akış çizelim
+cloudops|artifact-registry-troubleshooting|Diagnose Artifact Registry issues|Artifact Registry erişim sorununu araştır|artifact registry bozuk|İmajı Artifact Registry'den çekemiyorum
+cloudops|bigquery-ai-ml|Train a model with BigQuery ML|BigQuery ile makine öğrenmesi modeli eğit|bigquery ml egitim yap|Veri BigQuery'de kalsın orada model eğitelim
+cloudops|bigquery-bigframes|Use BigFrames on BigQuery|BigQuery üzerinde BigFrames kullan|bigframes ornegi yaz|BigQuery'de pandas gibi BigFrames kullansak
+cloudops|bigquery-migration-sql-translator|Translate SQL for a BigQuery migration|SQL sorgularını BigQuery sözdizimine dönüştür|sql bigquery cevir|Eski SQL'i BigQuery'nin anlayacağı hale getir
+cloudops|bigquery-migration-data-loader|Load migrated tables into BigQuery|Taşınan tabloları BigQuery'ye yükle|bigquery migration veri yukle|Taşıma dosyaları hazır BigQuery'ye alalım
+cloudops|bigquery-migration-validator|Validate the BigQuery migration|BigQuery geçişinin doğruluğunu denetle|bigquery tasima kontrolu|Aktardıktan sonra BigQuery'deki rakamlar tutuyor mu
+cloudops|bigquery-optimization|Optimize expensive BigQuery queries|BigQuery sorgu maliyetini azalt|bigquery sorgu hizlandir|BigQuery'de bu sorgu hem pahalı hem yavaş
+cloudops|bigquery-udfs|Create a BigQuery user-defined function|BigQuery kullanıcı tanımlı işlev oluştur|bigquery udf ekle|BigQuery'de kendi fonksiyonumu yazacağım
+cloudops|bigquery-troubleshooting|Debug a failed BigQuery job|BigQuery iş hatasını incele|bigquery job sorun gider|BigQuery işi neden yarıda durmuş
+cloudops|cloud-logging-finops|Cut Cloud Logging costs|Cloud Logging maliyetlerini düşür|cloud logging fatura azalt|Google'da log tutmaya çok para gidiyor
+cloudops|cloud-logging-query-generation|Generate a Cloud Logging filter|Cloud Logging sorgusu oluştur|gcp log query yaz|Google loglarında bu satırları nasıl ararım
+cloudops|cloud-logging-cross-project-configuration|Route Cloud Logging across projects|Projeler arası Cloud Logging yapılandır|gcp projeler arasi log aktar|Logları öteki projeye de yollayalım
+cloudops|cloud-monitoring-chart-generation|Create a Cloud Monitoring chart|Cloud Monitoring grafiği hazırla|gcp monitoring grafik ciz|Monitoring'de bunu bir grafiğe döksene
+cloudops|cloud-monitoring-promql-query|Write a PromQL query for Cloud Monitoring|Cloud Monitoring için PromQL sorgusu yaz|gcp promql sorgula|GCP'de PromQL ile bu değeri çekelim
+cloudops|cloud-monitoring-metric-anomaly|Investigate a Cloud Monitoring metric anomaly|Cloud Monitoring ölçüm anomalisini araştır|gcp metrik anomali bul|Monitoring'deki bu tuhaf sıçrama nereden geldi
+cloudops|cloud-monitoring-notification-channels-configuration|Configure Monitoring notification channels|Cloud Monitoring bildirim kanallarını ayarla|gcp monitoring bildirim kanali ekle|Alarmı hangi kanala yollayacağını ayarlayalım
+cloudops|cloud-run-alert-configuration|Add an alert to Cloud Run|Cloud Run servisine alarm kur|cloud run uyari ayarla|Cloud Run giderse bana haber versin
+cloudops|cloud-trace-querying|Query spans in Cloud Trace|Cloud Trace izlerini sorgula|cloud trace span ara|Şu isteğin izini Cloud Trace'ten bul
+cloudops|compute-vm-creation|Create a Compute Engine VM|Compute Engine sanal makinesi oluştur|gcp vm ac|Google'da bir sanal sunucu kaldıralım
+cloudops|compute-mig-autoscaling-troubleshooting|Debug MIG autoscaling|MIG otomatik ölçeklendirme sorununu çöz|mig autoscaling calismiyor|Yük arttı ama MIG neden büyümedi
+cloudops|compute-mig-healthcheck-troubleshooting|Diagnose failing MIG health checks|MIG sağlık denetimi hatasını incele|mig health check hata|Gruptaki makineler sağlıksız görünüyor
+cloudops|compute-spot-capacity-advice|Advise on Spot VM capacity|Spot makine kapasitesi konusunda öneri ver|gcp spot kapasite tavsiyesi|Spot VM bulmak için nereden yer bakalım
+cloudops|compute-future-reservations|Reserve Compute capacity for a future date|İleri tarihli işlem kapasitesi ayır|compute gelecek tarih rezervasyon|Gelecek ay için şimdiden VM ayıralım
+cloudops|cloud-sql-basics|Get started with Cloud SQL|Cloud SQL başlangıç adımlarını anlat|cloud sql nasil baslanir|Google Cloud SQL'e ilk kez bakıyorum
+cloudops|-|Why is snow white|Kar neden beyazdır|kar neden beyaz|Karın rengi niye beyaz ki
+cloudops|-|How do I brew green tea|Yeşil çay nasıl demlenir|yesil cay nasil demlenir|Yeşil çayı kaç dakika bekleteyim
+cloudops|-|Explain the offside rule|Ofsayt kuralını açıkla|ofsayt ne demek|Bu pozisyon niye ofsayt
+contacts|twilio-account-setup|Set up my first Twilio account|Twilio hesabını yapılandır|twilio hesap ac|Twilio'ya ilk defa giriyorum nereden başlayayım
+contacts|twilio-call-recordings|List Twilio call recordings|Twilio arama kayıtlarını listele|twilio gorusme kayitlarini bul|Dünkü Twilio konuşmasının ses kaydı nerede
+contacts|twilio-conference-calls|Create a conference call with Twilio|Twilio ile konferans görüşmesi kur|twilio toplu arama yap|Telefonda üç kişiyi aynı görüşmeye alalım
+contacts|twilio-content-template-builder|Build a Twilio content template|Twilio içerik şablonu oluştur|twilio template hazirla|Aynı mesajı şablondan atalım Twilio'da
+contacts|twilio-conversation-memory|Remember past conversations in Twilio|Twilio konuşmalarını kalıcı hafızaya al|twilio konusma hafizasi|Twilio'da müşteri ne konuştuğumuzu tekrar anlatmasın
+contacts|twilio-conversation-intelligence|Analyze conversations with Twilio Conversation Intelligence|Twilio ile görüşme analizi yap|twilio conversation intelligence kur|Aramalarda ne konuşulmuş Twilio çıkarsın
+contacts|twilio-cli-reference|Look up Twilio CLI commands|Twilio komut satırı referansını aç|twilio cli komut listesi|Twilio'yu terminalden kullanacağım komutlar neler
+contacts|twilio-lookup-phone-intelligence|Look up a phone carrier using Twilio|Twilio ile telefon operatörünü sorgula|twilio lookup numara kontrol|Bu hat hangi operatörde Twilio'dan baksana
+contacts|twilio-messaging-webhooks|Receive incoming message webhooks|Gelen mesajlar için Twilio webhook kur|twilio sms webhook ekle|Mesaj gelince Twilio bizim adrese haber versin
+contacts|twilio-migrate-messaging-to-verify|Switch from Messaging OTP to Twilio Verify|Mesaj tabanlı kodları Twilio Verify'a taşı|twilio messaging verify gecis|Kodu elle yolluyorduk Verify'a geçelim
+contacts|twilio-verify-send-otp|Send a code through Twilio Verify|Twilio Verify tek kullanımlık kod gönder|verify otp yolla|Numarasına Twilio'dan onay kodu gitsin
+contacts|twilio-voice-outbound-calls|Place an outbound voice call|Twilio ile dış arama başlat|twilio dis arama yap|Twilio bu numarayı arasın
+contacts|twilio-voice-twiml|Write TwiML voice instructions|TwiML sesli çağrı yanıtı yaz|twilio voice twiml ornek|Telefon açılınca TwiML ile karşılama dönsün
+contacts|twilio-whatsapp-manage-senders|Register a WhatsApp sender|WhatsApp göndericisini Twilio'ya kaydet|twilio whatsapp sender ekle|WhatsApp'tan göndereceğimiz hattı tanıtalım
+contacts|twilio-whatsapp-send-message|Send a WhatsApp message|Twilio üzerinden WhatsApp mesajı yolla|whatsapp mesaj at|Şunu WhatsApp'tan müşteriye iletiver
+contacts|twilio-studio-flows|Build an IVR flow in Twilio Studio|Twilio Studio çağrı akışını tasarla|twilio studio flow kur|Twilio Studio'da sesli menüyü çizelim
+contacts|twilio-rcs-messaging|Enable RCS messaging|Twilio RCS mesajlaşmasını etkinleştir|rcs mesaj kur|SMS yerine RCS kullanabilir miyiz
+contacts|twilio-sendgrid-inbound-parse|Configure SendGrid Inbound Parse|SendGrid ile gelen e-postayı ayrıştır|sendgrid inbound parse ayarla|SendGrid'e gelen mailin gövdesini nasıl alırım
+contacts|twilio-sendgrid-webhooks|Set up SendGrid event webhooks|SendGrid olay bildirimlerini webhook'a bağla|sendgrid event webhook ekle|SendGrid mail teslim olunca sunucumuza söylesin
+contacts|twilio-sendgrid-suppressions|Manage the SendGrid suppression list|SendGrid engellenen alıcı listesini yönet|sendgrid suppression listele|SendGrid kimlere artık mail atmıyor
+contacts|twilio-sendgrid-account-setup|Configure a SendGrid account|SendGrid hesap kurulumunu yap|sendgrid hesap ayari|SendGrid hesabı yeni açıldı ayarlarına bakalım
+contacts|twilio-sendgrid-email-send|Send an email using the SendGrid API|SendGrid API ile e-posta gönder|sendgrid mail gonder|SendGrid'den deneme maili atalım
+contacts|twilio-sendgrid-deliverability-advisor|Improve SendGrid inbox delivery|SendGrid teslim edilebilirliğini artır|sendgrid spam sorunu coz|SendGrid mailleri neden gereksize düşüyor
+contacts|twilio-taskrouter-routing|Route work with TaskRouter|Twilio TaskRouter görev yönlendirmesini kur|taskrouter routing ayarla|TaskRouter işi boşta olan temsilciye yönlendirsin
+contacts|twilio-numbers-senders|Get a Twilio phone number|Twilio telefon numarası edin|twilio numara al|Twilio'dan yeni bir hat lazım
+contacts|twilio-messaging-channel-advisor|Choose the best Twilio messaging channel|Twilio mesaj kanallarını karşılaştır|twilio kanal secimi|WhatsApp mı SMS mi bize hangisi gider
+contacts|twilio-organizations-setup|Set up a Twilio organization|Twilio kuruluş ayarlarını yapılandır|twilio organization olustur|Twilio hesaplarını bir kurumda toplayalım
+contacts|twilio-customer-support-architect|Design a Twilio customer support system|Twilio müşteri destek mimarisini tasarla|twilio destek mimarisi|Twilio ile destek hattını nasıl kuralım
+contacts|twilio-marketing-promotions-advisor|Plan promotional messaging with Twilio|Twilio kampanya iletişimi planla|twilio promosyon mesaji oner|İndirim kampanyasını Twilio ile duyursak
+contacts|stripe-apps|Build a Stripe App|Stripe uygulaması geliştir|stripe app yap|Stripe panelinde çalışan bir uygulama yazalım
+contacts|stripe-docs|Find Stripe API documentation|Stripe API belgelerini bul|stripe dokuman ara|Stripe'ın kılavuzunda şuna bakar mısın
+contacts|stripe-implementation-planner|Plan my Stripe integration|Stripe entegrasyonu için uygulama planı çıkar|stripe kurulum plani|Stripe'ı bağlamadan önce adımları yazalım
+contacts|stripe-bfcm-dashboard|Build a Stripe Black Friday dashboard|Stripe için Black Friday panosu hazırla|stripe bfcm dashboard|Kara Cuma satışlarını Stripe'ta bir ekranda görelim
+contacts|connect-required-verification-information|Identify required Stripe Connect verification fields|Stripe Connect doğrulama alanlarını belirle|stripe connect dogrulama bilgileri|Connect satıcıdan hangi belgeleri istiyor
+contacts|connect-recommend|Recommend a Stripe Connect configuration|Stripe Connect yapılandırması öner|connect hesap tipi oner|Pazaryerime hangi Connect ayarı uygun
+contacts|stripe-best-practices|Review Stripe integration best practices|Stripe entegrasyonunun iyi uygulamalara uyumunu incele|stripe best practice kontrol|Stripe'ı doğru bağlamış mıyız
+contacts|-|Why do cats purr|Kediler neden mırlar|kedi niye mirlar|Kedim sevince niye mırıldanıyor
+contacts|-|What is an equinox|Ekinoks nedir|gece gunduz esitligi ne|Günle gece ne zaman eşit oluyor
+contacts|-|How to store bananas|Muz nasıl saklanır|muz nasil saklanir|Muzlar hemen kararıyor nereye koyayım
+ide|changelog|Write the project change log|Proje değişiklik günlüğünü yaz|changelog hazirla|Bu sürümde neler değişti listeleyelim
+ide|dependency-conflict-resolver|Resolve a library version conflict|Bağımlılık sürümü çakışmasını çöz|kutuphane surum cakismasi|İki paket farklı sürüm istiyor ne yapalım
+ide|devcontainer|Configure a development container|Geliştirme konteynerini ayarla|devcontainer kur|Projeyi konteynerde geliştirelim
+ide|gradle-kotlin-dsl-doctor|Fix Gradle Kotlin DSL errors|Gradle Kotlin DSL hatalarını gider|gradle kotlin dsl sorun|build.gradle.kts kızarıyor bi bak
+ide|jackson-kotlin-serialization-specialist|Fix Jackson serialization in Kotlin|Kotlin Jackson serileştirme sorununu çöz|kotlin jackson json hatasi|Jackson Kotlin nesnemi JSON'a çevirmiyor
+ide|kotlin-idiomatic-refactorer-spring-aware|Refactor Spring code to idiomatic Kotlin|Spring kodunu Kotlin kurallarına göre düzenle|spring kotlin refactor yap|Spring'deki bu kod daha Kotlin gibi olsun
+ide|kotlin-spring-proxy-compatibility|Check Spring proxy compatibility in Kotlin|Kotlin Spring vekil uyumluluğunu denetle|spring kotlin proxy sorunu|Kotlin sınıfına Spring proxy oluşturamıyor
+ide|kotlin-tooling-cocoapods-spm-migration|Migrate Kotlin CocoaPods to Swift Package Manager|Kotlin CocoaPods bağımlılıklarını SPM'e taşı|kotlin cocoapods spm gecis|Kotlin tarafını Pods'tan Swift Package'a alalım
+ide|managing-youtrack|Create a ticket in YouTrack|YouTrack görev kaydı oluştur|youtrack is ac|Bu hatayı YouTrack'e ekler misin
+ide|teamcity-cli|Use the TeamCity CLI to view builds|TeamCity derlemelerini terminalden listele|teamcity cli build bak|TeamCity'de son derleme ne durumda konsoldan bak
+ide|stacktrace-log-triage|Triage a Java stack trace|Java hata yığınını ve günlükleri incele|java stacktrace analiz et|Bu uzun hata çıktısında asıl neresi patlamış
+ide|spring-kotlin-code-review|Review Kotlin Spring changes|Spring Kotlin değişikliklerini incele|kotlin spring kod incele|Spring kodumda gözden kaçan var mı
+ide|spring-context-di-reasoning|Explain Spring bean injection failures|Spring bağımlılık enjeksiyonu hatasını açıkla|spring bean injection sorunu|Spring bu bean'i niye bulamıyor
+ide|spring-mvc-webflux-api-builder|Build a Spring WebFlux endpoint|Spring WebFlux uç noktası oluştur|spring mvc api yaz|WebFlux'ta bir endpoint açalım
+ide|transaction-consistency-designer|Plan transaction consistency boundaries|İşlem tutarlılığı sınırlarını tasarla|transaction tutarliligi planla|Bu işlemler hep beraber geri alınsın nasıl kurgularız
+ide|schema-migration-planner|Plan a database schema migration|Veritabanı şema geçişini planla|schema migration plani|Tabloları bozmadan yeni şemaya nasıl geçelim
+ide|production-incident-responder|Respond to a production outage|Canlı ortam kesintisine müdahale et|production incident acil|Canlı sistem gitmiş ilk neye bakalım
+ide|observability-integrator|Integrate metrics and tracing|İz ve ölçümleri uygulamaya entegre et|observability ekle|Servise metrikle trace bağlayalım
+ide|test-suite-builder|Build an integration test suite|Entegrasyon test takımı oluştur|test suite hazirla|Şu servis için toplu test yazalım
+ide|update-docs|Update project documentation|Proje belgelerini güncelle|dokuman guncelle|Kod değişmiş belgeleri de uydur
+ide|upgrade-breaking-change-navigator|Assess breaking changes before upgrade|Yükseltme öncesi uyumsuz değişiklikleri değerlendir|upgrade breaking change bak|Sürümü artırınca nereler bozulur
+ide|codebase-audit|Audit the existing codebase|Mevcut kod tabanını denetle|codebase audit yap|Projeye genel bir kod denetimi lazım
+ide|cli-e2e-test|Run command line end to end tests|Komut satırı aracını uçtan uca test et|cli e2e testi yap|Terminal aracını gerçek kullanıcı gibi deneyelim
+ide|composition-patterns|Improve React component composition|React bileşen kompozisyonunu düzenle|react composition pattern kullan|React'te bileşenleri daha esnek birleştirelim
+ide|webgpu-threejs-tsl|Write a Three.js TSL shader|Three.js için WebGPU gölgelendirici yaz|threejs tsl shader yap|WebGPU'da TSL ile bu efekti yapalım
+ide|skillshare|Sync skills using Skillshare|Skillshare ile becerileri eşitle|skillshare sync yap|Skillshare'deki araçları aynı hale getirelim
+ide|tui-tester|Test the Gemini terminal UI|Gemini terminal arayüzünü test et|gemini tui testi|Gemini'nin terminal ekranı düzgün mü deneyelim
+ide|effort|Estimate effort to implement an issue|İş kaydının eforunu tahmin et|issue efor tahmini yap|Bu issue kaç günümüzü alır
+ide|behavioral-evals|Author a behavioral evaluation for Gemini CLI|Gemini CLI davranış değerlendirmesi yaz|gemini davranis testi|Gemini'nin nasıl davrandığını ölçen örnek hazırlayalım
+ide|code_explorer|Explore the implementation across files|Kodun dosyalar arasındaki işleyişini araştır|code explorer incele|Bu özellik projenin neresinde çalışıyor
+ide|pr-address-comments|Respond to Gemini CLI pull request comments|Gemini CLI çekme isteği yorumlarını ele al|gemini pr yorumlarini duzelt|Gemini'ye açtığım PR'a yorum gelmiş halledelim
+ide|pr-creator|Open a new pull request|Yeni çekme isteği oluştur|pr ac|Değişiklikleri PR yapalım
+ide|review-duplication|Find duplicate logic during review|İncelemede yinelenen kodu bul|duplicate kod incele|Aynı işi iki yerde mi yapmışız
+ide|spec_generator|Generate a technical specification|Teknik şartname oluştur|spec hazirla|Fikri teknik gereksinimlere dökelim
+ide|string-reviewer|Review user-facing strings|Kullanıcıya görünen metinleri incele|arayuz metin kontrolu|Ekranda yazan cümleler anlaşılır mı
+ide|memory|Manage Gemini CLI memory|Gemini CLI hafızasını yönet|gemini memory ayarla|Gemini bunu sonraki sefer de hatırlasın
+ide|-|Explain the rules of chess castling|Satrançta rok nasıl yapılır|rok nasil atilir|Şah ile kaleyi ne zaman oynatabilirim
+ide|-|What causes thunder|Gök gürültüsü neden olur|gok niye gurler|Şimşekten sonra o ses nereden geliyor
+ide|-|How long do turtles live|Kaplumbağalar kaç yıl yaşar|kaplumbaga omru ne kadar|Kaplumbağa benden uzun yaşar mı
+telemetry|agent-install|Install the Datadog Agent|Datadog ajanını yükle|datadog agent kur|Makineye Datadog'u bağlayalım
+telemetry|cost-spike-investigation|Investigate a spike in Datadog costs|Datadog maliyet artışını araştır|datadog fatura artti neden|Datadog'a bu ay ne oldu da bu kadar yazdı
+telemetry|dd-account-setup|Set up my Datadog account|Datadog hesabımı yapılandır|datadog hesap ayarlari|Datadog hesabı yeni açıldı ilk neleri yapayım
+telemetry|dd-azure-integration|Connect Datadog with Azure|Datadog Azure entegrasyonunu yapılandır|azure datadog bagla|Azure kaynaklarım Datadog'da görünsün
+telemetry|dd-azure-ccm|Track Azure cloud costs in Datadog|Datadog Azure bulut maliyet yönetimini kur|datadog azure ccm kur|Azure'a ne ödediğimi Datadog'dan takip edeyim
+telemetry|dd-azure-log-forwarding|Forward Azure logs to Datadog|Azure günlüklerini Datadog'a ilet|azure log datadoga gonder|Azure'daki loglar Datadog'a düşsün
+telemetry|dd-gcp-integration|Integrate GCP with Datadog|GCP ile Datadog bağlantısını kur|gcp datadog entegrasyonu|Google Cloud'u Datadog'a nasıl bağlarım
+telemetry|dd-gcp-ccm|Set up GCP cost management in Datadog|Datadog GCP maliyet yönetimini aç|gcp ccm datadog ayarla|Google faturamı Datadog'da izlemek istiyorum
+telemetry|dd-gcp-log-forwarding|Send GCP logs to Datadog|GCP günlüklerini Datadog'a yönlendir|gcp loglarini datadoga aktar|Google Cloud loglarını Datadog'a da yollayalım
+telemetry|dd-github-onboarding|Connect GitHub to Datadog|GitHub Datadog bağlantısını yapılandır|github datadog kur|GitHub'daki projeleri Datadog'a tanıtalım
+telemetry|dd-github-costs-onboarding|Track GitHub spend with Datadog|Datadog üzerinden GitHub maliyetlerini izle|github fatura datadog bagla|GitHub kaç para tutuyor Datadog'a eklesek
+telemetry|dd-github-copilot-onboarding|Add Copilot usage to Datadog|GitHub Copilot ölçümlerini Datadog'a bağla|copilot datadog kur|Copilot kimde ne kadar kullanılıyor Datadog'da bakalım
+telemetry|dd-instrument-lambda|Instrument Lambda for Datadog|AWS Lambda için Datadog izleme ekle|datadog lambda tracing|Lambda içeride ne yapıyor Datadog görsün
+telemetry|dd-instrument-cloud-run|Instrument Cloud Run with Datadog|Cloud Run uygulamasını Datadog ile izle|datadog cloud run izle|Cloud Run servisinden Datadog'a trace gelsin
+telemetry|dd-instrument-azure-serverless|Instrument Azure Functions for Datadog|Azure Functions için Datadog gözlemlenebilirliği ekle|azure serverless datadog tracing|Azure işlevlerini Datadog'da nasıl takip ederiz
+telemetry|dd-instrument-code-coverage|Configure code coverage in Datadog|Datadog kod kapsamını yapılandır|datadog code coverage ayarla|Testlerin kapsadığı satırları Datadog'da görelim
+telemetry|dd-instrument-error-tracking|Add Datadog error tracking|Datadog hata izlemeyi etkinleştir|datadog hata takibi ekle|Uygulama hata verince Datadog yakalasın
+telemetry|dd-instrument-llmo|Enable LLM observability with Datadog|Datadog dil modeli izlemeyi etkinleştir|llm observability datadog bagla|Model isteklerinin izleri Datadog'a gelsin
+telemetry|dd-instrument-product-analytics|Set up Datadog product analytics|Datadog ürün analitiğini yapılandır|datadog product analytics ac|Ürünü nasıl kullandıklarını Datadog'da görelim
+telemetry|dd-logs|Search application logs in Datadog|Datadog uygulama günlüklerini sorgula|datadog log ara|Datadog'da dün ne yazmış bulsana
+telemetry|dd-monitors|Create a Datadog monitor|Datadog izleyicisi oluştur|datadog monitor kur|Datadog'da yeni bir alarm açalım
+telemetry|dd-openai-codex-onboarding|Connect Codex to Datadog|Codex ile Datadog entegrasyonu kur|codex datadog bagla|Codex etkinlikleri Datadog'a gelsin
+telemetry|dd-openai-usage-and-cost|Analyze OpenAI usage and cost|OpenAI kullanım maliyetini Datadog ile incele|openai harcama analizi|OpenAI'a kaç para gitti Datadog'dan bak
+telemetry|dd-pagerduty-onboarding|Connect PagerDuty to Datadog|PagerDuty Datadog bağlantısı kur|pagerduty datadog ayarla|Datadog alarmı PagerDuty'ye gitsin
+telemetry|dd-slack-integration|Integrate Slack with Datadog|Datadog ile Slack entegrasyonunu aç|datadog slack bagla|Datadog Slack kanalına yazsın
+telemetry|dd-profiler-setup|Enable Datadog continuous profiler|Datadog sürekli profil oluşturucuyu kur|datadog profiler ac|Servisin profilini Datadog sürekli çıkarsın
+telemetry|install-otel|Install OpenTelemetry for Datadog|Datadog için OpenTelemetry yükle|otel datadog kur|Datadog'a OTel bağlayalım sıfırdan
+telemetry|verify-otel|Verify the existing OTel installation|OpenTelemetry kurulumunu doğrula|otel kurulum kontrol|OTel düzgün kuruldu mu bakar mısın
+telemetry|troubleshoot-otel|Troubleshoot missing OpenTelemetry spans|OpenTelemetry eksik iz sorununu çöz|otel span gelmiyor|OTel'den veri akmıyor bi bak
+telemetry|triage-flaky-test|Investigate a flaky test|Kararsız testin nedenini araştır|flaky test incele|Aynı test bazen geçiyor bazen kalıyor
+telemetry|clickhouse-architecture-advisor|Plan a ClickHouse architecture|ClickHouse mimarisini tasarla|clickhouse mimari oner|ClickHouse'u kaç makineye nasıl kuralım
+telemetry|clickhouse-js-node-coding|Write ClickHouse Node.js client code|Node.js ClickHouse istemcisi için kod yaz|clickhouse nodejs kod ornegi|Node'dan ClickHouse'a bağlanan kod lazım
+telemetry|clickhouse-js-node-rowbinary|Use RowBinary in ClickHouse JS|ClickHouse JavaScript RowBinary kullan|node clickhouse rowbinary yap|Node'da veriyi RowBinary göndersek
+telemetry|clickhouse-js-node-troubleshooting|Debug ClickHouse JS client problems|ClickHouse Node istemcisi hatasını çöz|clickhouse js baglanti hatasi|JS istemcisi ClickHouse'a ulaşamıyor
+telemetry|clickstack-otel-collector|Configure ClickStack OTel collector|ClickStack OpenTelemetry toplayıcısını ayarla|clickstack otel collector kur|ClickStack'e izleri taşıyacak collector lazım
+telemetry|chdb-sql|Execute SQL with chDB|chDB üzerinden SQL çalıştır|chdb sql sorgula|Şu sorguyu chDB'de döndürelim
+telemetry|-|Why do bees make honey|Arılar neden bal yapar|ari nasil bal yapar|Arıların balı ne işlerine yarıyor
+telemetry|-|What is a prime number|Asal sayı nedir|asal sayi ornegi|On üç neden asal
+telemetry|-|How does a compass work|Pusula nasıl çalışır|pusula nasil yon bulur|Pusulanın ucu niye kuzeye bakıyor
+azure|azure-advisor|List Azure Advisor recommendations|Azure Advisor önerilerini sırala|azure advisor tavsiyeleri|Azure'un bana önerdiği ilk düzeltmeler neler
+azure|azure-aigateway|Configure Azure API Management as an AI gateway|Azure API Management yapay zekâ ağ geçidi kur|azure ai gateway kur|Model çağrıları Azure'da tek bir geçitten geçsin
+azure|azure-app-onboard-prereq|Check source readiness before Azure onboarding|Azure öncesi kaynak kodunun uygunluğunu incele|azure oncesi kod hazir mi|Altyapıya dokunmadan uygulama Azure'a uygun mu bak
+azure|azure-cloud-migrate|Migrate AWS workloads into Azure|AWS iş yüklerini Azure'a taşı|awsden azurea tasima|AWS'den çıkıp Azure'a geçmek istiyoruz
+azure|azure-compute|Provision a new Azure VM|Yeni Azure sanal makinesi oluştur|azure vm ac|Azure'da bana bir sunucu kaldıralım
+azure|azure-diagnostics|Diagnose a production Azure outage|Azure canlı ortam sorununu araştır|azure prod hata incele|Azure'daki uygulama az önce çöktü sebebi ne
+azure|azure-kubernetes-app-deploy|Deploy my API to an existing AKS cluster|Mevcut AKS kümesine API yayımla|aks mevcut cluster api deploy|AKS hazır şu web uygulamasını oraya koyalım
+azure|azure-kusto|Write a KQL query in Azure Data Explorer|Azure Veri Gezgini için KQL sorgusu yaz|azure kusto sorgula|ADX'te şu veriyi KQL ile nasıl çekerim
+azure|azure-messaging|Troubleshoot Azure Service Bus SDK connectivity|Azure Service Bus SDK bağlantı sorununu çöz|azure messaging sdk baglanmiyor|Service Bus'tan mesaj gelmiyor hata nerede
+azure|azure-prepare|Generate azure.yaml for azd deployment|azd dağıtımı için azure.yaml hazırla|azd icin azure yaml uret|Projeyi azd ile göndereceğim eksik ayar dosyalarını çıkar
+azure|azure-reliability|Assess Azure PaaS reliability|Azure PaaS güvenilirliğini değerlendir|azure paas dayaniklilik kontrolu|Azure hizmetim arızaya dayanıklı mı
+azure|azure-resource-lookup|Find all resources across Azure subscriptions|Azure aboneliklerindeki kaynakları listele|azure kaynaklari bul|Azure'da neler açık hepsini göster
+azure|azure-upgrade|Upgrade an Azure service tier|Azure hizmet katmanını yükselt|azure sku yukselt|Azure'da bir üst pakete geçmek istiyoruz
+azure|azure-validate|Validate Azure infrastructure before deployment|Azure dağıtımı öncesi altyapıyı doğrula|azure deploy oncesi kontrol|Azure'a basmadan ayarlar sağlam mı bakalım
+azure|azure-support|Start an Azure support session|Azure destek sürecini başlat|azure destek talebi ac|Azure'da bu sorunu desteğe nasıl ileteceğiz
+azure|azure-ai-contentunderstanding-py|Extract multimodal content using Azure Content Understanding in Python|Python Azure İçerik Anlama ile çoklu ortamdan bilgi çıkar|azure content understanding python ornek|Azure'da Python ile video ve belgeden birlikte bilgi alsak
+azure|azure-ai-ml-py|Submit a training job using Azure ML SDK v2 in Python|Python Azure ML ile model eğitimi başlat|azure ml python egitim isi|Python'dan Azure'a modeli eğitmesi için iş yolla
+azure|azure-ai-translation-ts|Translate a sentence with the Azure TypeScript SDK|Azure TypeScript ile bir cümleyi çevir|ts azure ceviri yap|TypeScript uygulamamda Azure yazıyı İngilizce yapsın
+azure|azure-ai-formrecognizer-java|Extract form fields with Azure Form Recognizer in Java|Java Azure Form Recognizer ile alanları oku|java azure form tanima|Java'da Azure şu formun içini ayıklasın
+azure|azure-ai-language-conversations-py|Classify intents using Azure CLU in Python|Python Azure CLU ile konuşma niyetini belirle|azure python clu niyet analizi|Python'da Azure kullanıcının ne istediğini anlasın
+azure|azure-ai-voicelive-java|Build a real time Azure Voice Live assistant in Java|Java ile Azure Voice Live sesli asistan oluştur|java azure voice live kullan|Azure ile Java'da anlık konuşan asistan yapalım
+azure|azure-ai-voicelive-ts|Stream microphone audio to Azure Voice Live with TypeScript|Azure Voice Live'a TypeScript ile ses akıt|ts azure voice live baglan|Tarayıcı mikrofonundan Azure'a TypeScript'le canlı konuşalım
+azure|azure-communication-chat-java|Add Azure Communication Chat to a Java app|Java uygulamasına Azure sohbet desteği ekle|java azure chat mesaj yolla|Java'dan Azure Communication ile sohbet açalım
+azure|azure-compute-batch-java|Submit an Azure Batch job with Java|Java ile Azure Batch toplu işi gönder|java azure batch job|Java'daki işleri Azure'da topluca koştursak
+azure|azure-data-tables-py|Read Azure Tables in Python|Python Azure Tables kayıtlarını oku|azure table python satir getir|Python'dan Azure tablosuna bakacağım
+azure|azure-data-tables-java|Insert an Azure Table entity using Java|Java ile Azure Table satırı ekle|java azure table veri yaz|Azure tabloya Java'dan yeni kayıt atalım
+azure|azure-eventhub-java|Consume Azure Event Hubs events using Java|Java Azure Event Hubs olaylarını tüket|java event hub mesaj al|Azure Event Hub'a gelenleri Java'da dinleyelim
+azure|azure-monitor-opentelemetry-py|Configure Azure Monitor OTel distro for Python|Python Azure Monitor OpenTelemetry dağıtımını kur|python azure monitor otel setup|Python'a tek satırla Azure Monitor izlemesi ekleyelim
+azure|azure-monitor-opentelemetry-exporter-java|Export Java OTel spans to Azure Monitor|Java OpenTelemetry izlerini Azure Monitor'a aktar|java azure monitor otel exporter|Java'nın trace kayıtlarını Azure'a exporter ile yolla
+azure|azure-servicebus-dotnet|Subscribe to Service Bus topics with C#|C# Azure Service Bus konusuna abone ol|dotnet service bus topic dinle|C#'ta Azure'daki Service Bus mesajları gelsin
+azure|azure-storage-queue-py|Enqueue a message with Python Azure Storage|Python ile Azure Queue Storage kuyruğuna mesaj ekle|py azure storage queue gonder|Python'dan Azure depolama kuyruğuna bunu bırak
+azure|azure-storage-file-share-ts|Use TypeScript to list Azure file shares|TypeScript ile Azure dosya paylaşımlarını getir|ts azure file share listele|TypeScript'le Azure Files klasörlerini bulalım
+azure|azure-storage-file-datalake-py|Read ADLS Gen2 files in Python|Python ile Azure Data Lake dosyalarını oku|azure data lake py indir|Data Lake'teki veriyi Python'a çekelim
+azure|azure-search-documents-ts|Index documents in Azure AI Search with TypeScript|TypeScript Azure AI Search belgelerini dizinle|ts azure search index belge ekle|TypeScript'ten Azure aramasına yeni belge atacağım
+azure|azure-web-pubsub-ts|Use Azure Web PubSub with TypeScript|TypeScript Azure Web PubSub bağlantısı kur|ts azure web pubsub kullan|TypeScript'te Azure Web PubSub ile canlı yayın açalım
+azure|azure-microsoft-playwright-testing-ts|Run TypeScript Playwright tests on Azure|Azure üzerinde TypeScript Playwright testlerini çalıştır|ts azure playwright testi|Playwright testlerini Azure'da koşturabilir miyiz
+azure|-|Who wrote the Odyssey|Odysseia eserinin yazarı kimdir|odysseia kim yazdi|Odysseia kimin kitabıydı
+azure|-|What causes a rainbow|Gökkuşağı nasıl oluşur|gokkusagi niye cikar|Yağmurdan sonra renkler neden çıkıyor
+azure|-|Explain the seasons|Mevsimlerin oluşumunu anlat|mevsimler neden degisir|Niye yazın daha sıcak
+office|adobe-batch-edit-photos|Batch adjust exposure for a folder of photos in Adobe|Adobe ile fotoğrafların pozlamasını topluca düzelt|adobe toplu fotograf renk ayari|Adobe'de hepsinin ışığını bir seferde eşitleyelim
+office|adobe-create-mockups|Mock up this logo on a mug using Adobe|Adobe ile logoyu kupa üzerinde göster|adobe logo mockup yap|Bu logo bardakta nasıl durur Adobe'de bakalım
+office|adobe-create-social-variations|Export Adobe social sizes from one image|Adobe'de görseli sosyal ağ ölçülerine dönüştür|adobe sosyal medya boyutlari cikar|Adobe'den hem hikaye hem gönderi boyunda alalım
+office|adobe-design-from-template|Design a flyer from an Adobe Express template|Adobe Express şablonundan el ilanı oluştur|adobe express sablonla afis yap|Adobe'de hazır bir şablondan broşür yapalım
+office|adobe-edit-quick-cut|Make a highlight reel with Adobe Quick Cut|Adobe Quick Cut ile kısa özet videosu oluştur|adobe quick cut video kes|Uzun videodan Adobe'de kısa bir tanıtım çıkar
+office|adobe-retouch-portraits|Retouch portrait photos in Adobe|Adobe ile portre rötuşu yap|adobe portre duzelt|Klasördeki portreleri Adobe'de elden geçir
+office|canva-brand-check|Audit a Canva design against the brand kit|Canva tasarımını marka kitiyle karşılaştır|canva marka uyum kontrolu|Canva'da bizim kurumsal renklere uymayan yer var mı
+office|canva-branded-presentation|Turn this outline into a branded Canva deck|Canva'da marka kimliğine uygun sunum oluştur|canva markali sunum yap|Canva slaytları bizim marka gibi görünsün
+office|canva-bulk-create|Bulk create Canva designs from CSV|CSV dosyasından toplu Canva tasarımları oluştur|canva csv toplu tasarim|Tablodaki her isim için Canva'da bir kart çıksın
+office|canva-design-feedback|Critique the layout of my Canva design|Canva tasarımına geri bildirim ver|canva tasarimimi yorumla|Canva'daki afişte sence neyi düzeltmeliyim
+office|canva-edit-design|Replace the heading in an existing Canva design|Canva'daki mevcut başlığı değiştir|canvada baslik duzelt|Canva'da şuradaki yazıyı yenisiyle değiştir
+office|canva-implement-feedback|Apply reviewer comments to the Canva file|Canva dosyasındaki düzeltme yorumlarını uygula|canva yorumlari uygula|Canva'ya ekip not bırakmış dediklerini yapsana
+office|canva-resize-for-social-media|Resize this Canva poster for social networks|Canva afişini sosyal medya boyutlarına uyarla|canva sosyal medya olculerine getir|Canva'daki aynı tasarım Instagram'a da sığsın
+office|canva-translate-design|Translate a Canva design into Spanish|Canva tasarımındaki yazıları İspanyolcaya çevir|canva tasarim cevirisi yap|Canva afişinin İspanyolcası da lazım
+office|analyze-data-quality|Evaluate data quality before analysis|Analiz öncesi veri kalitesini değerlendir|veri kalitesine bak|Bu tablodaki verilere güvenebilir miyim
+office|report-to-google-doc|Convert the report to a Google Doc|Raporu Google Dokümanlar belgesine dönüştür|raporu google docs yap|Bu raporu Google Dokümanlar'da açalım
+office|report-to-google-slides|Convert the report to Google Slides|Raporu Google Slaytlar sunumuna aktar|rapordan google slides hazirla|Raporu Google'da slayt haline getirsene
+office|report-to-pdf|Convert the final report to PDF|Son raporu PDF'e dönüştür|raporu pdf cikar|Raporun PDF hali lazım
+office|organize-dropbox-folder|Organize the files in this Dropbox folder|Dropbox klasöründeki dosyaları düzenle|dropbox klasoru toparla|Dropbox karmakarışık dosyaları gruplasana
+office|figma-code-connect|Map Figma components to code using Code Connect|Figma Code Connect bileşen eşleştirmesi yap|figma code connect kur|Figma'daki düğmeyi Code Connect ile kodumuza bağlayalım
+office|figma-create-new-file|Create a blank Figma file|Boş Figma dosyası oluştur|figma yeni dosya ac|Figma'da sıfırdan dosya açalım
+office|figma-generate-diagram|Generate a diagram in Figma|Figma üzerinde akış diyagramı oluştur|figma diagram ciz|Bu akışı Figma'da kutularla göstersene
+office|figma-generate-library|Create a Figma design system library|Figma tasarım sistemi kitaplığı hazırla|figma component library yap|Figma'daki ortak parçaları kütüphane yapalım
+office|figma-swiftui|Implement a Figma screen using SwiftUI|Figma ekranını SwiftUI'a dönüştür|figma swiftui kod yaz|Bu Figma ekranını SwiftUI ile telefona getirelim
+office|google-drive-comments|Reply to a Google Drive comment|Google Drive yorumuna yanıt ver|drive yorum cevapla|Drive'da bırakılan nota dönelim
+office|figma-use-slides|Edit a presentation in Figma Slides|Figma Slaytlar sunumunu düzenle|figma slides duzenle|Figma'daki slaytlara bir sayfa ekle
+office|-|What is a palindrome|Palindrom ne demektir|palindrom ornek ver|Tersten de aynı okunan kelimelere ne deniyor
+office|-|Why does ice float|Buz neden yüzer|buz niye batmaz|Buz suda nasıl üstte kalıyor

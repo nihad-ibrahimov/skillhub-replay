@@ -118,7 +118,7 @@ açıklamasını açıklama gönderir misin mısın düzeltebilir bakar çıkıy
 """.split()
 }
 HINTS |= set(RESTORE) | set(
-    "baksana gorebilir miyim biraz reis bunu nerede nerde nedir nasil hangi yapar eder ayir bakayim isterim olmus oluyo olmuyor istiyom yapcam gelsin ekler misin bana bize kotu neden acaba falan yok var dusursek yarin olustursana atsana gelse nasilsa edelim alalim kuralim bakalim".split()
+    "baksana gorebilir miyim biraz reis bunu nerede nerde nedir nasil hangi yapar eder ayir bakayim isterim olmus oluyo olmuyor istiyom yapcam gelsin ekler misin bana bize kotu neden acaba falan yok var dusursek gonderelim gecelim alsak kaldiralim bakalim kaydet at atsana koy tasiyalim dosyayi oraya cikaralim indiriyorum yukleyelim cektim acamiyorum alamiyorum islemiyor bitir suan kalsin donuyor gorelim bulsana aktaralim geciyor yarin olustursana atsana gelse nasilsa edelim alalim kuralim bakalim".split()
 )
 CHAT_PREFIX = re.compile(
     r"^(?:(?:ya|hadi|reis|abi|kanka|lutfen|lütfen|bi|bana)\b[\s,]+)+", re.I
@@ -322,8 +322,12 @@ def products(task, vocabulary):
         # plural plus a vowel. A site description is not a product reference.
         if word in vocabulary or len(word) < 5 or word.startswith("sitesi"):
             continue
-        for end in range(len(word) - 1, max(3, len(word) - 6), -1):
-            if word[:end] in vocabulary and SUFFIX.fullmatch(word[end:]):
+        for end in range(len(word) - 1, max(2, len(word) - 6), -1):
+            if (
+                word[:end] in vocabulary
+                and SUFFIX.fullmatch(word[end:])
+                and (end > 3 or len(word) - end >= 2)
+            ):
                 found.add(word[:end])
                 break
     return sorted(found)

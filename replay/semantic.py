@@ -5,6 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from math import log
 
+from . import operations
 from . import turkish as tr
 from .conflicts import MODELS
 from .inventory import Problem, digest
@@ -27,10 +28,20 @@ MULTI_FILES = {
 }
 
 
-def model_files(download=False, *, multi=False):
+E5_REV = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+E5_BASE = f"https://huggingface.co/Xenova/multilingual-e5-small/resolve/{E5_REV}/"
+E5_FILES = {
+    "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "onnx/model_quantized.onnx": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
+}
+
+
+def model_files(download=False, *, multi=False, e5=False):
     files, base, prefix = (
         (MULTI_FILES, MULTI_BASE, "multi-") if multi else (FILES, BASE, "semantic-")
     )
+    if e5:
+        files, base, prefix = E5_FILES, E5_BASE, "e5-"
     paths = []
     for name, expected in files.items():
         path = MODELS / (prefix + name.split("/")[-1])
@@ -50,15 +61,17 @@ def model_files(download=False, *, multi=False):
     return paths
 
 
-@lru_cache(maxsize=2)
-def encoder(multi=False):
+@lru_cache(maxsize=3)
+def encoder(multi=False, e5=False):
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
-    vocab, weights = model_files(multi=multi)
+    vocab, weights = model_files(multi=multi, e5=e5)
     tok = Tokenizer.from_file(str(vocab))
     tok.enable_truncation(max_length=144)
-    tok.enable_padding(pad_id=1 if multi else 0, pad_token="<pad>" if multi else "[PAD]")
+    tok.enable_padding(
+        pad_id=1 if multi or e5 else 0, pad_token="<pad>" if multi or e5 else "[PAD]"
+    )
     ort.disable_telemetry_events()
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
@@ -67,10 +80,10 @@ def encoder(multi=False):
     return tok, session
 
 
-def embed(sentences, *, multi=False):
+def embed(sentences, *, multi=False, e5=False):
     import numpy as np
 
-    tok, session = encoder(multi)
+    tok, session = encoder(multi, e5)
     out = []
     for i in range(0, len(sentences), 12):
         enc = tok.encode_batch(sentences[i : i + 12])
@@ -407,6 +420,8 @@ class Index:
         self.translation = None
         self.translation_failed = False
         self.short_vectors = None
+        self.retrieval_vectors = None
+        self.retrieval_failed = False
         self.multilingual_failed = False
         self.vectors = None
         self.warning = ""
@@ -432,10 +447,31 @@ class Index:
             self.warning = "Multilingual model unavailable. Using English embeddings."
             return None
 
+    def retrieval(self, task):
+        """E5 learns asymmetric query/passage representations. Its absolute
+        similarities are tightly clustered, so also compare the catalog median."""
+        if self.vectors is None or self.retrieval_failed:
+            return None
+        try:
+            import numpy as np
+
+            if self.retrieval_vectors is None:
+                self.retrieval_vectors = embed(
+                    ["passage: " + t[:340] for t in self.texts], e5=True
+                )
+            sim = self.retrieval_vectors @ embed(["query: " + task], e5=True)[0]
+            return sim, float(np.median(sim)), float(sim.max())
+        except Exception:
+            self.retrieval_failed = True
+            self.warning = self.warning or "E5 unavailable. Using MiniLM retrieval."
+            return None
+
     def rank(self, items, task):
         if not items or not task.strip():
             return []
-        concepts = tr.concepts(task)
+        extra = operations.cues(tr.fold(task).replace("-", " "))
+        concepts = list(dict.fromkeys(tr.concepts(task) + extra))
+        action_terms = operations.canonical(extra)
         turkish = tr.is_turkish(task)
         products = tr.products(task, self.vocabulary) if turkish else []
         query = " ".join([*products, *concepts, enrich(task)])
@@ -502,6 +538,7 @@ class Index:
             if translated:
                 english = self.vectors @ embed([translated])[0]
         multilingual = self.multilingual(task) if vector is not None else None
+        retrieval = self.retrieval(task) if multilingual is not None else None
         matches = []
         for key, p in items.items():
             idx = self.id(p)
@@ -539,10 +576,25 @@ class Index:
                 semantic = (1 - weight_tr) * semantic + weight_tr * translated_score
             if focus_scores is not None:
                 semantic += 0.25 * max(0, float(focus_scores[idx]) - semantic)
+            # Require both strong absolute evidence and separation before E5
+            # alone can admit a candidate missed by the original encoders.
+            rescued = False
+            relative = 0.0
+            if retrieval is not None:
+                sims, median, peak = retrieval
+                sim = float(sims[idx])
+                relative = max(-0.10, 1.25 * (sim - peak))
+                rescued = (
+                    sim >= 0.805
+                    and sim - median >= 0.055
+                    and peak - sim < 0.012
+                    and (shared or sim >= 0.83 or cosine > 0.22)
+                )
             # "How long" or "how many" shared with a description provides
             # little evidence without either topical or semantic overlap.
             if (
                 not turkish
+                and not rescued
                 and not (shared - {"how", "long", "many", "much", "often"})
                 and not direct
                 and not explicit
@@ -555,6 +607,7 @@ class Index:
             aligned = action and role == action
             if not (
                 direct
+                or rescued
                 or explicit
                 or (vector is None and aligned and len(shared) >= 2)
                 or cosine >= 0.42
@@ -593,6 +646,22 @@ class Index:
                 score += 0.15 if len(title_words) > 1 else 0.08
             if requested and (supported := languages(p.name)):
                 score += 0.10 if requested & supported else -0.14
+            score += relative
+            if action_terms:
+                title_hits = action_terms & operations.canonical(title_words)
+                score += min(0.15, 0.075 * len(title_hits))
+                if title_hits and (title_words & terms(task)) - set(concepts):
+                    score += 0.095
+            # An isolated weak association should not force a suggestion.
+            if (
+                retrieval is not None
+                and not direct
+                and not explicit
+                and not specific
+                and score < 0.18
+                and sim < 0.78
+            ):
+                continue
             if direct:
                 score = 1.0
             elif (
@@ -600,6 +669,7 @@ class Index:
                 and semantic < 0.26
                 and not explicit
                 and not specific
+                and not rescued
                 and vector is not None
             ):
                 continue
@@ -607,6 +677,9 @@ class Index:
                 dict(
                     folder=key,
                     priority=(direct, score),
+                    retrieval=round(float(retrieval[0][idx]), 3)
+                    if retrieval is not None
+                    else None,
                     score=1.0 if direct else round(max(0, min(0.99, score)), 3),
                     semantic=round(cosine, 3) if vector is not None else None,
                     multilingual=round(multi, 3) if multi is not None else None,

@@ -34,7 +34,7 @@ if __name__ == "__main__":
                 app.job, "Prepare a release summary for internal review", True
             )
             assert analysis["engine"] == "MiniLM embeddings"
-            assert analysis["multilingual"]
+            assert analysis["multilingual"] and analysis["e5"]
             from replay.turkish import translate
 
             assert translate("Türkçe metni İngilizceye çevir")
