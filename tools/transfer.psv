@@ -1,35 +1,35 @@
-group|target|english|turkish
-transfer|emailAndPassword|Let users reset their passwords by email with Better Auth|Better Auth ile parola sıfırlama e-postaları gönder
-transfer|organization|Add teams and organization membership to our Better Auth app|Şirket üyelerini ve ekip rollerini Better Auth üzerinden yönet
-transfer|twoFactor|Require a second login factor with authenticator codes|Girişte iki aşamalı doğrulama kullan
-transfer|create-auth|Integrate Better Auth into a fresh application|Yeni projeye Better Auth kimlik doğrulaması ekle
-transfer|agent-email-inbox|Build an assistant that processes incoming email and acts on it|Gelen e-postalara göre işlem yapan bir asistan kur
-transfer|email-best-practices|Our newsletters land in spam, how can we improve deliverability|E-postalarımız gereksiz kutusuna düşüyor teslim oranını iyileştir
-transfer|react-email|Implement this newsletter as React HTML mail components|React bileşenleriyle e-posta şablonu hazırla
-transfer|resend-cli|Manage Resend from the command line|Komut satırından Resend hesabını yönet
-transfer|resend|Deliver a transactional receipt through the Resend API|Resend API üzerinden sipariş makbuzunu gönder
-transfer|technical-writer|Prepare an SDK reference guide for developers|Yazılımcılar için SDK kullanım kılavuzu hazırla
-transfer|agentcore|Launch a remote browser session on Bedrock AgentCore|AWS Bedrock AgentCore üzerinde tarayıcı aç
-transfer|dogfood|Explore the app manually and collect reproducible UX bugs|Uygulamayı kullanıcı gibi gezip arayüz sorunlarını raporla
-transfer|electron|Drive an Electron app on my desktop automatically|Masaüstümdeki Electron uygulamasını otomatik kontrol et
-transfer|slack|Search messages in my Slack workspace through a browser|Tarayıcıdan Slack kanallarındaki mesajları bul
-transfer|vercel-sandbox|Run Chrome in an isolated Vercel Sandbox|Vercel Sandbox içinde Chrome çalıştır
-transfer|webmcp-gen|Create a set of WebMCP tools for our existing web app|Mevcut siteme WebMCP araçları ekle
-transfer|eas-app-stores|Submit an Expo build to the Apple App Store|Expo uygulamasını mağazaya gönder
-transfer|eas-hosting|Deploy my web project on EAS Hosting|Web projemi EAS Hosting üzerinde yayınla
-transfer|eas-simulator|Run my Expo app on an iOS simulator|Expo uygulamamı iOS simülatöründe dene
-transfer|expo-animation|Build smooth animated gestures in an Expo app|Expo içindeki geçişlere animasyon ekle
-transfer|expo-app-clip|Add an iOS App Clip to my Expo project|Expo projemde App Clip özelliğini etkinleştir
-transfer|expo-data-fetching|Fetch and cache remote data inside an Expo app|Expo uygulaması için sunucudan veri al ve önbelleğe kaydet
-transfer|expo-router|Add file based routing to my Expo project|Expo ekranları için dosya tabanlı yönlendirmeyi ayarla
-transfer|expo-upgrade|Update my project to the latest Expo SDK|Expo SDK sürümünü yükselt
-transfer|expo-web-to-native|Port a web interface into a native Expo app|Web arayüzümü yerel mobil Expo uygulamasına dönüştür
-transfer|durable-objects|Coordinate a chat room with Cloudflare Durable Objects|Cloudflare Durable Objects ile sohbet odası durumunu yönet
-transfer|nextjs-on-cloudflare|Run a Next.js project on Cloudflare|Next.js uygulamamı Cloudflare üzerinde yayınla
-transfer|web-perf|Diagnose page load time and core web vitals|Web sayfamın yüklenme hızını ölç
-transfer|workers-profiling|Profile CPU usage of a Cloudflare Worker|Cloudflare Worker işlemci kullanımını analiz et
-transfer|wrangler|Configure and deploy Workers using Wrangler|Wrangler ile Worker yapılandırmasını düzenle
-transfer|-|Recommend a place to go hiking|Komşuma doğum günü şiiri yaz
-transfer|-|How do I clean a leather sofa|Muzlu kek için tarif ver
-transfer|-|Describe the rings of Saturn|Kışlık çiçekleri ne zaman sulamalıyım
-transfer|-|Explain the rules of chess|Bana izlemek için bir film öner
+group|target|english
+transfer|emailAndPassword|Let users reset their passwords by email with Better Auth
+transfer|organization|Add teams and organization membership to our Better Auth app
+transfer|twoFactor|Require a second login factor with authenticator codes
+transfer|create-auth|Integrate Better Auth into a fresh application
+transfer|agent-email-inbox|Build an assistant that processes incoming email and acts on it
+transfer|email-best-practices|Our newsletters land in spam, how can we improve deliverability
+transfer|react-email|Implement this newsletter as React HTML mail components
+transfer|resend-cli|Manage Resend from the command line
+transfer|resend|Deliver a transactional receipt through the Resend API
+transfer|technical-writer|Prepare an SDK reference guide for developers
+transfer|agentcore|Launch a remote browser session on Bedrock AgentCore
+transfer|dogfood|Explore the app manually and collect reproducible UX bugs
+transfer|electron|Drive an Electron app on my desktop automatically
+transfer|slack|Search messages in my Slack workspace through a browser
+transfer|vercel-sandbox|Run Chrome in an isolated Vercel Sandbox
+transfer|webmcp-gen|Create a set of WebMCP tools for our existing web app
+transfer|eas-app-stores|Submit an Expo build to the Apple App Store
+transfer|eas-hosting|Deploy my web project on EAS Hosting
+transfer|eas-simulator|Run my Expo app on an iOS simulator
+transfer|expo-animation|Build smooth animated gestures in an Expo app
+transfer|expo-app-clip|Add an iOS App Clip to my Expo project
+transfer|expo-data-fetching|Fetch and cache remote data inside an Expo app
+transfer|expo-router|Add file based routing to my Expo project
+transfer|expo-upgrade|Update my project to the latest Expo SDK
+transfer|expo-web-to-native|Port a web interface into a native Expo app
+transfer|durable-objects|Coordinate a chat room with Cloudflare Durable Objects
+transfer|nextjs-on-cloudflare|Run a Next.js project on Cloudflare
+transfer|web-perf|Diagnose page load time and core web vitals
+transfer|workers-profiling|Profile CPU usage of a Cloudflare Worker
+transfer|wrangler|Configure and deploy Workers using Wrangler
+transfer|-|Recommend a place to go hiking
+transfer|-|How do I clean a leather sofa
+transfer|-|Describe the rings of Saturn
+transfer|-|Explain the rules of chess

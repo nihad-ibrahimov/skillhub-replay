@@ -103,13 +103,10 @@ def main():
     if a.cmd == "model":
         from .conflicts import model_files
         from .semantic import model_files as semantic_files
-        from .turkish import model_files as turkish_files
 
         model_files(download=True)
         semantic_files(download=True)
-        semantic_files(download=True, multi=True)
-        semantic_files(download=True, e5=True)
-        turkish_files(download=True)
+        semantic_files(download=True, reranker=True)
         print("Verified local tokenizer and weights.")
         return
     if a.cmd == "inspect":

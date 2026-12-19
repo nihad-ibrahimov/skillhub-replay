@@ -1,11 +1,11 @@
-"""Intent and multilingual ranking regressions. Fixtures have unrelated folder names."""
+"""English intent and ranking regressions. Fixtures have unrelated folder names."""
 
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from replay.inventory import Package, Problem
-from replay.semantic import MODELS, Index, embed, model_files
+from replay.semantic import MODELS, Index, model_files
 
 
 def catalog():
@@ -46,9 +46,9 @@ class Retrieval(unittest.TestCase):
     def test_opt_out_never_loads_models(self):
         with patch("replay.semantic.encoder") as loader:
             idx = Index(self.items.values(), False)
-            rows = idx.rank(self.items, "Yeniden kullanmak için özel bir beceri yaz")
+            rows = idx.rank(self.items, "Write a reusable skill for my assistant")
             self.assertEqual(rows[0]["folder"], "blue")
-            self.assertIsNone(rows[0]["multilingual"])
+            self.assertIsNone(rows[0]["relevance"])
             loader.assert_not_called()
 
     def test_empty_and_excluded(self):
@@ -65,13 +65,13 @@ class Retrieval(unittest.TestCase):
         self.assertEqual(rows[0]["folder"], "orange")
         self.assertEqual(rows[0]["score"], 1)
 
-    def test_multilingual_checksum(self):
+    def test_reranker_checksum(self):
         from tempfile import TemporaryDirectory
 
         with TemporaryDirectory() as d, patch("replay.semantic.MODELS", Path(d)):
-            (Path(d) / "multi-tokenizer.json").write_bytes(b"damaged")
+            (Path(d) / "rank-tokenizer.json").write_bytes(b"damaged")
             with self.assertRaises(Problem):
-                model_files(multi=True)
+                model_files(reranker=True)
 
     @unittest.skipUnless(
         (MODELS / "semantic-model_quint8_avx2.onnx").exists(), "Optional English model"
@@ -79,39 +79,34 @@ class Retrieval(unittest.TestCase):
     def test_partial_model_failure_keeps_english(self):
         idx = Index(self.items.values(), True)
 
-        def missing(texts, *, multi=False):
-            if multi:
-                raise Problem("missing")
-            return embed(texts)
-
-        with patch("replay.semantic.embed", side_effect=missing):
-            row = idx.rank(self.items, "help me author reusable agent instructions")[0]
-            self.assertIsNone(row["multilingual"])
-            self.assertIsNotNone(row["semantic"])
-            self.assertIn("Multilingual", idx.warning)
+        with patch("replay.semantic.rerank", side_effect=Problem("missing")) as broken:
+            for _ in range(2):
+                row = idx.rank(self.items, "help me author reusable agent instructions")[0]
+                self.assertIsNone(row["relevance"])
+                self.assertIsNotNone(row["semantic"])
+                self.assertIn("Reranker", idx.warning)
+            broken.assert_called_once()
 
     @unittest.skipUnless(
         all(
             (MODELS / f).is_file()
-            for f in ["multi-model_quantized.onnx", "semantic-model_quint8_avx2.onnx"]
+            for f in ["rank-model_quantized.onnx", "semantic-model_quint8_avx2.onnx"]
         ),
         "Optional embedding models",
     )
-    def test_bilingual_intent(self):
+    def test_english_intent(self):
         idx = Index(self.items.values(), True)
         for task, answer in [
             ("help me author reusable agent instructions", "blue"),
             ("Create a new skill with custom instructions", "blue"),
-            ("Sıfırdan bir beceri yaz", "blue"),
             ("Edit this slide presentation", "red"),
-            ("Sunumumdaki slaytları düzenle", "red"),
             ("Review a code change as instructed", "orange"),
             ("Install a skill from a repository", "green"),
         ]:
             with self.subTest(task=task):
                 row = idx.rank(self.items, task)[0]
                 self.assertEqual(row["folder"], answer)
-                self.assertIsNotNone(row["multilingual"])
+                self.assertIsNotNone(row["relevance"])
                 self.assertTrue(0 <= row["score"] <= 1)
 
     def test_identical_copies_do_not_fill_the_shortlist(self):

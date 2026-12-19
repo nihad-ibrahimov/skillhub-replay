@@ -1,0 +1,241 @@
+group|target|english|brief|conversation|outcome
+work|ticket-triage|Prioritize this support ticket|support queue triage|Who should handle this customer complaint?|Assign a severity and next step to this issue
+work|design-critique|Critique our checkout layout|usability critique|What's confusing about this screen?|Identify weak hierarchy in these mockups
+work|standup|Prepare a daily standup update|scrum update|What should I tell the team this morning?|Turn yesterday's activity into progress and blockers
+work|policy-lookup|Look up our parental leave policy|company PTO rules|How much vacation can I carry over?|Find the official handbook answer on remote work
+work|meeting-briefing|Prepare a legal meeting briefing|legal prep notes|What do I need before meeting counsel?|Summarize legal context ahead of negotiations
+work|brand-review|Check this copy against our brand voice|brand tone audit|Does this ad sound like us?|Flag departures from our editorial guidelines
+work|capacity-plan|Plan team resource capacity|workload forecast|Can our team take another project next month?|Estimate spare hours per department
+work|status-report|Write a project status report with KPIs|project health report|How are we doing against milestones?|Summarize progress risks and actions for management
+work|meeting-sdk|Integrate Zoom Meeting SDK|Zoom meeting SDK guide|How can I embed Zoom meetings in our app?|Add the Zoom meeting client to my product
+work|team-chat|Use the Zoom Team Chat API|Zoom chat integration|Can our bot post to a Zoom chat channel?|Connect internal chat channels to Zoom
+work|roadmap-update|Reprioritize the product roadmap|roadmap refresh|What should move to next quarter on our roadmap?|Reflect changed priorities in the product timeline
+work|write-spec|Write a PRD for saved searches|feature spec|Can you turn this idea into product requirements?|Define acceptance criteria for this new feature
+work|call-summary|Draft a follow-up from sales call notes|customer call recap|What did we promise on that call?|Turn this transcript into next steps for the buyer
+work|customer-voice|Extract verbatim customer quotes|voice of customer|What are buyers actually saying in their words?|Collect attributed feedback from recent calls
+work|daily-briefing|Prepare a sales morning briefing|today's sales rundown|Which accounts am I meeting today?|Summarize today's meetings and open deals
+work|inbox-sweep|Batch process unread customer email|sweep customer inbox|Can you go through all unread client emails?|Classify unread customer threads and prepare replies
+work|schedule-meeting|Book a team meeting next week|schedule calendar invite|When can we meet for half an hour?|Find a free slot and send an invitation
+work|weekly-wrap|Write my weekly sales wrap|sales week recap|Which deals moved this week?|Summarize Friday's wins and pipeline changes
+work|hiring-screener|Screen the applicants for our vacancy|candidate shortlist|Which resumes should I read first?|Rank these applications against the job criteria
+work|inventory-planner|Calculate when to replenish inventory|restock planning|What do we need to reorder this week?|Use recent sales to forecast stock shortages
+work|invoice-chase|Draft reminders for overdue invoices|late payment follow-up|Who should I nudge about unpaid invoices?|Prepare polite collection emails from the ledger
+work|job-post-builder|Build a hiring packet for a designer|job posting kit|Can you write the vacancy and interview questions?|Produce a job listing and scoring rubric
+work|payroll-prep|Prepare payroll for this pay period|payroll checklist|Is everyone getting paid correctly this Friday?|Check hours and deductions before running salaries
+work|review-reputation|Monitor online reviews for our shop|reputation monitoring|What are people saying about our store online?|Find recent public complaints and suggest replies
+work|sprint-planning|Plan the next engineering sprint|sprint backlog|What can we fit into this sprint?|Pick two weeks of tickets based on capacity
+work|campaign-plan|Design a marketing campaign plan|campaign calendar|How should we launch this promotion?|Outline channels timing and campaign objectives
+work|email-sequence|Write a welcome email sequence|email drip series|Can we send a few messages after signup?|Plan five onboarding emails over two weeks
+work|seo-audit|Audit our website for SEO|organic traffic audit|Why are we invisible in search results?|Prioritize technical search visibility fixes
+work|contract-review|Review a vendor agreement for legal risk|contract redlines|Is this supplier contract safe to sign?|Flag unfavorable clauses in the agreement
+work|triage-nda|Triage a mutual NDA|NDA screening|Does legal need to review this NDA?|Classify a confidentiality agreement by risk
+work|signature-request|Prepare a signature request|e-signature routing|Can we get these documents signed?|Send the agreement through the approval and signing process
+work|kb-article|Write a support knowledge base article|help center article|Can we make this fix into a help page?|Document this resolution for future customers
+work|deal-review|Review the enterprise sales deal|deal inspection|What's holding this opportunity back?|Assess deal health and recommend next steps
+work|pipeline-review|Review our sales pipeline|pipeline health check|Are we on track across all open opportunities?|Identify stalled deals across the funnel
+work|handle-objection|Prepare a reply to pricing objections|sales objection handling|What should I say when the buyer says too expensive?|Address a prospect's concerns about switching
+work|win-loss-review|Analyze why we won and lost deals|sales win loss review|Why did that prospect choose our competitor?|Identify patterns in closed opportunities
+work|slack-search|Search Slack for a launch decision|Slack thread lookup|Where did we discuss this in Slack?|Find messages mentioning the March rollout
+work|slack-messaging|Send a Slack channel announcement|Slack team post|Can you tell everyone in Slack?|Draft and post a message to the channel
+work|view-pdf|Open a PDF for viewing|PDF preview|Can I see what this PDF looks like?|Display the pages of the attached PDF
+work|interview-prep|Prepare a structured hiring interview|interviewer preparation|What should I ask this candidate?|Create an interview plan based on this resume
+work|performance-review|Draft an employee performance review|annual appraisal|How do I summarize their work this year?|Turn manager notes into employee feedback
+work|stakeholder-update|Write an update for project stakeholders|stakeholder briefing|What should we tell sponsors about the delay?|Communicate project changes to leadership
+work|user-research|Plan interviews for user research|UX research plan|How can we understand what users need?|Design a qualitative study for this feature
+work|ux-copy|Improve the error messages in our app|UX microcopy|Can you make this button label clearer?|Write concise empty state instructions
+work|runbook|Create an operational runbook|operations playbook|What steps should on-call follow?|Document the recovery procedure for the team
+work|-|How do penguins stay warm?|penguin insulation|Why don't penguins freeze?|Explain how polar birds retain heat
+work|-|Name the largest desert|largest desert|Is the Sahara the biggest desert?|Compare desert sizes worldwide
+work|-|How do I grow tomatoes?|tomato seedlings|When should I plant tomatoes?|Explain caring for a tomato plant
+accounts|3-statement-model|Build a linked three statement model|three statement forecast|Can you tie the income statement to cash flow and the balance sheet?|Create an integrated financial forecast
+accounts|accrual-schedule|Prepare an expense accrual schedule|accrual rollup|Which expenses have we incurred but not paid?|Schedule outstanding accruals by period
+accounts|audit-xls|Audit a financial workbook|Excel formula audit|Does anything look off in this spreadsheet?|Find inconsistent formulas in a model
+accounts|bond-relative-value|Compare relative value across bonds|bond RV|Which of these bonds looks cheap relative to peers?|Rank bonds by relative pricing
+accounts|buyer-list|Build a list of potential acquirers|buyer universe|Who might buy this company?|Identify strategic and financial buyers for a sale
+accounts|catalyst-calendar|Create an equity catalyst calendar|catalyst dates|What's coming up that could move this stock?|Schedule key events affecting our holdings
+accounts|cim-builder|Draft a confidential information memorandum|CIM draft|Can we put together the confidential sale book?|Create an M&A information memo for prospective buyers
+accounts|clean-data-xls|Normalize a messy Excel dataset|clean spreadsheet|Can you tidy the rows in this workbook?|Standardize formats and remove duplicate Excel entries
+accounts|client-report|Generate a client portfolio report|client performance report|What can I send our client about this quarter's results?|Produce a client-facing portfolio summary
+accounts|client-review|Prepare a client review meeting|client meeting prep|What should we cover with this client tomorrow?|Compile talking points for an investor check-in
+accounts|competitive-analysis|Assess competitors in the industry|competitive landscape|How does our target compare with rivals?|Map market positioning and competitive advantages
+accounts|comps-analysis|Value a business using trading comparables|trading comps|What multiple are similar companies trading at?|Build a peer valuation table
+accounts|dcf-model|Build a discounted cash flow valuation|DCF model|What's the business worth based on future cash flows?|Discount expected cash flows to present value
+accounts|dd-checklist|Prepare an acquisition diligence checklist|due diligence checklist|What documents should we ask the seller for?|List the checks required before buying a company
+accounts|dd-meeting-prep|Plan a management diligence session|diligence interview prep|What should we ask the founder during diligence?|Prepare diligence questions for a management meeting
+accounts|deal-screening|Screen an investment opportunity|initial deal screen|Is this company worth a deeper look?|Check an opportunity against our investment criteria
+accounts|deal-sourcing|Find acquisition targets|source new deals|Where could we find businesses to buy?|Build a prospect pipeline for the investment team
+accounts|deal-tracker|Update the deal tracker|transaction pipeline|Where are we on all current deals?|Record deal stages owners and deadlines
+accounts|deck-refresh|Refresh an existing financial presentation|update old deck|Can you bring last quarter's slides up to date?|Replace stale numbers in the investor deck
+accounts|earnings-analysis|Analyze published quarterly earnings|earnings recap|How did results compare with expectations?|Explain surprises after the earnings release
+accounts|earnings-preview|Prepare a preview ahead of earnings|pre earnings note|What should we watch when they report next week?|Outline key expectations before the release
+accounts|equity-research|Research a listed company|stock research|Can you help me understand this public company?|Summarize fundamentals and competitive position for an equity analyst
+accounts|fixed-income-portfolio|Review our fixed income allocation|bond portfolio analysis|How sensitive is my bond book to rate changes?|Summarize duration and exposure across fixed income holdings
+accounts|funding-digest|Compile recent venture funding rounds|fundraising digest|Who raised capital this week?|Summarize notable financing announcements
+accounts|gl-recon|Reconcile general ledger balances|GL reconciliation|Why don't the ledger and supporting accounts match?|Tie account balances back to source records
+accounts|ib-check-deck|Check a banking pitch deck for mistakes|banker deck QA|Can we send these slides to the client yet?|Flag formatting and number errors in banking slides
+accounts|ic-memo|Write an investment committee memo|IC memo|What do we present to the investment committee?|Summarize the deal thesis and risks for approval
+accounts|initiating-coverage|Initiate coverage on a public stock|coverage initiation|Can you draft our first research note on this ticker?|Write an initial equity coverage report
+accounts|investment-proposal|Draft an investment proposal for a client|portfolio proposal|How should I propose this strategy to the client?|Present a proposed investment allocation and rationale
+accounts|kyc-doc-parse|Extract fields from KYC forms|parse KYC documents|Can you read the onboarding paperwork for me?|Convert client identity forms into structured fields
+accounts|lbo-model|Model a leveraged buyout|LBO forecast|How much leverage can the acquisition support?|Build a buyout model with debt repayment and exit assumptions
+accounts|macro-rates-monitor|Summarize current macro rates|rates monitor|What changed in rates markets overnight?|Prepare a rate market snapshot
+accounts|merger-model|Build a merger model|M&A accretion analysis|Will buying this company increase earnings per share?|Calculate the combined company's EPS impact
+accounts|model-update|Update the existing financial model|refresh forecast assumptions|Can you put the new results into our model?|Roll the latest reported figures into our forecast
+accounts|morning-note|Write a morning market note|daily market briefing|What happened in markets before the open?|Prepare an overnight market summary for the team
+accounts|pitch-deck|Develop an investment banking pitch deck|banking pitch slides|Can we turn this pitch into slides?|Create a presentation for a prospective banking client
+accounts|portfolio-monitoring|Monitor our portfolio companies|investment portfolio tracking|Which companies are slipping behind plan?|Track operating performance across investments
+accounts|ppt-template-creator|Create a reusable presentation template|PowerPoint master template|Can we reuse the style of these slides?|Generate a reusable house style for investment decks
+accounts|pptx-author|Author a PowerPoint from an outline|PPTX authoring|Make a PowerPoint out of these notes|Produce editable slides from my content
+accounts|returns-analysis|Analyze investment returns|return breakdown|How did this investment perform over time?|Break down sources of investment performance
+accounts|sector-overview|Write an industry sector overview|industry primer|Bring me up to speed on this sector|Explain industry structure and growth drivers
+accounts|teaser|Write an anonymous M&A teaser|blind deal teaser|Can we pitch the deal without naming the seller?|Draft a one-page anonymous acquisition opportunity
+accounts|unit-economics|Calculate unit economics|per unit margins|Do we actually make money on each customer?|Estimate contribution and payback per customer
+accounts|variance-commentary|Explain actual versus budget variances|variance commentary|Why did we miss the budget?|Write narrative explanations for financial deviations
+accounts|xlsx-author|Create an Excel workbook from scratch|Excel workbook authoring|Can you put these figures into a new Excel file?|Produce a formatted editable spreadsheet
+accounts|-|Describe the life cycle of a butterfly|butterfly stages|How does a caterpillar turn into a butterfly?|Explain insect metamorphosis
+accounts|-|What makes bread rise?|bread fermentation|Why is my dough rising?|Describe the role of yeast in bread
+accounts|-|Explain the rules of volleyball|volleyball rules|How many touches can we use in volleyball?|Teach a beginner volleyball scoring
+production|dashboarding|Build a Grafana dashboard|dashboard creation|Can you put these metrics on one Grafana screen?|Create a panel layout showing service health
+production|cost-management|Review Grafana Cloud costs|Grafana cost controls|Why is my Grafana bill so high?|Find ways to cut cloud monitoring spend
+production|database-observability|Set up Grafana database observability|DB monitoring|Can we see slow database calls in Grafana?|Track query latency in the database
+production|datasources-provisioning|Provision Grafana data sources|datasource setup|How can I add this data source automatically?|Configure a backend connection in Grafana
+production|fleet-management|Manage a fleet of Alloy collectors|fleet management|Can we control all collectors centrally?|Roll out collector settings across hosts
+production|frontend-session-rca|Investigate a broken frontend session|browser session RCA|What happened during this user's session?|Find the cause of a single browser failure
+production|grafana-scenes|Develop an app with Grafana Scenes|Scenes plugin|Can we build the view using Scenes?|Create an interactive Scenes layout
+production|k6-browser-test|Write a k6 browser test|browser checks in k6|Can k6 drive the browser through checkout?|Simulate a browser journey with k6
+production|k6-cloud-investigate-test|Investigate a failed k6 cloud run|k6 cloud test analysis|What went wrong in yesterday's cloud load test?|Explain failed checks in a hosted k6 run
+production|k6-docs|Find k6 documentation|k6 reference|Where is the manual for k6?|Look up supported k6 options
+production|k6-perf-test-website|Load test a website with k6|website load test|Can the website handle a spike in visitors?|Measure HTTP performance under simulated traffic
+production|k6-test-maintenance|Maintain existing k6 tests|update k6 scripts|Can you fix my outdated k6 test suite?|Refresh load testing scripts after an API change
+production|k6-trend-analysis|Compare k6 performance over time|k6 historical trends|Are the load tests getting slower?|Chart performance changes across test runs
+production|loki|Query logs with Loki|LogQL search|How do I search these logs in Grafana Loki?|Filter Loki entries by service name
+production|loki-label-analyzer|Analyze Loki label cardinality|Loki label audit|Which log labels are exploding in number?|Identify problematic labels in Loki
+production|mimir|Configure Grafana Mimir|Mimir storage|How can I get started with Mimir?|Set up scalable metrics storage using Mimir
+production|oncall-irm|Configure an on-call schedule in Grafana|on-call rotations|Who should be paged this weekend?|Set up escalation shifts for responders
+production|opentelemetry|Send OpenTelemetry data to Grafana|OTel integration|How do I connect OTel to Grafana?|Route telemetry from an OTel collector
+production|performance-rca|Find a service performance regression|latency RCA|Why did this endpoint get slow?|Identify the cause of high response time
+production|prometheus-cardinality-troubleshooter|Troubleshoot high Prometheus cardinality|series explosion|Why do we have so many Prometheus time series?|Find metrics responsible for cardinality growth
+production|prometheus-label-strategy|Design Prometheus labels|metric label strategy|Which dimensions should we put on our metrics?|Define consistent naming for Prometheus labels
+production|promql|Write PromQL for request rate|PromQL query|How do I calculate requests per second in Prometheus?|Compute a moving average using PromQL
+production|pyroscope|Inspect profiles in Grafana Pyroscope|continuous profiling|Where does Pyroscope say the CPU time goes?|Analyze flame graphs in Pyroscope
+production|synthetic-monitoring-checks|Configure Grafana synthetic checks|synthetic uptime|Can we ping this URL every minute?|Create an outside-in availability probe
+production|tempo|Explore traces in Grafana Tempo|TraceQL search|Where did this trace go in Tempo?|Find a distributed trace by span attributes
+production|react-19-plugin-migration|Upgrade Grafana plugin to React 19|React 19 migration|Will our plugin work with React nineteen?|Port the Grafana extension to the new React version
+production|plugin-bundle-size|Reduce Grafana plugin size|plugin bundle audit|Why is this plugin download huge?|Identify large assets in a Grafana plugin
+production|private-connectivity|Use private data source connections in Grafana|Grafana private connection|Can Grafana Cloud reach our internal service privately?|Connect to an internal data source without public exposure
+production|adaptive-metrics|Configure Grafana Adaptive Metrics|adaptive metrics rules|Can we aggregate unused metric series automatically?|Reduce unused metric volume with Adaptive Metrics
+production|netlify-access-control|Configure Netlify site access control|Netlify access rules|Can only my teammates open our preview site?|Restrict visitor access to a Netlify deployment
+production|netlify-agent-runner|Run an agent on Netlify|Netlify agent runner|How do I start a coding agent on Netlify?|Execute an automated agent task on Netlify
+production|netlify-ai-gateway|Set up Netlify AI Gateway|Netlify model gateway|Can I call models through Netlify?|Route AI requests through Netlify's gateway
+production|netlify-blobs|Store objects in Netlify Blobs|Netlify blob store|Where do I put binary data on Netlify?|Persist an uploaded image in Netlify object storage
+production|netlify-caching|Configure Netlify CDN caching|Netlify cache headers|Why is Netlify serving stale assets?|Control how long the CDN keeps pages
+production|netlify-config|Write netlify.toml settings|Netlify config file|Which settings belong in netlify.toml?|Specify a build directory in Netlify configuration
+production|netlify-database|Create a Netlify database|Netlify SQL|Does Netlify offer a database for my app?|Persist relational records with Netlify
+production|netlify-deploy|Publish my site on Netlify|deploy to Netlify|Can we get this live on Netlify today?|Push the finished site to production on Netlify
+production|netlify-edge-functions|Build a Netlify Edge Function|Netlify edge handler|Can this logic run near visitors on Netlify?|Intercept requests at the network edge
+production|netlify-forms|Collect submissions with Netlify Forms|Netlify form handling|Where do Netlify contact form entries go?|Capture contact submissions without a server
+production|netlify-frameworks|Choose Netlify settings for a web framework|Netlify framework support|Will Netlify detect my framework?|Use the appropriate Netlify framework adapter
+production|netlify-functions|Implement a Netlify serverless function|Netlify backend function|Can I run this Node handler on Netlify?|Add a serverless API endpoint to a Netlify site
+production|netlify-identity|Add user login with Netlify Identity|Netlify authentication|How can visitors sign into my Netlify app?|Handle registration with Netlify Identity
+production|netlify-image-cdn|Resize assets with Netlify Image CDN|Netlify image optimization|Can Netlify make my pictures smaller on demand?|Deliver responsive images from Netlify
+production|netlify-mcp-servers|Configure a Netlify MCP server|Netlify MCP|Can I host my MCP tools on Netlify?|Expose tool calls from a Netlify MCP endpoint
+production|netlify-server|Use the Netlify server API|Netlify server runtime|How does the Netlify server package work?|Integrate server-side Netlify utilities
+production|-|Explain how volcanoes form|volcano formation|Where does lava come from?|Describe the origin of volcanic mountains
+production|-|Teach me the backstroke|backstroke technique|How do I swim on my back?|Explain backstroke arm movement
+production|-|Describe the moons of Mars|Martian satellites|How many moons does Mars have?|List Mars's natural satellites
+media|n8n-agents-official|Build an agent in n8n with tools|n8n agent setup|How can my n8n bot choose which tool to call?|Let an n8n assistant take actions on its own
+media|n8n-binary-and-data-official|Pass a PDF between n8n nodes|n8n binary files|Why is my attachment missing from the next n8n step?|Preserve image bytes through an n8n workflow
+media|n8n-code-nodes-official|Write a JavaScript code node for n8n|n8n code example|Can I run Python inside an n8n node?|Transform all n8n items using a custom script
+media|n8n-credentials-and-security-official|Store OAuth credentials safely in n8n|n8n credential storage|Where should I put my n8n API secret?|Keep tokens out of my exported n8n workflow
+media|n8n-data-tables-official|Create an n8n data table|n8n row upsert|How can I save records between n8n runs?|Persist rows in n8n without a separate database
+media|n8n-debugging-official|Diagnose why an n8n workflow failed|debug n8n flow|Can you find the broken node in my n8n run?|Identify what went wrong in the last execution
+media|n8n-error-handling-official|Set up an error workflow in n8n|n8n error trigger|Can n8n retry failed requests?|Notify me whenever an n8n run fails
+media|n8n-expressions-official|Reference a previous n8n node in an expression|n8n expression syntax|How do I use $json in n8n?|Fill a parameter from the previous step dynamically
+media|n8n-loops-official|Loop through n8n items in batches|n8n batch loop|How do I process ten rows at a time in n8n?|Iterate over every page of results in n8n
+media|n8n-node-configuration-official|Configure parameters for an n8n HTTP node|n8n node settings|What fields does this n8n node require?|Choose the right operation for my n8n node
+media|n8n-subworkflows-official|Call one workflow from another in n8n|n8n subworkflow inputs|Can I reuse part of an n8n flow?|Split this automation into reusable child workflows
+media|n8n-workflow-lifecycle-official|Activate a saved workflow in n8n|publish n8n workflow|How do I update a live n8n flow?|Move this n8n workflow from draft to production
+media|agents|Create an ElevenLabs voice agent|ElevenLabs phone bot|Can you build a talking receptionist for ElevenLabs?|Answer calls using a conversational AI agent
+media|dubbing|Dub this video into German|video dubbing|Can you make the actors speak Spanish?|Localize this clip while preserving the original voices
+media|music|Compose background music for my trailer|generate a soundtrack|Can you make a short instrumental theme?|Give me a looping piano backing track
+media|setup-api-key|Configure my ElevenLabs API key|ElevenLabs key setup|Where do I put my ElevenLabs token?|Get ElevenLabs credentials working locally
+media|sound-effects|Generate the sound of a door creaking|footstep sound effect|Can you make a thunder noise for my game?|Produce a three second audio effect of breaking glass
+media|speech-to-text|Transcribe this interview recording|audio transcription|What did the speakers say in this file?|Turn the podcast into timestamped text
+media|text-to-speech|Read a script aloud with ElevenLabs|text to voice|Can you narrate this article?|Produce a spoken recording of this text
+media|voice-changer|Change the voice in this recording|voice conversion|Can you make me sound like a different speaker?|Keep the performance but replace the speaker's voice
+media|voice-isolator|Isolate speech from background music|clean noisy voice|Can you remove the traffic from this recording?|Recover clear vocals from a noisy interview
+media|defuddle|Extract a clean article from a webpage|defuddle this URL|Can I save this page without its menus?|Get the article as Markdown without ads
+media|json-canvas|Build an Obsidian Canvas file|JSON canvas edges|Can you connect my notes on a canvas?|Produce a .canvas mind map with linked cards
+media|obsidian-bases|Create an Obsidian Base for reading lists|Obsidian base filters|How do I add formulas to a .base file?|Show my notes in a sortable Bases table
+media|obsidian-cli|Search my vault with the Obsidian CLI|Obsidian terminal commands|How can I open a note from the command line?|Automate vault edits from a shell using Obsidian
+media|obsidian-headless|Sync my Obsidian vault on a headless server|headless Obsidian sync|Can I sync notes without the desktop app running?|Keep a server copy of my vault updated without a GUI
+media|obsidian-markdown|Add wikilinks and callouts to this note|Obsidian Markdown syntax|How do I embed another note in Obsidian?|Format my notes with properties and internal links
+media|tavily-entity|Look up company details with Tavily|Tavily entity lookup|What can Tavily tell me about this company?|Enrich this company record with entity data
+media|tavily-list|Find a list of startups with Tavily|Tavily company list|Which companies match these criteria in Tavily?|Return a structured list of potential suppliers
+media|tavily-monitor|Monitor a competitor's website for changes|Tavily recurring alerts|Can you watch the web for news about our brand?|Alert me when new articles appear about this topic
+media|tavily-research|Research battery recycling in depth with Tavily|Tavily research report|Can you investigate this topic across multiple sources?|Deliver a detailed cited report based on web research
+media|tavily-sdk|Integrate the Tavily Python SDK|Tavily client example|How do I use Tavily in my Node app?|Add Tavily API calls to my application
+media|tavily-search|Search the web for today's headlines|Tavily web query|Can you look this up online quickly?|Return five relevant web results for this keyword
+media|assess-release|Assess release readiness in Jira|release risk review|Are we ready to ship this version?|Surface unresolved blockers for our upcoming release
+media|atlassian-mcp-code-search|Find this function in our Bitbucket code|Atlassian code search|Where is the checkout class defined in our repositories?|Locate the source file that implements this method
+media|capture-tasks-from-meeting-notes|Turn meeting notes into Jira tasks|meeting follow-ups|Can you pull action items out of these minutes?|Create tickets for the commitments in our meeting transcript
+media|catch-up|Catch me up on recent team activity|Atlassian daily digest|What did I miss while I was away?|Summarize changes across my projects since Friday
+media|decision-trace|Trace why the team chose Postgres|decision history|Who decided to postpone the migration?|Find the discussion behind our architectural decision
+media|dependency-map|Map dependencies between Jira projects|cross-team dependencies|What teams are blocking this work?|Show which issues depend on one another
+media|generate-status-report|Generate a project status report from Jira|weekly status update|Can you summarize project progress for leadership?|Draft a stakeholder update with milestones and risks
+media|jira-sprint-dashboard|Build a sprint dashboard in Jira|sprint burndown dashboard|How is our current sprint tracking?|Visualize sprint progress and workload by assignee
+media|search-company-knowledge|Search Confluence for our vacation policy|internal knowledge lookup|Where is our onboarding guide documented?|Find the internal page about expense approvals
+media|spec-to-backlog|Convert this product specification into a Jira backlog|spec to stories|Can you break this PRD into tickets?|Create epics and stories from a requirements document
+media|teamwork-graph-context|Get context from the Atlassian Teamwork Graph|teamwork graph lookup|How are these people and projects connected in Atlassian?|Gather linked context about this team from the Teamwork Graph
+media|triage-issue|Triage an incoming Jira bug|issue triage|Has someone already reported this bug?|Classify this issue and identify possible duplicates
+media|-|Explain the water cycle|evaporation basics|Where does rain come from?|Describe cloud formation
+media|-|Solve a quadratic equation|quadratic roots|What is the square root of 81?|Calculate the hypotenuse of a right triangle
+media|-|Teach me to juggle|juggling practice|How do I juggle three balls?|Learn a beginner juggling routine
+engineering_new|airflow-dag-patterns|Create an Airflow DAG for nightly imports|Airflow dependencies|How can I schedule retries in Apache Airflow?|Orchestrate daily extraction jobs with Airflow
+engineering_new|angular-migration|Migrate an AngularJS site to Angular|AngularJS upgrade|Can we replace AngularJS controllers one by one?|Move a legacy Angular app to standalone components
+engineering_new|architecture-decision-records|Record the architecture decision to use queues|ADR template|How should I document this tradeoff in an ADR?|Capture context and consequences of choosing this architecture
+engineering_new|async-python-patterns|Run these Python coroutines concurrently|asyncio gather|How do I stop blocking the Python event loop?|Fetch many URLs concurrently using async Python
+engineering_new|bats-testing-patterns|Write Bats tests for a shell script|Bash test suite|How can I assert exit codes with Bats?|Cover my shell functions with automated tests
+engineering_new|bazel-build-optimization|Speed up Bazel builds|Bazel remote cache|Why does Bazel rebuild unchanged targets?|Cut build times across our Bazel monorepo
+engineering_new|billing-automation|Automate recurring subscription invoices|recurring billing|Can we automatically remind customers about overdue payments?|Collect monthly fees and handle failed renewals
+engineering_new|changelog-automation|Generate a changelog from commits|automated release notes|Can we derive release notes from Git history?|Publish a change summary with every version
+engineering_new|cqrs-implementation|Implement CQRS in our service|CQRS read models|How can I split commands from queries?|Separate read and write workloads in this application
+engineering_new|data-quality-frameworks|Add Great Expectations data validations|data quality checks|How do I detect bad rows before loading them?|Prevent malformed datasets from reaching production
+engineering_new|data-storytelling|Turn our metrics into a compelling narrative|data storytelling|Can you explain these results as a story?|Help executives understand the message behind this chart
+engineering_new|dbt-transformation-patterns|Build incremental dbt models|dbt staging layers|How should I organize transformations in dbt?|Materialize daily changes in the warehouse with dbt
+engineering_new|distributed-tracing|Trace requests across microservices|Jaeger tracing|Where is this request spending time between services?|Follow a call through multiple services using trace IDs
+engineering_new|fastapi-templates|Scaffold a FastAPI service|FastAPI boilerplate|Can you give me a starter project for FastAPI?|Set up a production ready FastAPI project
+engineering_new|gdpr-data-handling|Implement GDPR data deletion requests|GDPR consent flow|How should we handle a right to erasure request?|Make personal data processing compliant with EU privacy rules
+engineering_new|github-actions-templates|Create a GitHub Actions workflow for tests|GitHub Actions YAML|How can I run builds on each GitHub pull request?|Validate every commit automatically using GitHub Actions
+engineering_new|gitlab-ci-patterns|Set up a GitLab pipeline|GitLab CI stages|Can I cache dependencies in GitLab CI?|Run our build and deployment on GitLab runners
+engineering_new|go-concurrency-patterns|Build a worker pool with goroutines|Go channels|How can I coordinate concurrent workers in Go?|Process jobs in parallel with bounded Go routines
+engineering_new|helm-chart-scaffolding|Create a Helm chart for our API|Helm chart template|How do I parameterize values in Helm?|Package our Kubernetes app for installation with Helm
+engineering_new|incident-runbook-templates|Write an outage response runbook|incident playbook|What steps should responders follow when the database goes down?|Give the on-call team a step-by-step recovery guide
+engineering_new|kpi-dashboard-design|Design an executive KPI dashboard|KPI layout|Which metrics belong on a leadership dashboard?|Give managers a quick view of business performance
+engineering_new|market-sizing-analysis|Estimate the total addressable market|TAM SAM SOM|How big is the potential market for this product?|Calculate a bottom-up market opportunity
+engineering_new|on-call-handoff-patterns|Prepare the next on-call shift handoff|pager rotation handover|What should I tell the engineer taking over my shift?|Transfer ongoing incident context to the next responder
+engineering_new|openapi-spec-generation|Generate an OpenAPI specification|Swagger schema|Can I derive an OpenAPI document from these routes?|Describe all endpoints in a machine-readable API contract
+engineering_new|paypal-integration|Add PayPal checkout to our store|PayPal payments|Can customers pay through PayPal?|Accept purchases and refunds with PayPal
+engineering_new|postgresql-table-design|Design PostgreSQL tables for orders|Postgres schema|How should I choose column types in Postgres?|Model customer relationships with PostgreSQL constraints
+engineering_new|postmortem-writing|Write a blameless postmortem for an outage|incident retrospective|Can you document what went wrong after the outage?|Summarize the incident timeline and preventive actions
+engineering_new|python-packaging|Build a Python wheel for PyPI|Python package publishing|How can others pip install my library?|Distribute my Python module as an installable package
+engineering_new|react-state-management|Manage shared React state with Zustand|Redux state store|Where should I put global state in React?|Keep data synchronized across React components
+engineering_new|screen-reader-testing|Test our checkout with a screen reader|NVDA testing|How can I check what VoiceOver announces?|Verify that blind users can navigate the form by audio
+engineering_new|spark-optimization|Optimize Apache Spark joins|Spark partition tuning|Why is my Spark job shuffling so much data?|Reduce execution time for a skewed Spark workload
+engineering_new|sql-optimization-patterns|Optimize this slow SQL query|SQL explain plan|Why is the database doing a full table scan?|Make this expensive join use an index
+engineering_new|stripe-integration|Integrate Stripe Checkout|Stripe webhooks|How can I accept cards with Stripe?|Process customer payments through Stripe
+engineering_new|tailwind-design-system|Build a design system with Tailwind CSS|Tailwind theme tokens|How do I share Tailwind styles across apps?|Standardize our components with Tailwind utilities
+engineering_new|typescript-advanced-types|Write conditional types in TypeScript|TypeScript generics|Can I infer a mapped type from these keys?|Make invalid inputs impossible with TypeScript utility types
+engineering_new|uv-package-manager|Manage Python dependencies with uv|uv lockfile|How do I switch from pip to uv?|Reproduce my Python environment using uv sync
+engineering_new|browser-testing-with-devtools|Inspect the broken page with Chrome DevTools|DevTools browser test|Can you check this layout in a real browser?|Verify browser behavior using the Chrome console
+engineering_new|code-simplification|Simplify this deeply nested function|reduce code complexity|Can you make this code easier to read?|Remove unnecessary abstractions without changing behavior
+engineering_new|context-engineering|Plan the context window for a coding agent|agent context budget|How do I stop my assistant losing context?|Give the model the right information without wasting tokens
+engineering_new|idea-refine|Refine a rough product idea|idea refinement|Can we flesh out this vague app concept?|Turn a fuzzy idea into a clear proposal
+engineering_new|incremental-implementation|Implement the feature in small increments|incremental coding|Can we build this one working slice at a time?|Deliver each change as a small testable step
+engineering_new|interview-me|Interview me about project requirements|requirements interview|Can you ask me questions before you start?|Uncover my unstated requirements through a conversation
+engineering_new|planning-and-task-breakdown|Break this project into a development plan|task breakdown|How do we divide this project into manageable pieces?|Produce an ordered list of implementation tasks
+engineering_new|shipping-and-launch|Prepare our product launch checklist|launch readiness|Is this feature ready to ship?|Coordinate the rollout and checks after launch
+engineering_new|test-driven-development|Use test driven development for this feature|red green refactor|Can we write the failing test first?|Implement the behavior one failing test at a time
+engineering_new|-|Explain why the seasons change|Earth axial tilt|Why is June cold in Australia?|Describe seasonal temperature changes
+engineering_new|-|List ingredients for banana bread|banana loaf recipe|How ripe should bananas be for baking?|Bake a moist loaf with bananas
+engineering_new|-|Teach me the rules of chess|chess castling|Can a knight jump over another piece?|Understand how to move each chess piece

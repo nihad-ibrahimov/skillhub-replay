@@ -5,8 +5,6 @@ from collections import Counter
 from functools import lru_cache
 from math import log
 
-from . import operations
-from . import turkish as tr
 from .conflicts import MODELS
 from .inventory import Problem, digest
 
@@ -18,30 +16,18 @@ FILES = {
 }
 
 
-MULTI_REV = "2c4055b12046f11709e9df2c122e59ffbdc2f900"
-MULTI_BASE = (
-    f"https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/resolve/{MULTI_REV}/"
-)
-MULTI_FILES = {
-    "tokenizer.json": "b60b6b43406a48bf3638526314f3d232d97058bc93472ff2de930d43686fa441",
-    "onnx/model_quantized.onnx": "66fc00f5f29afcaff34092e1bdd20008ca3918265a82fb9695a551e510cc4ebc",
+RANK_REV = "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
+RANK_BASE = f"https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2/resolve/{RANK_REV}/"
+RANK_FILES = {
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "onnx/model_quantized.onnx": "e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe",
 }
 
 
-E5_REV = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
-E5_BASE = f"https://huggingface.co/Xenova/multilingual-e5-small/resolve/{E5_REV}/"
-E5_FILES = {
-    "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
-    "onnx/model_quantized.onnx": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
-}
-
-
-def model_files(download=False, *, multi=False, e5=False):
+def model_files(download=False, *, reranker=False):
     files, base, prefix = (
-        (MULTI_FILES, MULTI_BASE, "multi-") if multi else (FILES, BASE, "semantic-")
+        (RANK_FILES, RANK_BASE, "rank-") if reranker else (FILES, BASE, "semantic-")
     )
-    if e5:
-        files, base, prefix = E5_FILES, E5_BASE, "e5-"
     paths = []
     for name, expected in files.items():
         path = MODELS / (prefix + name.split("/")[-1])
@@ -61,17 +47,15 @@ def model_files(download=False, *, multi=False, e5=False):
     return paths
 
 
-@lru_cache(maxsize=3)
-def encoder(multi=False, e5=False):
+@lru_cache(maxsize=2)
+def encoder(reranker=False):
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
-    vocab, weights = model_files(multi=multi, e5=e5)
+    vocab, weights = model_files(reranker=reranker)
     tok = Tokenizer.from_file(str(vocab))
     tok.enable_truncation(max_length=144)
-    tok.enable_padding(
-        pad_id=1 if multi or e5 else 0, pad_token="<pad>" if multi or e5 else "[PAD]"
-    )
+    tok.enable_padding(pad_id=0, pad_token="[PAD]")
     ort.disable_telemetry_events()
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
@@ -80,10 +64,10 @@ def encoder(multi=False, e5=False):
     return tok, session
 
 
-def embed(sentences, *, multi=False, e5=False):
+def embed(sentences):
     import numpy as np
 
-    tok, session = encoder(multi, e5)
+    tok, session = encoder()
     out = []
     for i in range(0, len(sentences), 12):
         enc = tok.encode_batch(sentences[i : i + 12])
@@ -100,68 +84,31 @@ def embed(sentences, *, multi=False, e5=False):
 STOP = set(
     "use uses using the and or for from with into to when this that an of in is by on a as at can you your should need needs want agent skill skills local help please do make my me it i".split()
 )
-ALIASES = {
-    "erişilebilirlik": "accessibility wcag",
-    "performans": "performance",
-    "hızlandır": "performance",
-    "sunum": "presentation slides",
-    "slayt": "slides",
-    "belge": "document",
-    "sayfa": "page",
-    "site": "website",
-    "tablo": "spreadsheet",
-    "resim": "image",
-    "görsel": "image",
-    "test": "test",
-    "tasarla": "design",
-    "yayınla": "deploy publish",
-    "yükle": "upload",
-    "rapor": "report",
-    "özet": "summary",
-    "fotoğraf": "photo",
-    "araştır": "research",
-    "arayüz": "frontend",
-    "tasarım": "design",
-    "çiz": "draw",
-    "oluştur": "create",
-    "düzelt": "fix",
-    "hazırla": "prepare",
-    "hata": "debug",
-    "hız": "speed",
-    "arama": "search",
-    "sıralama": "ranking",
-    "veritabanı": "database",
-    "modül": "module",
-    "sağlayıcı": "provider",
-    "dokümantasyon": "documentation",
-    "uyarı": "warning",
-    "gezinme": "navigation",
-    "simülatör": "simulator",
-    "oturum": "authentication login",
-    "sunucusuz": "serverless",
-    "fonksiyon": "function",
-    "depolama": "storage",
-    "uzaktan": "remote",
-    "makale": "article paper",
-    "geçit": "gateway",
-    "sürücü": "driver",
-    "adaptör": "adapter",
-    "yapılandırma": "configuration",
-    "taşı": "migrate",
-    "kod": "code",
-    "tarayıcı": "browser",
-    "grafik": "chart",
-}
+
+
+def rerank(task, passages):
+    """Jointly score each English request and candidate with a cross-encoder."""
+    import numpy as np
+
+    tok, session = encoder(True)
+    pairs = tok.encode_batch([(task, p) for p in passages])
+    inputs = {
+        key: np.asarray([getattr(pair, attr) for pair in pairs], dtype=np.int64)
+        for key, attr in (
+            ("input_ids", "ids"),
+            ("attention_mask", "attention_mask"),
+            ("token_type_ids", "type_ids"),
+        )
+    }
+    logits = session.run(["logits"], inputs)[0][:, 0]
+    if not np.isfinite(logits).all():
+        raise ValueError("Non-finite relevance scores")
+    # Compress extreme logits. These scores are not calibrated probabilities.
+    return 1 / (1 + np.exp(-np.clip(logits, -24, 24) / 3))
 
 
 def expand(task):
-    words = re.findall(r"\w+", tr.fold(task))
     translations = []
-    if tr.is_turkish(task):
-        for word in words:
-            match = next((k for k in ROOTS if word.startswith(k)), None)
-            if match and word != ROOTS[match]:
-                translations.append(ROOTS[match])
     # Enrich short action-object requests before applying the same ranker.
     for pattern, phrase in [
         (
@@ -197,116 +144,15 @@ def summary(pkg):
 # down in a description need not represent the primary operation of the skill.
 FAMILIES = {
     "create": "author authoring write writer writing create creates creating creator build builder generate generator",
-    "review": "review reviewable reviewer review audit inspect check evaluate incele denetle",
-    "install": "install installer installation installs setup configure kur yükle",
-    "edit": "edit editing modify update updates upgrade change revise organize düzenle değiştir güncelle",
+    "review": "review reviewable reviewer review audit inspect check evaluate",
+    "install": "install installer installation installs setup configure",
+    "edit": "edit editing modify update updates upgrade change revise organize",
     "test": "test tests testing debug debugging diagnose troubleshoot",
     "export": "export render rendering output",
     "preview": "preview previews",
-    "draw": "draw paint illustrate illustration imagegen çiz",
+    "draw": "draw paint illustrate illustration imagegen",
 }
 ACTIONS = {word: group for group, words in FAMILIES.items() for word in words.split()}
-ALIASES.update(
-    {
-        "beceri": "skill",
-        "talimat": "instructions",
-        "yönerge": "instructions",
-        "incele": "review",
-        "denetle": "audit",
-        "değişiklik": "changes",
-        "düzenle": "edit",
-        "değiştir": "modify",
-        "güncelle": "update",
-        "yükselt": "upgrade",
-        "yaz": "write",
-        "yeni": "new",
-        "kurulum": "setup",
-        "paketle": "package repository",
-        "dosya": "file",
-        "sınav": "quiz",
-        "soru": "questions",
-        "yorum": "comments",
-        "evcil": "pet",
-        "çevir": "convert",
-        "altyazı": "captions",
-        "önizleme": "preview",
-        "harita": "maps",
-        "dışa": "export",
-        "depo": "repository",
-        "sadeleştir": "simplify",
-        "bileşen": "component",
-        "kaynak": "source",
-        "çalıştır": "run",
-        "kullanıcı": "user",
-        "erişim": "access",
-        "güvenlik": "security",
-        "uygulama": "application",
-        "geliştir": "develop",
-        "ölç": "measure",
-        "dağıtım": "deployment",
-        "işlem": "operation",
-        "işlemci": "cpu",
-        "bağlantı": "connection",
-        "havuz": "pool",
-        "paketler": "packages",
-        "paketi": "package",
-        "sorgu": "query",
-        "yavaş": "slow",
-        "şema": "schema",
-        "yol": "path",
-        "satır": "line",
-        "kapsama": "coverage",
-        "ortam": "environment",
-        "izole": "isolated sandbox",
-        "rakip": "competitor",
-        "karşılaştır": "compare",
-        "araştırma": "research",
-        "müşteri": "customer",
-        "ziyaretçi": "visitor",
-        "görüşme": "interview",
-        "pazarlama": "marketing",
-        "içerik": "content",
-        "planı": "plan",
-        "strateji": "strategy",
-        "iyileştir": "improve",
-        "yazı": "text",
-        "metin": "text",
-        "metn": "text",
-        "bayrak": "flag",
-        "yardım": "help",
-        "araç": "tool",
-        "belgeler": "documentation",
-        "tanıtım": "promotional",
-        "video": "video",
-        "istek": "request",
-        "cevapla": "reply",
-        "aktar": "convert",
-        "hücre": "cell",
-        "kayıt": "record",
-        "sayı": "number",
-        "durum": "status",
-        "haftalık": "weekly",
-        "görev": "task",
-        "izle": "monitor",
-        "sıfırdan": "new",
-        "geliştirme": "development",
-        "danış": "consult",
-        "açıklama": "description",
-        "entegrasyon": "integration",
-        "geçmek": "migrate",
-        "asistan": "agent assistant",
-        "doğrulama": "verification",
-        "mağaza": "app store",
-        "kullanım": "usage",
-        "gönder": "send submit",
-        "takım": "team",
-        "eğit": "training",
-        "sürüm": "version",
-        "dönüştür": "convert",
-        "veri": "data",
-    }
-)
-ROOTS = {tr.fold(k): v for k, v in sorted(ALIASES.items(), key=lambda x: -len(x[0]))}
 
 
 def normalized(value):
@@ -318,32 +164,7 @@ def intent(value):
 
 
 def enrich(task):
-    # Preserve original text for the multilingual encoder.
     parts = [expand(task)]
-    if tr.is_turkish(task):
-        for pattern, phrase in [
-            (
-                r"\b(?:web sitesi\w*|arayüz\w*)\b.*\b(?:tasarla|oluştur|hazırla)",
-                "build new frontend website",
-            ),
-            (
-                r"\b(?:skill\w*|beceri\w*)\b.*\b(?:yaz|oluştur|hazırla)",
-                "create skill instructions",
-            ),
-            (r"\bgerçek zaman", "realtime"),
-            (r"\bveri küme", "dataset"),
-            (r"\byapay zeka", "AI"),
-            (r"\bçekme iste", "pull request"),
-            (r"\barama motor\w*", "search engine optimization"),
-            (r"\b(?:git\s+)?(?:dal|dallar)\b.*\baç", "create git branch"),
-            (r"\b(?:sına\w*|alıştırma\w*)\b.*\bsoru\w*", "practice quiz questions"),
-            (
-                r"\b(?:tekrar|çalışma)\b.*\b(?:hafta\w*|planla|takvim\w*)",
-                "study revision schedule",
-            ),
-        ]:
-            if re.search(pattern, task, re.I):
-                parts.insert(0, phrase)
     for pattern, phrase in [
         (
             r"\b(?:reusable|agent|assistant|codex)\b.*\b(?:instructions|workflow|capability)\b",
@@ -353,9 +174,8 @@ def enrich(task):
         (r"\b(?:quiz|self assessment|flashcards)\b", "generate practice questions"),
         (r"\b(?:reply to|respond to)\b.{0,45}\bfeedback\b", "reply comments"),
         (r"\b(?:new|create|write|author|build)\b.{0,70}\bskills?\b", "create skill"),
-        (r"\b(?:beceri\w*|skill\w*)\b.*\bkur\b", "install skill"),
-        (r"\b(?:paint|draw|illustrat\w*|çiz)\b", "generate image illustration"),
-        (r"\b(?:ekran okuyucu|screen reader)\b", "accessibility"),
+        (r"\b(?:paint|draw|illustrat\w*)\b", "generate image illustration"),
+        (r"\b(?:screen reader)\b", "accessibility"),
         (r"\b(?:git|staged)\b.*\bmessage\b", "commit"),
         (
             r"\b(?:patch|code change|diff)\b.*\b(?:mistakes|defects|issues|bugs)\b",
@@ -405,6 +225,106 @@ def primary(pkg):
     return intent(name) or intent(desc)
 
 
+# Expand short requests with action terms shared across providers.
+PHRASES = [
+    (r"\b(?:newer|latest|next)\b.{0,32}\b(?:release|version)\b", "upgrade upgrading"),
+    (r"\bdocument\b.{0,35}\bresource\b", "docs documentation"),
+    (r"\b(?:execute|run)\b.{0,38}\bacceptance tests?", "run acceptance tests"),
+    (r"\b(?:complaint|support request|customer issue)\b", "support ticket triage"),
+    (r"\b(?:vacation|pto|parental leave|carry over)\b", "policy leave"),
+    (r"\b(?:room for|take (?:on )?another|workload|spare hours)\b", "capacity planning"),
+    (r"\b(?:milestones|project health)\b", "status report"),
+    (r"\b(?:product requirements|feature requirements)\b", "write spec prd"),
+    (r"\b(?:what did|promis\w*)\b.{0,36}\bcall\b", "call summary"),
+    (r"\b(?:schedule|book|find a time|when can we)\b.{0,28}\bmeet\w*", "schedule meeting"),
+    (r"\b(?:meetings?|accounts?)\b.{0,25}\btoday\b", "daily briefing"),
+    (r"\b(?:unread|unanswered)\b.{0,25}\b(?:email|mail|threads)\w*", "inbox triage"),
+    (r"\b(?:search results|organic traffic)\b", "seo"),
+    (r"\b(?:help page|help center|knowledge base)\b", "kb article"),
+    (r"\b(?:where|find|locate)\b.{0,32}\b(?:discuss|thread|messages)\w*", "search"),
+    (r"\b(?:tell everyone|post a message|send an announcement)\b", "messaging"),
+    (r"\b(?:ask|questions)\b.{0,35}\bcandidate\b", "interview prep"),
+    (
+        r"\b(?:incurred|outstanding)\b.{0,26}\b(?:unpaid|not paid|expenses?)\b",
+        "accrual schedule",
+    ),
+    (r"\b(?:compare|compared)\b.{0,34}\b(?:rivals|competitors)\b", "competitive analysis"),
+    (r"\b(?:businesses|companies)\b.{0,15}\bto buy\b", "deal sourcing"),
+    (r"\bslides\b.{0,28}\bup to date\b", "deck refresh"),
+    (r"\b(?:raised capital|funding rounds?)\b", "funding digest"),
+    (r"\b(?:bond book|bond allocation)\b", "fixed income portfolio"),
+    (r"\b(?:leverage|debt)\b.{0,22}\bacquisition\b", "lbo model"),
+    (r"\b(?:buying|acquisition)\b.{0,38}\bearnings per share\b", "merger model"),
+    (r"\bmarkets?\b.{0,18}\bbefore the open\b", "morning note"),
+    (r"\breuse\b.{0,30}\bslides\b", "ppt template"),
+    (r"\b(?:investment|portfolio)\b.{0,20}\bperform\b", "returns analysis"),
+    (r"\bmetrics\b.{0,36}\b(?:one|single)\b.{0,16}\bscreen\b", "dashboarding"),
+    (r"\b(?:bill|invoice)\b.{0,20}\b(?:high|jump|spike)\b", "cost management"),
+    (r"\b(?:sign in|sign into|log into)\b", "login identity"),
+    (r"\bconference call", "conference calls"),
+    (r"\b(?:migrate|switch)\b.{0,42}\b(?:to|from)\b", "migration migrate"),
+    (r"\bsend\b.{0,30}\bmessage\b", "send message"),
+    (r"\bdevelopment container", "devcontainer"),
+    (r"\bllm observability", "llmo"),
+    (r"\b(?:kql|adx)\b", "kusto"),
+    (r"\bquery\b", "querying"),
+    (r"\bmanage\b.{0,30}\bclusters?\b", "managing"),
+    (r"\btranslate\b.{0,35}\b(?:text|string|sentence)\b", "translation text"),
+    (r"\bevaluate\b.{0,60}\bdataset\b", "eval evaluation"),
+    (r"\b(?:spoken|recorded|audio)\b.{0,50}\btranscript", "transcribe transcription"),
+    (r"\b(?:comments?|feedback)\b.{0,48}\bpull request\b", "address comments"),
+    (r"\b(?:pricing|price tiers)\b", "pricing"),
+    (r"\bsocial media creators?\b", "influencer marketing"),
+    (r"\b(?:improve|revise|polish)\b.{0,45}\b(?:copy|paragraph|wording)\b", "copy editing"),
+    (r"\b(?:ai generated answers|answer engines?)\b", "ai seo"),
+    (r"\b(?:compare|analyze)\b.{0,38}\bcompetitors?\b", "competitor analysis"),
+    (r"\bembedding\b.{0,34}\breferencing\b", "schema design"),
+    (r"\bstart\b.{0,44}\blocally\b", "run"),
+    (r"\bregister (?:a |an )?agent\b", "registry"),
+    (r"\b(?:send (?:a |an )?code|one.time (?:password|code)|otp)\b", "send otp verification"),
+    (
+        r"\b(?:get|rent|buy|purchase|provision)\b.{0,36}\bphone number",
+        "numbers senders provisioning",
+    ),
+    (r"\bmetrics\b.{0,24}\btracing\b", "observability integration"),
+    (r"\bbehavio[u]?ral eval", "behavioral evals"),
+    (r"\b(?:open|create|raise|submit)\b.{0,28}\b(?:pr|pull request)\b", "pr creator"),
+    (r"\b(?:manage|persist|save)\b.{0,40}\bmemory\b", "memory"),
+    (r"\b(?:set up|configure|setup)\b.{0,32}\baccount\b", "account setup"),
+    (r"\b(?:spend|spending|expenses)\b", "costs"),
+    (
+        r"\b(?:second login factor|2fa|two.factor|authenticator codes)\b",
+        "two factor authentication",
+    ),
+    (r"\b(?:command line|terminal)\b", "cli"),
+    (r"\b(?:speech to text|transcribe|speaker labels|diarization)\b", "transcription"),
+    (r"\b(?:incoming email|incoming mail)\b", "inbox"),
+    (r"\b(?:root cause|software defect)\b", "diagnosing bugs debug"),
+    (r"\b(?:split|break)\b.{0,64}\btickets\b", "tickets"),
+    (r"\b(?:query|search|read)\b.{0,48}\blogs\b", "query"),
+    (r"\b(?:push|send|ingest)\b.{0,36}\blogs\b", "ingestion"),
+    (r"\b(?:cut|reduce|lower)\b.{0,35}\b(?:bill|costs?|spend)\b", "cost optimization"),
+    (r"\b(?:troubleshoot|crashing|failing pods)\b", "troubleshooting"),
+    (r"\b(?:positive and negative|sentiment)\b", "sentiment analysis textanalytics"),
+    (r"\b(?:new|fresh)\s+(?:app|application|project)\b", "create integration"),
+    (r"\b(?:speed up|optimize)\b.{0,40}\bqueries\b", "query optimization"),
+    (r"\b(?:request|ask for)\s+(?:a\s+)?(?:code\s+)?review", "requesting review"),
+    (r"\b(?:reply to (?:everyone|all))\b", "reply all"),
+    (r"\b(?:write|draft)\b.{0,32}\bplan\b", "writing plans"),
+]
+
+
+def cues(task):
+    return list(
+        dict.fromkeys(
+            word
+            for pattern, phrase in PHRASES
+            if re.search(pattern, task, re.I)
+            for word in phrase.split()
+        )
+    )
+
+
 class Index:
     """Index both sides once. Identical summaries get the same vector on both sides."""
 
@@ -417,12 +337,8 @@ class Index:
         self.ids = {t: i for i, t in enumerate(self.texts)}
         self.words = [terms(t) for t in self.texts]
         self.freq = Counter(w for group in self.words for w in group)
-        self.translation = None
-        self.translation_failed = False
-        self.short_vectors = None
-        self.retrieval_vectors = None
-        self.retrieval_failed = False
-        self.multilingual_failed = False
+        self.reranked = False
+        self.reranker_failed = False
         self.vectors = None
         self.warning = ""
         if ai and self.texts:
@@ -434,125 +350,49 @@ class Index:
     def id(self, pkg):
         return self.ids[summary(pkg)]
 
-    def multilingual(self, task):
-        """Load the second encoder only for task search, not duplicate scans."""
-        if self.vectors is None or self.multilingual_failed:
-            return None
-        try:
-            if self.short_vectors is None:
-                self.short_vectors = embed([t[:240] for t in self.texts], multi=True)
-            return self.short_vectors @ embed([task], multi=True)[0]
-        except Exception:
-            self.multilingual_failed = True
-            self.warning = "Multilingual model unavailable. Using English embeddings."
-            return None
-
-    def retrieval(self, task):
-        """E5 learns asymmetric query/passage representations. Its absolute
-        similarities are tightly clustered, so also compare the catalog median."""
-        if self.vectors is None or self.retrieval_failed:
-            return None
-        try:
-            import numpy as np
-
-            if self.retrieval_vectors is None:
-                self.retrieval_vectors = embed(
-                    ["passage: " + t[:340] for t in self.texts], e5=True
-                )
-            sim = self.retrieval_vectors @ embed(["query: " + task], e5=True)[0]
-            return sim, float(np.median(sim)), float(sim.max())
-        except Exception:
-            self.retrieval_failed = True
-            self.warning = self.warning or "E5 unavailable. Using MiniLM retrieval."
-            return None
-
     def rank(self, items, task):
         if not items or not task.strip():
             return []
-        extra = operations.cues(tr.fold(task).replace("-", " "))
-        concepts = list(dict.fromkeys(tr.concepts(task) + extra))
-        action_terms = operations.canonical(extra)
-        turkish = tr.is_turkish(task)
-        products = tr.products(task, self.vocabulary) if turkish else []
-        query = " ".join([*products, *concepts, enrich(task)])
-        translated = ""
-        if self.vectors is not None and turkish and not self.translation_failed:
-            try:
-                if not self.translation or self.translation[0] != task:
-                    self.translation = (task, tr.translate(tr.translation_input(task)))
-                translated = self.translation[1]
-            except Exception:
-                self.translation_failed = True
-                self.warning = "Turkish translation unavailable. Using local retrieval."
+        hints = set(cues(task))
+        if "upgrading" in hints:
+            hints.difference_update({"migrate", "migration"})
+        if "migrate" in hints:
+            hints.difference_update({"otp", "send", "verification"})
+        literal = set(normalized(task).split())
+        # Strip conversational lead-ins only for retrieval. The cross-encoder
+        # still sees the complete request, including qualifiers and negation.
+        short = (
+            re.sub(
+                r"^(?:please\s+)?(?:(?:can|could|would|will) (?:we|you|i)|how (?:do|can|should) (?:we|i)|i (?:need|want) to)\s+",
+                "",
+                task.strip(),
+                flags=re.I,
+            )
+            or task
+        )
+        query = " ".join([*sorted(hints), enrich(short)])
         tokens = terms(query)
-        translated_terms = terms(translated) - tokens
-        # Avoid giving a generic hallucinated term the same vote as user text.
-        translated_terms -= {
-            "following",
-            "available",
-            "currently",
-            "then",
-            "please",
-            "get",
-            "would",
-            "like",
-            "file",
-            "there",
-            "up",
-            "out",
-            "set",
-        }
-        # Only use translated words found in this catalog. Retain the original names.
-        tokens.update(translated_terms & self.freq.keys())
         raw = normalized(task)
         requested = languages(task)
         action = intent(task) or intent(query)
-        weight = {
-            t: 1 + log((1 + len(self.texts)) / (1 + self.freq[t])) for t in sorted(tokens)
+        weights = {
+            w: 1 + log((1 + len(self.texts)) / (1 + self.freq[w])) for w in sorted(tokens)
         }
-        for token in translated_terms & weight.keys():
-            weight[token] *= 0.6
-        total = max(sum(weight.values()), 1)
-        vector = english = focus_scores = None
-        if self.vectors is not None and tokens:
-            # A short English paraphrase lets the encoder compare the requested
-            # operation to long SDK summaries without losing literal product names.
-            focus = list(
-                dict.fromkeys(
-                    [
-                        *products,
-                        *concepts,
-                        *[
-                            w
-                            for w in normalized(task).split()
-                            if w in self.vocabulary and w not in STOP
-                        ],
-                    ]
-                )
-            )
-            focused = turkish and bool(concepts) and len(focus) >= 2
-            embeddings = embed([query, " ".join(focus)] if focused else [query])
-            vector = embeddings[0]
-            if focused:
-                focus_scores = self.vectors @ embeddings[1]
-            if translated:
-                english = self.vectors @ embed([translated])[0]
-        multilingual = self.multilingual(task) if vector is not None else None
-        retrieval = self.retrieval(task) if multilingual is not None else None
+        total = max(sum(weights.values()), 1)
+        vector = embed([query])[0] if self.vectors is not None and tokens else None
         matches = []
+        questions = task.rstrip().endswith("?") or short != task.strip()
         for key, p in items.items():
             idx = self.id(p)
             shared = tokens & self.words[idx]
-            lexical = sum(weight[t] for t in sorted(shared)) / total
+            lexical = sum(weights[t] for t in sorted(shared)) / total
             title = normalized(p.name)
             title_words = terms(title)
             hits = title_words & tokens
             coverage = len(hits) / max(1, len(title_words))
-            # Title coverage alone can favor a generic tool over a specific phrase.
             if len(title_words) > 1 and len(hits) == 1:
                 coverage *= 0.45
             explicit = title_match(title, raw) and (len(title_words) > 1 or len(title) > 2)
-            # Mentioning a product shared by several tools is weak evidence for its overview.
             if self.families[title] >= 2 and raw != title:
                 explicit = False
                 coverage *= 0.12
@@ -560,142 +400,100 @@ class Index:
                 task.strip().lower().strip("$") == p.name.strip().lower()
                 or "$" + p.name.lower() in task.lower().split()
             )
+            specific = hints & title_words
             cosine = float(self.vectors[idx] @ vector) if vector is not None else 0
-            multi = float(multilingual[idx]) if multilingual is not None else None
-            semantic = cosine
-            if multi is not None:
-                alpha = 0.67 if turkish else 0.23
-                semantic = (1 - alpha) * cosine + alpha * multi
-                if turkish and cosine > multi and shared:
-                    semantic = 0.65 * cosine + 0.35 * multi
-            if english is not None:
-                # A local translation can distort names. Prefer direct evidence when
-                # the translation disagrees with strong original-language evidence.
-                translated_score = float(english[idx])
-                weight_tr = 0.27 if translated_score >= semantic else 0.10
-                semantic = (1 - weight_tr) * semantic + weight_tr * translated_score
-            if focus_scores is not None:
-                semantic += 0.25 * max(0, float(focus_scores[idx]) - semantic)
-            # Require both strong absolute evidence and separation before E5
-            # alone can admit a candidate missed by the original encoders.
-            rescued = False
-            relative = 0.0
-            if retrieval is not None:
-                sims, median, peak = retrieval
-                sim = float(sims[idx])
-                relative = max(-0.10, 1.25 * (sim - peak))
-                rescued = (
-                    sim >= 0.805
-                    and sim - median >= 0.055
-                    and peak - sim < 0.012
-                    and (shared or sim >= 0.83 or cosine > 0.22)
-                )
-            # "How long" or "how many" shared with a description provides
-            # little evidence without either topical or semantic overlap.
             if (
-                not turkish
-                and not rescued
-                and not (shared - {"how", "long", "many", "much", "often"})
-                and not direct
-                and not explicit
-                and vector is not None
-                and cosine < 0.25
-                and semantic < 0.35
+                vector is not None
+                and not (direct or explicit or specific)
+                and cosine < 0.21
+                and not hits
             ):
                 continue
             role = primary(p)
             aligned = action and role == action
             if not (
                 direct
-                or rescued
                 or explicit
-                or (vector is None and aligned and len(shared) >= 2)
-                or cosine >= 0.42
-                or (english is not None and english[idx] >= 0.48 and shared)
-                or aligned
-                and cosine >= 0.35
-                or multi is not None
-                and multi >= 0.46
+                or cosine >= (0.35 if questions else 0.42)
+                or (aligned and cosine >= 0.35)
                 or shared
-                and (semantic >= 0.24 or lexical >= 0.28 or coverage >= 0.5)
+                and (cosine >= 0.24 or lexical >= 0.28 or coverage >= 0.5)
+                or (vector is None and aligned and len(shared) >= 2)
             ):
                 continue
-            score = 0.66 * semantic + 0.26 * lexical if vector is not None else 0.70 * lexical
-            score += 0.115 * coverage
-            if turkish and products and title_words.intersection(products):
-                score += 0.05
-            specific = set(concepts) & (shared | title_words)
+            if (
+                vector is not None
+                and not (direct or explicit or specific)
+                and cosine < 0.26
+                and len(shared) <= 1
+            ):
+                continue
+            score = 0.66 * cosine + 0.26 * lexical if vector is not None else 0.70 * lexical
+            score += 0.115 * coverage + 0.024 * min(max(len(shared) - 1, 0), 3)
             if specific:
-                score += min(0.17, 0.042 * len(specific) + 0.045 * len(specific & title_words))
-            if self.families[title] and concepts and raw != title:
-                score -= 0.08
-            if len(shared) > 1:
-                score += min(len(shared) - 1, 3) * 0.024
-            if "skill" in query.lower().split() and "skill" in title.split():
+                score += min(0.25, 0.135 * len(specific))
+                if (title_words & literal) - hints:
+                    score += 0.075
+            # Registry names often begin with a product family. The noun
+            # immediately before registry identifies the type being registered.
+            if "registry" in hints and title.endswith(" registry"):
+                score += 0.14 if title.split()[-2] in literal else -0.10
+            if len(hits) > 1:
+                score += 0.035 * min(3, len(hits) - 1)
+            if "skill" in raw.split() and "skill" in title.split():
                 score += 0.09
             if aligned:
                 score += 0.075
-            elif (
-                action
-                and role
-                and action in ("create", "install", "review")
-                and role in ("create", "install", "review")
+            elif action in ("create", "install", "review") and role in (
+                "create",
+                "install",
+                "review",
             ):
                 score -= 0.055
             if explicit:
                 score += 0.15 if len(title_words) > 1 else 0.08
             if requested and (supported := languages(p.name)):
                 score += 0.10 if requested & supported else -0.14
-            score += relative
-            if action_terms:
-                title_hits = action_terms & operations.canonical(title_words)
-                score += min(0.15, 0.075 * len(title_hits))
-                if title_hits and (title_words & terms(task)) - set(concepts):
-                    score += 0.095
-            # An isolated weak association should not force a suggestion.
-            if (
-                retrieval is not None
-                and not direct
-                and not explicit
-                and not specific
-                and score < 0.18
-                and sim < 0.78
-            ):
-                continue
-            if direct:
-                score = 1.0
-            elif (
-                len(shared) == 1
-                and semantic < 0.26
-                and not explicit
-                and not specific
-                and not rescued
-                and vector is not None
-            ):
-                continue
             matches.append(
                 dict(
                     folder=key,
                     priority=(direct, score),
-                    retrieval=round(float(retrieval[0][idx]), 3)
-                    if retrieval is not None
-                    else None,
-                    score=1.0 if direct else round(max(0, min(0.99, score)), 3),
                     semantic=round(cosine, 3) if vector is not None else None,
-                    multilingual=round(multi, 3) if multi is not None else None,
+                    relevance=None,
                     action=action if aligned else None,
                     concepts=sorted(specific),
-                    translated_similarity=round(float(english[idx]), 3)
-                    if english is not None
-                    else None,
                     terms=sorted(shared)[:10],
                 )
             )
-        # Multiple strong candidates can saturate the display score. Preserve
-        # their unrounded ordering and always honor explicit skill references.
-        matches.sort(key=lambda m: (not m["priority"][0], -m["priority"][1], m["folder"]))
+
+        def order(m):
+            direct, score = m["priority"]
+            return not direct, -score, m["folder"]
+
+        matches.sort(key=order)
+        if matches and vector is not None and not self.reranker_failed:
+            # Deduplicate before reranking so identical installed copies do
+            # not consume all slots. Keep the full list for dependency resolution.
+            chosen = list(dict.fromkeys(self.id(items[m["folder"]]) for m in matches))[:8]
+            try:
+                scores = rerank(task, [self.texts[i] for i in chosen])
+                relevance = dict(zip(chosen, scores, strict=True))
+                self.reranked = True
+            except Exception:
+                self.warning = "Reranker unavailable. Using MiniLM embeddings."
+                self.reranker_failed = True
+            else:
+                for m in matches:
+                    direct, base = m["priority"]
+                    rel = relevance.get(self.id(items[m["folder"]]))
+                    if rel is not None:
+                        m["relevance"] = round(float(rel), 3)
+                    strength = 0.34 if questions else 0.22
+                    m["priority"] = (direct, (1 - strength) * base + strength * float(rel or 0))
+                matches.sort(key=order)
         for match in matches:
-            del match["priority"]
+            direct, score = match.pop("priority")
+            match["score"] = 1.0 if direct else round(min(0.99, max(0, score)), 3)
         if not matches:
             return []
         # Preserve independently resolved relative dependencies. Group only exact

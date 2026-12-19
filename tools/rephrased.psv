@@ -1,18 +1,18 @@
-group|target|english|turkish|informal|chat
-rephrased|aks-cost-optimization|Cut the AKS bill|AKS harcamalarını nasıl azaltabiliriz|aks cok pahaliya geliyor masrafi dusur|AKS'ye her ay dünya kadar para gidiyor biraz kısalım
-rephrased|aks-troubleshooting|Investigate AKS pods stuck in Pending|Azure Kubernetes kümesindeki podlar neden başlamıyor|aks pod surekli cokuyor|AKS'de podlar bir türlü ayağa kalkmıyor
-rephrased|azure-ai-transcription-py|Transcribe a long interview with speaker labels in Python using Azure|Python kullanarak Azure ile konuşmacılara göre ses kaydını metne aktar|azure python uzun ses kaydini yaziya cevir|Python'da Azure toplantıyı kim ne dedi diye yazsın
-rephrased|azure-ai-translation-document-py|Translate Word files with Azure using Python|Azure ile belgeleri biçimi bozmadan Python'da tercüme et|azure python dokumanlari cevir|Python'dan Azure'a bir sürü Word belgesi verip Türkçeye çevirtelim
-rephrased|azure-ai-textanalytics-py|Use Azure with Python to classify positive and negative reviews|Azure Python kullanarak müşteri yorumlarının duygu analizini yap|azure python ile duygu puani cikar|Azure ve Python'la müşteriler memnun mu yorumlardan anlayalım
-rephrased|azure-monitor-query-java|Read Azure Monitor metrics in Java|Java ile Azure Monitor kayıtlarını filtrele|java azure monitor logs sorgula|Java'dan Azure Monitor'a bakıp dün ne olmuş çekelim
-rephrased|azure-resource-visualizer|Graph relationships between Azure resources|Azure altyapısının şemasını oluştur|azure kaynaklarini gorsellestir|Azure'da hangi kaynak neye bağlı bir şema çıksın
-rephrased|azure-quotas|Inspect remaining Azure quotas|Azure hizmet kotam ne kadar kaldı|azure kotami nasil gorurum|Azure'da daha kaç tane açabilirim limitim ne
-rephrased|azure-compliance|Check Azure resources against policy|Azure ortamının mevzuata uygunluğunu kontrol et|azure uyumluluk raporu al|Azure kaynaklarında kurallara aykırı bir şey var mı
-rephrased|diagnosing-bugs|Find the root cause of a sporadic bug|Yazılım hatasının nereden geldiğini bul|bug niye oluyor arastir|Uygulama arada bir patlıyor bunun sebebi ne
-rephrased|domain-modeling|Refine the vocabulary of the business domain|Projenin alan modelini ve sözlüğünü netleştir|ortak kavramlar icin alan modeli cikar|Bu işte kullandığımız terimleri tek sözlükte oturtalım
-rephrased|to-tickets|Break a design spec down into actionable tickets|Geliştirme planını küçük iş kayıtlarına böl|speci gorevlere ayir|Şu plandan tek tek takip edilecek işler çıkar
-rephrased|pr|Draft a PR description|Çekme isteğine açıklama metni yaz|pr aciklamasini hazirla|Bu PR'ın altına ne yaptığımızı yazalım
-rephrased|azure-monitor-ingestion-java|Push logs into Azure Monitor from Java|Java ile Azure Monitor'a uygulama günlükleri gönder|java azure monitor log gonder|Java logları Azure Monitor'a gitsin
-rephrased|azure-speech-to-text-rest-py|Use Azure Speech to Text REST for a short audio clip in Python|Python ile kısa sesi Azure REST konuşma tanıma hizmetine gönder|azure speech to text rest python kullan|Kısa klip için Python'dan Azure Speech REST çağıracağım
-rephrased|azure-ai-translation-text-py|Translate a short string with Azure in Python|Azure ile tek bir metni Python üzerinden çevir|python azure text translation yap|Python'dan Azure'a tek bir cümle yollayıp çevirelim
-rephrased|azure-kubernetes|Plan a new AKS cluster|Azure Kubernetes kümesi kurulumunu planla|yeni azure kubernetes cluster kur|Azure'da sıfırdan Kubernetes açmak istiyorum
+group|target|english
+rephrased|aks-cost-optimization|Cut the AKS bill
+rephrased|aks-troubleshooting|Investigate AKS pods stuck in Pending
+rephrased|azure-ai-transcription-py|Transcribe a long interview with speaker labels in Python using Azure
+rephrased|azure-ai-translation-document-py|Translate Word files with Azure using Python
+rephrased|azure-ai-textanalytics-py|Use Azure with Python to classify positive and negative reviews
+rephrased|azure-monitor-query-java|Read Azure Monitor metrics in Java
+rephrased|azure-resource-visualizer|Graph relationships between Azure resources
+rephrased|azure-quotas|Inspect remaining Azure quotas
+rephrased|azure-compliance|Check Azure resources against policy
+rephrased|diagnosing-bugs|Find the root cause of a sporadic bug
+rephrased|domain-modeling|Refine the vocabulary of the business domain
+rephrased|to-tickets|Break a design spec down into actionable tickets
+rephrased|pr|Draft a PR description
+rephrased|azure-monitor-ingestion-java|Push logs into Azure Monitor from Java
+rephrased|azure-speech-to-text-rest-py|Use Azure Speech to Text REST for a short audio clip in Python
+rephrased|azure-ai-translation-text-py|Translate a short string with Azure in Python
+rephrased|azure-kubernetes|Plan a new AKS cluster

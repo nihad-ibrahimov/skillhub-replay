@@ -1,41 +1,41 @@
-group|target|english|turkish|informal
-platform|aks-cost-optimization|Reduce the monthly spend of our AKS cluster|AKS kümesinin aylık maliyetini azalt|aks faturasini dusurmek istiyorum
-platform|aks-troubleshooting|Troubleshoot failing pods on Azure Kubernetes Service|AKS üzerinde başlamayan podları incele|aks podlari acilmiyor neden
-platform|azure-ai-document-intelligence-dotnet|Extract forms with Azure Document Intelligence in C#|C# ile Azure Document Intelligence üzerinden fatura oku|dotnet ile azure belge isleme ornegi ver
-platform|azure-maps-search-dotnet|Look up postal addresses with Azure Maps in .NET|Azure Maps kullanarak C# ile adres ara|dotnet azure maps ile adresi koordinata cevir
-platform|azure-storage-blob-java|Upload files into Azure Blob Storage in Java|Java uygulamasından Azure Blob'a dosya yükle|java ile azure blob dosya gonder
-platform|azure-storage-blob-py|Download objects from an Azure blob container using Python|Python ile Azure Blob deposundaki dosyaları indir|pythonda azure blob container listele
-platform|azure-storage-queue-rust|Read Azure Queue Storage messages in Rust|Rust ile Azure kuyruk deposuna mesaj gönder|rust azure storage queue mesaji oku
-platform|azure-communication-sms-java|Send an SMS through Azure Communication Services with Java|Java üzerinden Azure iletişim servisiyle SMS gönder|azure sms java kodu lazim
-platform|azure-ai-transcription-py|Transcribe a recorded meeting using Azure AI in Python|Python ile Azure AI üzerinden ses kaydını yazıya dök|azure ai transcription python ornegi hazirla
-platform|azure-ai-translation-document-py|Translate full documents in batches using Azure Python SDK|Azure Python SDK ile belgeleri topluca çevir|python azure ile dokuman cevirisi yap
-platform|azure-ai-translation-text-py|Use Azure Text Translation to translate strings in Python|Kısa metinleri Azure ve Python ile Türkçeye çevir|azure python text translator nasil kullanilir
-platform|azure-ai-textanalytics-py|Analyze sentiment with Azure Text Analytics in Python|Python üzerinden Azure metin analizi ile duygu tespiti yap|python azure ile yorumlarin duygusunu bul
-platform|azure-ai-contentsafety-java|Analyze content safety with the Azure AI Java SDK|Java servisinde Azure AI ile içerik güvenliğini denetle|azure content safety icin java ornegi ver
-platform|azure-appconfiguration-ts|Read feature flags using Azure App Configuration in TypeScript|TypeScript üzerinden Azure App Configuration ayarlarını oku|ts ile azure app configuration bagla
-platform|azure-servicebus-ts|Receive messages with Azure Service Bus in TypeScript|TypeScript uygulamamda Azure Service Bus kuyruğunu dinle|ts azure service bus mesaj al
-platform|azure-monitor-query-java|Query Azure Monitor logs from Java|Java ile Azure Monitor günlüklerini sorgula|azure monitor java log sorgusu yaz
-platform|azure-search-documents-py|Build an Azure Search documents index in Python|Python ile Azure Search üzerinde belge indeksi oluştur|python azure search ile belge ara
-platform|fastapi-router-py|Add a FastAPI router with Python endpoints|FastAPI uygulamasına yeni bir yönlendirici ekle|fastapi icin router yaz
-platform|pydantic-models-py|Define validated Python models using Pydantic|Pydantic ile Python veri modellerini tanımla|pydantic schema yap
-platform|zustand-store-ts|Create a typed Zustand state store|TypeScript ile Zustand durum deposu kur|zustand store icin ts kodu yaz
-platform|react-flow-node-ts|Build a custom React Flow node in TypeScript|React Flow içine özel düğüm ekle|typescript react flow node olustur
-platform|azure-resource-visualizer|Draw a diagram of our Azure resource relationships|Azure kaynaklarının birbirine bağlantılarını görselleştir|azure kaynak haritasi ciz
-platform|azure-quotas|Check Azure service quota limits|Azure hizmet kotalarını kontrol et|azure kota sinirini nereden gorurum
-platform|azure-compliance|Audit Azure configuration for compliance|Azure kaynaklarının uyumluluk durumunu denetle|azure compliance kontrolu yap
-platform|entra-app-registration|Register a new application in Microsoft Entra ID|Microsoft Entra üzerinden uygulama kaydı oluştur|entra id app registration yap
-platform|slack-to-teams|Migrate an existing Slack app to Microsoft Teams|Slack uygulamasını Teams ortamına taşı|slackten teams e uygulama aktar
-platform|github-issue-creator|Create a GitHub issue from these notes|Bu notlardan GitHub sorun kaydı aç|githubda yeni issue olustur
-platform|podcast-generation|Turn a source article into a podcast|Makaleden bir podcast bölümü hazırla|metni podcast yap
-platform|diagnosing-bugs|Isolate the root cause of a recurring software defect|Tekrarlanan hatanın kök nedenini araştır|yazilimdaki bug neden oluyor bul
-platform|domain-modeling|Establish the business domain model and common vocabulary|İş alanı için ortak kavramları ve alan modelini oluştur|domain modelini netlestirelim
-platform|prototype|Build a disposable prototype to test a design idea|Tasarım kararını sınamak için geçici bir prototip geliştir|hizli bir prototip yap
-platform|research|Investigate a question using primary sources|Bir soruyu güvenilir birincil kaynaklarla araştır|kaynaklardan arastirma yap
-platform|retro|Run a retrospective on this coding session|Bu kodlama oturumunu geriye dönük değerlendir|oturum bitince retro yapalim
-platform|tdd|Use test driven development to implement this feature|Önce test yazarak özelliği geliştir|tdd ile ilerleyelim
-platform|to-tickets|Split this specification into independent work tickets|Bu teknik planı ayrı iş kayıtlarına böl|speci ticketlara ayir
-platform|pr|Write the body of a pull request|Çekme isteğinin açıklamasını hazırla|pr aciklamasi yaz
-platform|-|Give me a recipe for onion soup|Köpeğimi günde kaç kez gezdirmeliyim|bir sarki oner
-platform|-|How do I prune a lemon tree|Saatimi nasıl temizlerim|gunes neden batar
-platform|-|Explain a basic volleyball serve|Akşam yemeği için tarif ver|corba nasil yapilir
-platform|-|What should I pack for a beach holiday|Saksı toprağını nasıl yenilerim|bisiklet lastigi nasil sisirilir
+group|target|english
+platform|aks-cost-optimization|Reduce the monthly spend of our AKS cluster
+platform|aks-troubleshooting|Troubleshoot failing pods on Azure Kubernetes Service
+platform|azure-ai-document-intelligence-dotnet|Extract forms with Azure Document Intelligence in C#
+platform|azure-maps-search-dotnet|Look up postal addresses with Azure Maps in .NET
+platform|azure-storage-blob-java|Upload files into Azure Blob Storage in Java
+platform|azure-storage-blob-py|Download objects from an Azure blob container using Python
+platform|azure-storage-queue-rust|Read Azure Queue Storage messages in Rust
+platform|azure-communication-sms-java|Send an SMS through Azure Communication Services with Java
+platform|azure-ai-transcription-py|Transcribe a recorded meeting using Azure AI in Python
+platform|azure-ai-translation-document-py|Translate full documents in batches using Azure Python SDK
+platform|azure-ai-translation-text-py|Use Azure Text Translation to translate strings in Python
+platform|azure-ai-textanalytics-py|Analyze sentiment with Azure Text Analytics in Python
+platform|azure-ai-contentsafety-java|Analyze content safety with the Azure AI Java SDK
+platform|azure-appconfiguration-ts|Read feature flags using Azure App Configuration in TypeScript
+platform|azure-servicebus-ts|Receive messages with Azure Service Bus in TypeScript
+platform|azure-monitor-query-java|Query Azure Monitor logs from Java
+platform|azure-search-documents-py|Build an Azure Search documents index in Python
+platform|fastapi-router-py|Add a FastAPI router with Python endpoints
+platform|pydantic-models-py|Define validated Python models using Pydantic
+platform|zustand-store-ts|Create a typed Zustand state store
+platform|react-flow-node-ts|Build a custom React Flow node in TypeScript
+platform|azure-resource-visualizer|Draw a diagram of our Azure resource relationships
+platform|azure-quotas|Check Azure service quota limits
+platform|azure-compliance|Audit Azure configuration for compliance
+platform|entra-app-registration|Register a new application in Microsoft Entra ID
+platform|slack-to-teams|Migrate an existing Slack app to Microsoft Teams
+platform|github-issue-creator|Create a GitHub issue from these notes
+platform|podcast-generation|Turn a source article into a podcast
+platform|diagnosing-bugs|Isolate the root cause of a recurring software defect
+platform|domain-modeling|Establish the business domain model and common vocabulary
+platform|prototype|Build a disposable prototype to test a design idea
+platform|research|Investigate a question using primary sources
+platform|retro|Run a retrospective on this coding session
+platform|tdd|Use test driven development to implement this feature
+platform|to-tickets|Split this specification into independent work tickets
+platform|pr|Write the body of a pull request
+platform|-|Give me a recipe for onion soup
+platform|-|How do I prune a lemon tree
+platform|-|Explain a basic volleyball serve
+platform|-|What should I pack for a beach holiday

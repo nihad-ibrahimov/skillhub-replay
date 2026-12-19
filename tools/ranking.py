@@ -1,4 +1,4 @@
-"""Evaluate local retrieval against fixed bilingual prompts. No network access."""
+"""Evaluate local retrieval against English prompts. No network access."""
 
 import argparse
 import csv
@@ -64,6 +64,21 @@ FIELD = {
 }
 
 
+BLIND = {
+    "work": ["anthropics_knowledge-work-plugins"],
+    "accounts": ["anthropics_financial-services-plugins"],
+    "production": ["grafana_grafana-skills", "netlify_context-and-tools"],
+    "media": [
+        "n8n-io_skills",
+        "elevenlabs_skills",
+        "obsidianmd_obsidian-skills",
+        "tavily-ai_skills",
+        "atlassian_atlassian-mcp-server",
+    ],
+    "engineering_new": ["wshobson_agents", "addyosmani_agent-skills"],
+}
+
+
 def load(group, cache):
     items = {}
     labels = {}
@@ -81,8 +96,8 @@ def load(group, cache):
             ).items.items():
                 items[name + "/" + k] = pkg
                 labels[name + "/" + k] = k.split("/")[-1]
-    unique = group in FIELD or (group in FRESH and group != "rephrased")
-    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | GROUPS)[group]:
+    unique = group in BLIND or group in FIELD or (group in FRESH and group != "rephrased")
+    for repo in (TECHNICAL | RESERVED | FRESH | FIELD | BLIND | GROUPS)[group]:
         _, _, docs = json.loads((cache / (repo + ".json")).read_text("utf-8"))
         # Plugin and standalone copies can share a folder label. Prefer the
         # standalone file so the new catalogs have one candidate per label.
@@ -124,25 +139,27 @@ def evaluate(group, cache, ai):
         raise RuntimeError(index.warning or "Missing model or empty catalog")
     results = []
     filename = "transfer.psv" if group == "transfer" else "ranking.psv"
-    languages = ["english", "turkish"]
+    languages = ["english"]
     if group in TECHNICAL:
         filename = "technical.psv"
-        languages.append("informal")
     if group in RESERVED:
         filename = "platform.psv"
-        languages.append("informal")
     if group in FRESH:
         filename = "rephrased.psv" if group == "rephrased" else "everyday.psv"
-        languages.extend(["informal", "chat"])
     if group in FIELD:
         filename = "field.psv"
-        languages.extend(["informal", "chat"])
+    if group in BLIND:
+        filename = "english.psv"
+        languages.extend(["brief", "conversation", "outcome"])
     with Path(__file__).with_name(filename).open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="|"):
             if row["group"] != group:
                 continue
             target = row["target"]
             if target != "-" and target not in labels.values():
+                if group == "local":
+                    print(f"Skipped missing installed skill {target}", flush=True)
+                    continue
                 raise ValueError(f"Missing target {target}")
             for language in languages:
                 task = row[language]
@@ -184,7 +201,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("cache", type=Path)
     p.add_argument(
-        "--group", action="append", choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD
+        "--group",
+        action="append",
+        choices=GROUPS | TECHNICAL | RESERVED | FRESH | FIELD | BLIND,
     )
     p.add_argument(
         "--technical", action="store_true", help="Use the three new catalogs in CACHE."
@@ -199,6 +218,9 @@ def main():
         action="store_true",
         help="Run the field catalogs, including the separate office holdout.",
     )
+    p.add_argument(
+        "--english", action="store_true", help="Use all five English evaluation catalogs."
+    )
     p.add_argument("--keywords", action="store_true")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
@@ -206,7 +228,9 @@ def main():
         r
         for group in args.group
         or (
-            FIELD
+            BLIND
+            if args.english
+            else FIELD
             if args.field
             else FRESH
             if args.everyday

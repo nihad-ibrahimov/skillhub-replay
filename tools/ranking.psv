@@ -1,111 +1,111 @@
-group|target|english|turkish
-local|skill-creator|Help me author reusable agent instructions|Bu iş akışını tekrar kullanabileceğim bir beceri olarak yaz
-local|review-agent|Read the patch and flag actionable mistakes without editing files|Bu kod değişikliğini inceleyip hataları listele
-local|skill-installer|Bring an existing skill from GitHub into my local collection|Başka bir depodaki hazır beceriyi bilgisayarıma kur
-local|skill-creator|Turn this checklist into a new skill for assistants|Özel bir skill oluştur ve yönergelerini hazırla
-local|review-agent|Review the uncommitted changes for defects|Commit atmadan önce yaptığım değişiklikleri gözden geçir
-local|spaced-practice-scheduler|Schedule my revision sessions over the next month|Tekrar çalışmalarımı haftalara dağıt
-local|retrieval-practice-generator|Turn my class notes into self assessment questions|Notlarımdan kendimi sınayabileceğim sorular hazırla
-local|imagegen|Paint a watercolour illustration of a lighthouse|Karlı bir dağ manzarası çiz
-local|seo|Help my website rank better in search results|Sitemin arama motorlarındaki sıralamasını iyileştir
-local|accessibility|Check our forms for screen reader accessibility|Formu ekran okuyucu kullananlar için denetle
-local|performance|Reduce the time my home page takes to load|Web sayfam çok yavaş açılıyor hızlandır
-local|pdf|Extract the pages of a scanned PDF|PDF belgesini sayfalara ayır
-local|google-sheets|Organize a Google Sheets workbook|Google E-Tablolar dosyamda sütunları düzenle
-local|google-drive-comments|Reply to feedback on a file in Google Drive|Drive dosyama yapılan yorumlara cevap yaz
-local|google-slides|Rearrange the slides in a Google presentation|Google Slaytlar sunumuma bir sayfa ekle
-local|create-pet|Create a new desktop pet for me|Yeni bir masaüstü evcil hayvanı oluştur
-local|update-pet|Modify my existing work pet|Mevcut evcil hayvanımın görünümünü değiştir
-local|repomix-local|Package all source files into a single searchable snapshot|Depodaki tüm kodu tek bir dosyaya paketle
-local|frontend-app-builder|Create a new frontend for a boutique hotel|Bir otel için sıfırdan web sitesi tasarla
-local|frontend-testing-debugging|Find the layout bug on mobile using a browser|Tarayıcıda bozulan arayüzü test et
-practice|commit|Write a git message describing the staged work|Değişiklikler için commit mesajı hazırla
-practice|create-branch|Start a new git branch for this feature|Bu özellik için yeni bir dal aç
-practice|code-simplifier|Refactor this function for readability without changing its behavior|Kodu davranışı değişmeden sadeleştir
-practice|code-review|Review the patch following Sentry engineering conventions|Sentry kurallarına göre kod incelemesi yap
-practice|blog-writing-guide|Write a technical blog post about our launch|Yeni sürümümüz hakkında blog yazısı yaz
-practice|skill-writer|Write a new reusable skill for our team|Ekibimiz için yeni skill yaz
-practice|agents-md|Keep AGENTS.md brief and current|CLAUDE.md talimat dosyasını güncelle
-practice|presentation-creator|Prepare a slide deck for our team meeting|Toplantıya sunum hazırla
-practice|remotion-captions|Transcribe the speech and animate subtitles|Videoya hareketli altyazı ekle
-practice|remotion-render|Export my Remotion composition as an MP4|Remotion videomu dışa aktar
-practice|remotion-maps|Animate a geographical route in Remotion|Harita üzerinde rotayı canlandır
-practice|remotion-studio|Preview my Remotion video before exporting it|Remotion projemin önizlemesini göster
-web|pinia|Set up shared application state with Pinia|Vue projesinde Pinia ile durum yönetimini kur
-web|pnpm|Configure a workspace using pnpm|pnpm ile monorepo paketlerini yönet
-web|vitepress|Generate a documentation website with VitePress|VitePress dokümantasyon sitesine tema ekle
-web|vite|Configure the development server for a Vite build|Vite derleme ayarlarını düzenle
-web|vitest|Run unit tests with Vitest|Vitest ile birim testleri yaz
-web|unocss|Build utility classes using UnoCSS|UnoCSS kurallarını özelleştir
-web|nuxt|Add server side rendering to a Nuxt project|Nuxt projemde sunucu taraflı render kullan
-web|antfu-upgrade-deps|Refresh the outdated dependencies in this repository|Bu deponun eskimiş bağımlılıklarını güncelle
-web|antfu-issue-triage|Sort incoming bug reports in the issue tracker|GitHub sorunlarını önceliklerine göre ayır
-web|antfu-create-pr|Open a pull request with my local changes|Değişikliklerimden yeni çekme isteği aç
-web|vue-router-best-practices|Add a navigation guard to Vue Router|Vue Router ile sayfa yönlendirmesini düzenle
-web|vue-jsx-best-practices|Fix JSX syntax in a Vue component|Vue bileşenini JSX ile yaz
-web|vue-testing-best-practices|Test a Vue component with mocked events|Vue bileşenlerinin etkileşim testlerini oluştur
-web|vue-debug-guides|Debug a Vue hydration mismatch|Vue çalışma zamanı uyarılarını çöz
-web|vue-options-api-best-practices|Refactor this Vue component using the Options API|Vue Options API ile bileşen oluştur
-web|create-adaptable-composable|Write a reusable Vue composable accepting ref inputs|Vue için farklı girdi tiplerini destekleyen composable yaz
-web|react-navigation|Add nested routes to React Navigation|React Native ekranları arasına gezinme ekle
-web|react-native-testing|Test the behavior of React Native components|React Native için bileşen testleri hazırla
-web|react-native-tv-best-practices|Adapt my React Native interface for TV remotes|React Native uygulamamı televizyona uyarla
-web|upgrading-react-native|Migrate an existing app to a newer React Native release|React Native sürümünü yükselt
-web|create-react-native-library|Scaffold a reusable native module library for React Native|Yeni bir React Native kütüphanesi oluştur
-web|github-actions|Set up continuous integration with GitHub Actions|GitHub Actions iş akışını düzenle
-web|writing-user-docs|Write an end user guide for this library|Kullanıcılar için kurulum rehberi yaz
-web|agent-device|Control a mobile simulator and tap a button|Telefon simülatöründe otomatik dokunma işlemi yap
-cloud|aws-ami-builder|Build an Amazon machine image with Packer|Packer ile AWS için AMI imajı oluştur
-cloud|azure-image-builder|Prepare a custom image for Azure using Packer|Azure için sanal makine imajı hazırla
-cloud|windows-builder|Configure a Windows build using Packer|Packer ile Windows imajı hazırla
-cloud|provider-docs|Document a Terraform provider resource|Terraform sağlayıcısı için dokümantasyon yaz
-cloud|new-terraform-provider|Scaffold a brand new Terraform provider|Sıfırdan Terraform sağlayıcısı geliştir
-cloud|provider-framework-migration|Migrate a provider from SDKv2 to the Terraform plugin framework|Terraform sağlayıcısını yeni eklenti çatısına taşı
-cloud|run-acceptance-tests|Execute the provider acceptance test suite|Sağlayıcının kabul testlerini çalıştır
-cloud|refactor-module|Split a large Terraform configuration into reusable modules|Büyük Terraform yapılandırmasını modüllere ayır
-cloud|terraform-policy|Write a policy for infrastructure changes in Terraform|Terraform için politika tanımla
-cloud|terraform-stacks|Configure a deployment using Terraform Stacks|Terraform Stacks dağıtım ayarlarını düzenle
-cloud|terraform-test|Add tests for my Terraform module|Terraform modülü için testler yaz
-cloud|firebase-auth-basics|Set up Firebase user login|Firebase ile kullanıcı girişi ekle
-cloud|firebase-crashlytics|Investigate crash reports in my Android app|Android uygulamasındaki çökmeleri Firebase ile takip et
-cloud|firebase-analytics|Track user events with Firebase Analytics|Firebase ile kullanıcı davranışlarını ölç
-cloud|firebase-remote-config-basics|Change feature flags through Firebase Remote Config|Firebase üzerinden ayarları uzaktan değiştir
-cloud|firebase-hosting-basics|Host a static HTML website on Firebase|Statik sayfayı Firebase Hosting üzerinde yayınla
-cloud|firestore-rules-creation|Write new Firestore security rules for a collection|Firestore koleksiyonu için erişim kuralları oluştur
-cloud|firebase-data-connect-basics|Connect Firebase Data Connect to a SQL database|Firebase SQL Connect ile şema tanımla
-cloud|xcode-project-setup|Add a Swift file to my Xcode project|Xcode projesine Swift kaynaklarını ekle
-cloud|extension-to-functions-codebase|Convert a Firebase extension into Cloud Functions source|Firebase uzantısını düzenlenebilir fonksiyon koduna dönüştür
-cloud|prisma-client-api|Show how to filter results in Prisma Client queries|Prisma Client ile kayıtları filtrele
-cloud|prisma-mongodb-upgrade|Plan an upgrade for a MongoDB app running Prisma|MongoDB kullanan Prisma uygulamamı yükselt
-cloud|prisma-compute|Deploy my service to Prisma Compute|Prisma Compute üzerinde uygulama çalıştır
-cloud|prisma-driver-adapter-implementation|Implement a custom SQL driver adapter for Prisma|Prisma için özel veritabanı sürücü adaptörü yaz
-data|huggingface-datasets|Publish a dataset on the Hugging Face Hub|Hugging Face üzerinde veri kümesi oluştur
-data|huggingface-gradio|Build an interactive model demo using Gradio|Gradio ile etkileşimli arayüz oluştur
-data|huggingface-papers|Publish my research paper on Hugging Face|Hugging Face üzerinde makalemi yayınla
-data|huggingface-trackio|Track experiment metrics using Trackio|Trackio ile model eğitimini izle
-data|huggingface-vision-trainer|Fine tune an image classification model|Görüntü sınıflandırma modeli eğit
-data|huggingface-zerogpu|Move a Space to ZeroGPU|ZeroGPU üzerinde demo çalıştır
-data|train-sentence-transformers|Train a sentence embedding model|Cümle benzerliği için gömme modeli eğit
-data|transformers-js|Run transformer inference in JavaScript|Tarayıcıda Transformers.js ile model çalıştır
-data|hf-cloud-serving-image-selection|Choose an inference container image for SageMaker|SageMaker için sunum konteyner imajı seç
-data|hf-cloud-python-env-setup|Prepare my local Python environment for Hugging Face cloud deployment|Buluta dağıtım için Python ortamını hazırla
-data|hf-cloud-sagemaker-deployment-planner|Plan a model deployment on SageMaker|SageMaker model dağıtımını planla
-data|hf-cloud-aws-context-discovery|Discover the AWS region for a Hugging Face deployment|AWS hesap ve bölge bilgilerini bul
-data|neon-auth|Add Neon authentication to my web app|Neon kullanıcı oturumlarını yapılandır
-data|neon-functions|Deploy a serverless function on Neon|Neon üzerinde sunucusuz fonksiyon çalıştır
-data|neon-object-storage|Upload files to Neon object storage|Neon dosya depolamasını kur
-data|neon-realtime|Listen for database changes in real time using Neon|Neon değişikliklerine gerçek zamanlı abone ol
-data|neon-ai-gateway|Route model calls through the Neon AI gateway|Neon geçidiyle yapay zeka isteklerini yönlendir
-data|postgres-best-practices|Optimize slow PostgreSQL queries|PostgreSQL sorgu performansını iyileştir
-data|sanity-migration|Migrate content between Sanity schemas|Sanity içeriklerini yeni şemaya taşı
-data|sanity-singletons|Make a single site settings document in Sanity Studio|Sanity Studio içinde tekil ayar belgesi oluştur
-data|sanity-studio-v7-migration|Move Sanity Studio to version 7|Sanity Studio 7 sürümüne geçiş yap
-data|portable-text-serialization|Render Portable Text as HTML|Portable Text verilerini HTML olarak göster
-data|portable-text-conversion|Convert HTML into Portable Text|HTML içeriğini Portable Text biçimine dönüştür
-data|content-experimentation-best-practices|Compare two content variants through an A/B test|İki içerik sürümünü A/B testiyle karşılaştır
-web|-|Compare two home insurance policies|Makarna için alışveriş listesi yap
-web|-|Calculate my monthly mortgage payment|Bisiklet frenlerini nasıl ayarlarım
-cloud|-|Explain how whales communicate|Kedim için isim öner
-cloud|-|Translate a poem into Italian|Bir haftalık yemek planı yap
-data|-|Suggest a birthday present for my dad|Çocuğuma bir masal anlat
-data|-|Write a wedding invitation|Yeni başlayanlar için koşu programı hazırla
+group|target|english
+local|skill-creator|Help me author reusable agent instructions
+local|review-agent|Read the patch and flag actionable mistakes without editing files
+local|skill-installer|Bring an existing skill from GitHub into my local collection
+local|skill-creator|Turn this checklist into a new skill for assistants
+local|review-agent|Review the uncommitted changes for defects
+local|spaced-practice-scheduler|Schedule my revision sessions over the next month
+local|retrieval-practice-generator|Turn my class notes into self assessment questions
+local|imagegen|Paint a watercolour illustration of a lighthouse
+local|seo|Help my website rank better in search results
+local|accessibility|Check our forms for screen reader accessibility
+local|performance|Reduce the time my home page takes to load
+local|pdf|Extract the pages of a scanned PDF
+local|google-sheets|Organize a Google Sheets workbook
+local|google-drive-comments|Reply to feedback on a file in Google Drive
+local|google-slides|Rearrange the slides in a Google presentation
+local|create-pet|Create a new desktop pet for me
+local|update-pet|Modify my existing work pet
+local|repomix-local|Package all source files into a single searchable snapshot
+local|frontend-app-builder|Create a new frontend for a boutique hotel
+local|frontend-testing-debugging|Find the layout bug on mobile using a browser
+practice|commit|Write a git message describing the staged work
+practice|create-branch|Start a new git branch for this feature
+practice|code-simplifier|Refactor this function for readability without changing its behavior
+practice|code-review|Review the patch following Sentry engineering conventions
+practice|blog-writing-guide|Write a technical blog post about our launch
+practice|skill-writer|Write a new reusable skill for our team
+practice|agents-md|Keep AGENTS.md brief and current
+practice|presentation-creator|Prepare a slide deck for our team meeting
+practice|remotion-captions|Transcribe the speech and animate subtitles
+practice|remotion-render|Export my Remotion composition as an MP4
+practice|remotion-maps|Animate a geographical route in Remotion
+practice|remotion-studio|Preview my Remotion video before exporting it
+web|pinia|Set up shared application state with Pinia
+web|pnpm|Configure a workspace using pnpm
+web|vitepress|Generate a documentation website with VitePress
+web|vite|Configure the development server for a Vite build
+web|vitest|Run unit tests with Vitest
+web|unocss|Build utility classes using UnoCSS
+web|nuxt|Add server side rendering to a Nuxt project
+web|antfu-upgrade-deps|Refresh the outdated dependencies in this repository
+web|antfu-issue-triage|Sort incoming bug reports in the issue tracker
+web|antfu-create-pr|Open a pull request with my local changes
+web|vue-router-best-practices|Add a navigation guard to Vue Router
+web|vue-jsx-best-practices|Fix JSX syntax in a Vue component
+web|vue-testing-best-practices|Test a Vue component with mocked events
+web|vue-debug-guides|Debug a Vue hydration mismatch
+web|vue-options-api-best-practices|Refactor this Vue component using the Options API
+web|create-adaptable-composable|Write a reusable Vue composable accepting ref inputs
+web|react-navigation|Add nested routes to React Navigation
+web|react-native-testing|Test the behavior of React Native components
+web|react-native-tv-best-practices|Adapt my React Native interface for TV remotes
+web|upgrading-react-native|Migrate an existing app to a newer React Native release
+web|create-react-native-library|Scaffold a reusable native module library for React Native
+web|github-actions|Set up continuous integration with GitHub Actions
+web|writing-user-docs|Write an end user guide for this library
+web|agent-device|Control a mobile simulator and tap a button
+cloud|aws-ami-builder|Build an Amazon machine image with Packer
+cloud|azure-image-builder|Prepare a custom image for Azure using Packer
+cloud|windows-builder|Configure a Windows build using Packer
+cloud|provider-docs|Document a Terraform provider resource
+cloud|new-terraform-provider|Scaffold a brand new Terraform provider
+cloud|provider-framework-migration|Migrate a provider from SDKv2 to the Terraform plugin framework
+cloud|run-acceptance-tests|Execute the provider acceptance test suite
+cloud|refactor-module|Split a large Terraform configuration into reusable modules
+cloud|terraform-policy|Write a policy for infrastructure changes in Terraform
+cloud|terraform-stacks|Configure a deployment using Terraform Stacks
+cloud|terraform-test|Add tests for my Terraform module
+cloud|firebase-auth-basics|Set up Firebase user login
+cloud|firebase-crashlytics|Investigate crash reports in my Android app
+cloud|firebase-analytics|Track user events with Firebase Analytics
+cloud|firebase-remote-config-basics|Change feature flags through Firebase Remote Config
+cloud|firebase-hosting-basics|Host a static HTML website on Firebase
+cloud|firestore-rules-creation|Write new Firestore security rules for a collection
+cloud|firebase-data-connect-basics|Connect Firebase Data Connect to a SQL database
+cloud|xcode-project-setup|Add a Swift file to my Xcode project
+cloud|extension-to-functions-codebase|Convert a Firebase extension into Cloud Functions source
+cloud|prisma-client-api|Show how to filter results in Prisma Client queries
+cloud|prisma-mongodb-upgrade|Plan an upgrade for a MongoDB app running Prisma
+cloud|prisma-compute|Deploy my service to Prisma Compute
+cloud|prisma-driver-adapter-implementation|Implement a custom SQL driver adapter for Prisma
+data|huggingface-datasets|Publish a dataset on the Hugging Face Hub
+data|huggingface-gradio|Build an interactive model demo using Gradio
+data|huggingface-papers|Publish my research paper on Hugging Face
+data|huggingface-trackio|Track experiment metrics using Trackio
+data|huggingface-vision-trainer|Fine tune an image classification model
+data|huggingface-zerogpu|Move a Space to ZeroGPU
+data|train-sentence-transformers|Train a sentence embedding model
+data|transformers-js|Run transformer inference in JavaScript
+data|hf-cloud-serving-image-selection|Choose an inference container image for SageMaker
+data|hf-cloud-python-env-setup|Prepare my local Python environment for Hugging Face cloud deployment
+data|hf-cloud-sagemaker-deployment-planner|Plan a model deployment on SageMaker
+data|hf-cloud-aws-context-discovery|Discover the AWS region for a Hugging Face deployment
+data|neon-auth|Add Neon authentication to my web app
+data|neon-functions|Deploy a serverless function on Neon
+data|neon-object-storage|Upload files to Neon object storage
+data|neon-realtime|Listen for database changes in real time using Neon
+data|neon-ai-gateway|Route model calls through the Neon AI gateway
+data|postgres-best-practices|Optimize slow PostgreSQL queries
+data|sanity-migration|Migrate content between Sanity schemas
+data|sanity-singletons|Make a single site settings document in Sanity Studio
+data|sanity-studio-v7-migration|Move Sanity Studio to version 7
+data|portable-text-serialization|Render Portable Text as HTML
+data|portable-text-conversion|Convert HTML into Portable Text
+data|content-experimentation-best-practices|Compare two content variants through an A/B test
+web|-|Compare two home insurance policies
+web|-|Calculate my monthly mortgage payment
+cloud|-|Explain how whales communicate
+cloud|-|Translate a poem into Italian
+data|-|Suggest a birthday present for my dad
+data|-|Write a wedding invitation

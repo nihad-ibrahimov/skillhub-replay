@@ -391,17 +391,7 @@ class Studio:
             self.engine.config(
                 text="Analysis stopped"
                 if isinstance(data, Exception)
-                else (
-                    "TR + E5"
-                    if data.get("turkish_translation") and data.get("e5")
-                    else "MiniLM + E5"
-                    if data.get("e5")
-                    else "TR + multilingual"
-                    if data.get("turkish_translation") and data.get("multilingual")
-                    else "Multilingual + English"
-                    if data.get("multilingual")
-                    else data["engine"]
-                )
+                else ("MiniLM + reranker" if data.get("reranked") else data["engine"])
                 + "   ·   "
                 + data["analysis"]["engine"]
             )
@@ -441,7 +431,7 @@ def show_page(studio, d, line):
         ):
             line("What would you like to do?", "h")
             line(
-                "Describe your task in English or Turkish, then select Simulate. Include the action and the tool or output you need."
+                "Describe your task in English, then select Simulate. Include the action and the tool or output you need."
             )
             line(
                 "Compare installed skills to the current preview. Add incoming skills on the main screen to see proposed changes.",
