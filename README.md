@@ -6,7 +6,9 @@ SkillHub Replay is a Windows desktop app for collections of `SKILL.md` files. It
 
 [**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v1.8.0/SkillHub-Replay-1.8.0-Setup.exe) · [**Watch the 68-second demo**](docs/media/skillhub-replay.mp4) · [English subtitles](docs/media/skillhub-replay.en.srt) · [Quick start](#quick-start) · [User guide](docs/GUIDE.md)
 
-[![Open the SkillHub Replay video. The preview shows two skills that disagree about uploading a report.](docs/media/cover.jpg)](docs/media/skillhub-replay.mp4)
+[![Remove one skill. What breaks? SkillHub Replay previews 43 direct dependencies on gws-shared across 95 Google Workspace CLI skills.](https://raw.githubusercontent.com/nihad-ibrahimov/skillhub-replay/gh-pages/preview.gif)](https://nihad-ibrahimov.github.io/skillhub-replay/)
+
+[**Play the 20-second demo with sound and captions**](https://nihad-ibrahimov.github.io/skillhub-replay/) · [Explore the test collection](https://github.com/googleworkspace/cli/tree/a03c82b813732736e64d62910fd98f48b01a40c7/skills)
 
 <details>
 <summary>Play a 15-second silent preview here</summary>
