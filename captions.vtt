@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+[Rhythmic clicks and bass]
+Remove one skill. What breaks?
+
+00:00:02.000 --> 00:00:05.000
+43 Google Workspace CLI skills
+depend on gws-shared.
+
+00:00:05.000 --> 00:00:08.000
+In the dependency map,
+select Preview removal.
+
+00:00:08.000 --> 00:00:11.000
+[Click] 43 direct callers.
+No indirect callers.
+
+00:00:11.000 --> 00:00:14.500
+95 skill files checked.
+No files changed.
+
+00:00:14.500 --> 00:00:17.000
+Preview first. Decide later.
+
+00:00:17.000 --> 00:00:20.000
+SkillHub Replay. Free and open source
+for Windows. [Music fades]

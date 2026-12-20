@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141519">
+<title>Remove one skill. What breaks? · SkillHub Replay</title>
+<meta name="description" content="43 of 95 Google Workspace CLI skills depend on one file. See the read-only test in 20 seconds with SkillHub Replay for Windows.">
+<meta property="og:title" content="Remove one skill. What breaks?">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://nihad-ibrahimov.github.io/skillhub-replay/">
+<meta property="og:description" content="A 20-second dependency check on 95 Google Workspace CLI skills. No files changed.">
+<meta property="og:image" content="https://nihad-ibrahimov.github.io/skillhub-replay/share.jpg">
+<meta property="og:image:alt" content="SkillHub Replay shows 43 skills that depend on gws-shared.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141519;color:#f7f3e9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94vw,1120px);margin:auto;padding:clamp(14px,3vh,38px) 0}a{color:#c6b5ff;text-underline-offset:.22em}a:hover,summary:hover{color:#fff}
+header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:18px}.brand{font-size:clamp(17px,3vw,24px);letter-spacing:-.045em;font-weight:750;color:inherit;text-decoration:none;gap:9px}header small{font:13px monospace;letter-spacing:.06em}
+video{width:100%;height:auto;aspect-ratio:16/9;max-height:72svh;background:#141519;display:block;object-fit:contain;margin:auto}
+footer{margin:22px auto;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,38px);line-height:1.12;letter-spacing:-.04em;margin:0}p{color:#c5c4c5;margin:.5em 0}
+nav{gap:24px}nav a{font-weight:600;text-decoration:none}nav a:last-child{color:#141519;background:#ff603b;padding:.7em 1em;border-radius:6px}nav a:last-child:hover{background:#fffdf6}
+details{border-top:1px solid #39393e;padding:16px 0}details p{max-width:76ch}summary{color:#c6b5ff;cursor:pointer}
+@media(max-aspect-ratio:4/5){video{aspect-ratio:9/16;max-height:70svh}main{width:92vw}header{margin-bottom:10px}footer{margin:15px 0}nav{width:100%;justify-content:flex-start}p{font-size:15px}}
+</style>
+</head>
+<body><main>
+<header><a class="brand" href="https://github.com/nihad-ibrahimov/skillhub-replay"><svg width="36" height="32" viewBox="0 0 60 52" aria-hidden="true"><path fill="#5633ee" d="M0 38 30 24 60 38 30 52Z"/><path fill="#8767ff" d="M0 26 30 12 60 26 30 40Z"/><path fill="#c6b5ff" d="M0 14 30 0 60 14 30 28Z"/></svg>SkillHub Replay</a><small>00:20 / DEMO</small></header>
+<video controls playsinline preload="metadata" aria-label="Preview a skill removal in SkillHub Replay" aria-describedby="text" poster="cover.jpg">
+<source media="(max-aspect-ratio: 4/5)" src="SkillHub-Replay-43-Shorts.mp4" type="video/mp4">
+<source src="SkillHub-Replay-43.mp4" type="video/mp4">
+<track kind="captions" label="English" srclang="en" src="captions.vtt">
+<a href="SkillHub-Replay-43.mp4">Download the video</a></video>
+<script>const v=document.querySelector("video");if(matchMedia("(max-aspect-ratio: 4/5)").matches)v.poster="cover-vertical.jpg";</script>
+<footer><div><h1>Remove one skill. What breaks?</h1><p>95 skills checked. 43 direct dependencies on one file. 0 files changed.</p></div>
+<nav><a href="https://github.com/nihad-ibrahimov/skillhub-replay#readme">View on GitHub ↗</a><a href="https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v1.8.0">Get it for Windows</a></nav></footer>
+<details id="text"><summary>Transcript &amp; test data</summary>
+<p>What would happen if you removed <code>gws-shared</code> from this <a href="https://github.com/googleworkspace/cli/tree/a03c82b813732736e64d62910fd98f48b01a40c7/skills">snapshot of Google Workspace CLI</a>? A diagram shows 43 skills pointing to the same file.</p>
+<p>In SkillHub Replay, open the dependency map, select <code>gws-shared</code> and click <strong>Preview removal</strong>. The app shows 43 direct callers and no indirect callers. All 95 files stayed unchanged. The shared file is present in the source collection.</p>
+<p>Preview first. Decide later. SkillHub Replay is free and open source for Windows. The audio is instrumental, with clicks in time with the preview.</p>
+</details></main></body></html>
