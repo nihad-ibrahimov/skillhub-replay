@@ -1,5 +1,7 @@
 # SkillHub Replay
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-nihad-ibrahimov-skillhub-replay-5081642b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-nihad-ibrahimov-skillhub-replay-5081642b)
+
 **What do your installed AI skills actually do?**
 
 Open your `SKILL.md` collection as a searchable library. Pick a skill, see what it helps with, and try a real request against every skill in the collection. Replay runs locally on Windows and never executes the skills it tests.
