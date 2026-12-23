@@ -1,0 +1,33 @@
+group|target|english
+cloud|cloudflare|Could you introduce the main pieces of the Cloudflare platform to our new engineers?
+cloud|cloudflare|Should we use KV, D1 or R2 on Cloudflare for storing photos?
+cloud|cloudflare|Help me choose between Cloudflare services for a static portfolio and a contact form.
+cloud|cloudflare|How should I investigate a 521 on a proxied domain in Cloudflare?
+cloud|cloudflare-one|Require a managed laptop before allowing access to our Cloudflare One applications.
+cloud|cloudflare-one-migrations|Plan the transition from our old secure web gateway to Cloudflare One with a rollback window.
+cloud|cloudflare-email-service|Parse attachments on incoming mail with Cloudflare Workers.
+cloud|cloudflare-app-bootstrap|I have the Workers repo. Which bindings and sample records do I need for a successful first local request?
+cloud|agents-sdk|Use the Cloudflare Agents SDK to schedule a recurring reminder.
+cloud|workers-profiling|Capture a profile to see which function burns the CPU budget in my Worker.
+cloud|wrangler|Show me how to set an environment secret using Wrangler.
+cloud|workers-best-practices|Check this Workers code against Cloudflare best practices for production readiness.
+cloud|nextjs-on-cloudflare|Can I run a Next.js app with server rendering on Cloudflare?
+cloud|durable-objects|How do I handle WebSocket connections inside a Durable Object?
+templates|artifact-template-analytics-dashboard|Give growth a workbook for signups, active users and funnel conversion month over month.
+templates|artifact-template-business-review|Put together our end of year business review slides with highlights and plans for next year.
+templates|artifact-template-design-report|Make a design report for the product leads, including the evidence for each recommendation.
+templates|artifact-template-experiment-analysis|Our checkout experiment just ended. Write up what we tested, the outcomes and caveats.
+templates|artifact-template-investment-committee-memo|The investment committee is meeting tomorrow. I need a decision memo about this deal.
+templates|artifact-template-legal-memorandum|Draft a legal analysis memo on this dispute with the facts and the rule of law.
+templates|artifact-template-operating-calendar|Map key internal events, business deadlines and launches on a 12 month calendar.
+templates|artifact-template-project-tracker|Build a Gantt chart showing who owns each project task and whether it is blocked.
+templates|artifact-template-simple-dark-mode|Start a simple dark mode slide deck for the demo.
+templates|artifact-template-sales-pipeline|I need a spreadsheet for sales opportunities including stage and probability of winning.
+templates|artifact-template-system-design|Make a system design document with component interfaces and data flow diagrams.
+templates|documents|Set the page numbers on my existing Word document.
+templates|Presentations|Align the titles and footers across this PowerPoint deck.
+templates|Spreadsheets|Sort this Excel file by date and highlight duplicate rows.
+templates|excel-live-control|Change the fill color of the current selection in my open Excel session.
+templates|template-creator|Convert this sample document into a reusable template skill for future requests.
+templates|-|Please use this template to make a presentation.
+templates|-|Could you create a document using the attached template?

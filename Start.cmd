@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if exist "dist\ReplayPreview\ReplayPreview.exe" (
+    start "" "dist\ReplayPreview\ReplayPreview.exe"
+    exit /b 0
+)
 if exist "dist\SkillHubReplay\SkillHubReplay.exe" (
     start "" "dist\SkillHubReplay\SkillHubReplay.exe"
     exit /b 0

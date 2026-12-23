@@ -1,0 +1,4 @@
+{"type":"skill","session":"sample-1","timestamp":"2026-01-05","skill":"archive","expected":"archive","status":"success","task":"Group the final releases by month."}
+{"type":"skill","session":"sample-1","timestamp":"2026-01-06","skill":"brief","expected":"publish","status":"error","task":"Write up the release for an internal review."}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"publish"}}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"cat ./brief/SKILL.md\"}"}}

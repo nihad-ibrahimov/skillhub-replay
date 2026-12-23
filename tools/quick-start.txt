@@ -3,9 +3,21 @@ SkillHub Replay  |  Windows quick test
 Open SkillHub Replay from your desktop or Start menu. The sample and AI
 models are included. No account, Python installation or API key is needed.
 
+Library opens first. Pick a skill, select an example, then use Copy
+prompt or Test with Replay. The simulation never runs a skill.
+Works with shows links and suggested pairings. Discover offers new
+ideas. Use Open folder for a different collection.
+
+Choose Workspace to analyze a collection. Press F1 or choose Quick
+tour to trace a sample conflict. Choose Open sample workspace to
+follow the sample steps below. Use Library to return to your skills.
+
+To check a request, select Test a task. Type an English request and
+press Enter. Choose Details for ranking information.
+
 Try the read-only sample
 
-1. In Overview, find the changed link from publish to brief.
+1. In Changes & links, find the changed link from publish to brief.
    Open Dependency map. All skills shows each group separately.
    Select brief and click Preview removal. Look for two direct callers
    and one indirect caller. This preview leaves your files untouched.
@@ -27,5 +39,9 @@ folder. Right-click the desktop shortcut and choose Open file location.
 If you test your own skills, use a copy. Avoid including private paths,
 credentials or exported reports in feedback.
 
-To uninstall, open Windows Settings > Apps, find SkillHub Replay and
-choose Uninstall.
+Use Save JSON in My benchmark to keep a task list for your next session.
+Choose Open to load the saved file.
+
+To uninstall, open Windows Settings > Apps and select the matching name.
+For a preview build, choose SkillHub Replay Preview. For the release,
+choose SkillHub Replay. Then choose Uninstall.

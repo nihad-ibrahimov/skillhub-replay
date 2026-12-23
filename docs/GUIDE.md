@@ -10,11 +10,11 @@ Replay compares a local collection of agent skills with a proposed install, upda
 
 ## Try the sample
 
-The 1.8.0 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
+The 2.1.1 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
 
 On Windows, run **Start.cmd**. The launcher uses a local build if available. A source checkout needs Python 3.12 with Tk. The launcher creates a local virtual environment and installs missing runtime dependencies on first use. To use a portable build, keep the entire extracted folder together and start **SkillHubReplay.exe**.
 
-The desktop opens a read-only sample. Select the **publish → brief** row under **Links**. The incoming brief changes an instruction about uploading a report. **Changes** shows the Markdown patch and two supporting file changes. **Impact** shows how archive depends on publish. **Review** shows the two conflicting lines. Open **Dependency map** to explore callers and targets.
+The desktop opens in [Library](LIBRARY.md). Select a skill, choose an example and press **Test with Replay**. To follow this walkthrough, choose **Quick tour** and open the sample workspace. Select the **publish → brief** row under **Links**. The incoming brief changes an instruction about uploading a report. **Changes** shows the Markdown patch and two supporting file changes. **Impact** shows how archive depends on publish. **Review** shows the two conflicting lines. Open **Dependency map** to explore callers and targets.
 
 ## Navigate the workspace
 

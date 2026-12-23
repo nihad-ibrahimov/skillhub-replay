@@ -26,6 +26,15 @@ if __name__ == "__main__":
             r = app.job.report
             assert r["analysis"]["findings"][0]["contradiction_score"] > 0.9
             assert len(r["changes"]) == 2
+            from replay.cases import SAMPLE, import_log
+            from replay.checks import Replay
+            from replay.lab import ROOT
+
+            replay = Replay(app.job, SAMPLE)
+            assert replay.investigate(0)["edits"][0]["passed"]
+            assert replay.smart()["selected"] == ["outline"]
+            assert len(import_log(ROOT / "demo/activity.jsonl")["events"]) == 4
+            assert (ROOT / ".github/workflows/skill-check.yml").is_file()
             from replay.intelligence import inspect_plan
             from replay.studio import PAGES
 
@@ -54,6 +63,38 @@ if __name__ == "__main__":
             view.toggle_preview()
             assert view.affected == {"archive": 2, "publish": 1, "outline": 1}
             window.destroy()
+            tour = app.quick_tour()
+            assert tour.win.winfo_exists()
+            for step in range(1, 5):
+                tour.next.invoke()
+                assert tour.step == step
+            assert tour.plan["held"] == ["brief"]
+            tour.close()
+            # Exercise the packaged library with only the bundled sample.
+            from replay.shelf import Shelf
+
+            app.shelf = shelf = Shelf(app, [app.job.current.root])
+
+            def wait_for_shelf():
+                import time
+
+                end = time.monotonic() + 20
+                while shelf.busy and time.monotonic() < end:
+                    root.update()
+                    time.sleep(0.025)
+                root.update()
+                assert not shelf.busy
+
+            wait_for_shelf()
+            assert shelf.model.ai and len(shelf.keys) == 3
+            assert len(shelf.choices) == 3
+            shelf.discover_btn.invoke()
+            assert shelf.suggestions
+            shelf.suggestions[0].invoke()
+            shelf.test_btn.invoke()
+            wait_for_shelf()
+            assert shelf.result is not None and shelf.key in shelf.tried
+            shelf.close()
             root.destroy()
         except Exception:
             sys.exit(1)

@@ -9,6 +9,7 @@ from .conflicts import analyze
 from .engine import refs
 from .inspector import count_signals, permissions, updates
 from .inventory import Problem
+from .routing import clarify
 from .semantic import Index, terms
 
 
@@ -287,6 +288,7 @@ def simulate(items, task, index, ai, profile=None):
     analysis = analyze(selected, ai)
     return dict(
         matches=matches,
+        clarification=clarify(active, task) if not matches else "",
         close_choices=close_choices(matches, active),
         dependencies=list(selected)[len(matches) :],
         missing=sorted(missing),

@@ -7,8 +7,11 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = runpy.run_path(str(ROOT / "replay/__init__.py"))["__version__"]
-APP = "SkillHub Replay"
+INFO = runpy.run_path(str(ROOT / "replay/__init__.py"))
+PREVIEW = "--preview" in sys.argv[2:]
+VERSION = INFO["PREVIEW_VERSION" if PREVIEW else "__version__"]
+APP = "SkillHub Replay Preview" if PREVIEW else "SkillHub Replay"
+BINARY = "ReplayPreview" if PREVIEW else "SkillHubReplay"
 
 
 def version_info():
@@ -20,7 +23,7 @@ def version_info():
         "FileDescription": APP,
         "FileVersion": VERSION,
         "ProductVersion": VERSION,
-        "OriginalFilename": "SkillHubReplay.exe",
+        "OriginalFilename": BINARY + ".exe",
     }
     entries = ",\n".join(f"StringStruct({k!r}, {v!r})" for k, v in fields.items())
     build = ROOT / "build"
@@ -37,8 +40,8 @@ def version_info():
 
 
 def stage():
-    home = ROOT / "dist/SkillHubReplay"
-    if not (home / "SkillHubReplay.exe").is_file():
+    home = ROOT / "dist" / BINARY
+    if not (home / (BINARY + ".exe")).is_file():
         raise FileNotFoundError("Run tools/build.ps1 first")
     dest = home / "notices"
     shutil.copytree(ROOT / "tools/notices", dest, dirs_exist_ok=True)

@@ -1,10 +1,30 @@
 # SkillHub Replay
 
-**Preview an AI skill update, catch conflicting instructions, and find the right skill for a task in plain English.**
+**What do your installed AI skills actually do?**
 
-SkillHub Replay is a Windows desktop app for collections of `SKILL.md` files. It compares installed and proposed skills on your computer. You can inspect the result without running a skill, changing your collection, or sending a prompt to a cloud service.
+Open your `SKILL.md` collection as a searchable library. Pick a skill, see what it helps with, and try a real request against every skill in the collection. Replay runs locally on Windows and never executes the skills it tests.
 
-[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v1.8.0/SkillHub-Replay-1.8.0-Setup.exe) · [**Watch the 68-second demo**](docs/media/skillhub-replay.mp4) · [English subtitles](docs/media/skillhub-replay.en.srt) · [Quick start](#quick-start) · [User guide](docs/GUIDE.md)
+[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SkillHub-Replay-2.1.1-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) · [Quick start](#quick-start) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/)
+
+![SkillHub Replay Library explains Accessibility and offers three examples, including a keyboard-only checkout test.](docs/media/library.png)
+
+## From a skill name to a useful task
+
+1. **Understand it.** Select `accessibility`. The [Library](docs/LIBRARY.md) explains what it checks and suggests requests you can copy. Try “Check if someone can finish checkout using only a keyboard.”
+2. **Test the match.** Click **Test with Replay**. Another skill can win, even when you start on the Accessibility card. If several templates fit a vague request, Replay can ask for the template name or purpose. [How matching works](docs/ROUTING.md)
+3. **See what works together.** Open **Works with** for related skills. The dependency map separates actual file references from AI suggestions. Preview a removal to see which skills depend on a shared file.
+
+No skills installed yet? **Quick tour → Try the example** walks through a private report that an update would send to the cloud.
+
+## Find the line that changed the outcome
+
+[Replay lab](docs/REPLAY_LAB.md) runs your saved tasks against two versions of a collection. Select **Find cause** to trace a new warning to a source line. **Smart update** tries a smaller set of changes in memory. You can also review activity from a log you select and prepare checks for pull requests.
+
+![Replay lab shows the changed instruction in brief and rechecks the original wording in memory.](docs/media/replay-lab.png)
+
+## What breaks if I remove one skill?
+
+In a snapshot of 95 Google Workspace CLI skills, **43 directly required a single shared file**. Replay identified those callers without deleting anything.
 
 [![Remove one skill. What breaks? SkillHub Replay previews 43 direct dependencies on gws-shared across 95 Google Workspace CLI skills.](https://raw.githubusercontent.com/nihad-ibrahimov/skillhub-replay/gh-pages/preview.gif)](https://nihad-ibrahimov.github.io/skillhub-replay/)
 
@@ -16,6 +36,13 @@ SkillHub Replay is a Windows desktop app for collections of `SKILL.md` files. It
 ![Replay traces a changed link, highlights conflicting lines and compares a simulated task before and after the update.](docs/media/preview.gif)
 
 </details>
+
+[Watch the 68-second walkthrough](docs/media/skillhub-replay.mp4) · [English subtitles](docs/media/skillhub-replay.en.srt)
+
+<details>
+<summary>Walk through the sample update, conflicts and task simulation</summary>
+
+In **Quick tour**, choose **Open sample workspace**.
 
 ## One update, three questions
 
@@ -67,17 +94,19 @@ A sharing signal means the instructions mention sharing data. No report was uplo
 
 ![Task simulator showing one new possible conflict and one new sharing signal](docs/simulation.png)
 
+</details>
+
 ## Quick start
 
 **Windows installer (Windows 10 or 11, x64)**
 
-Download [SkillHub Replay 1.8.0](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v1.8.0) and compare the output of `Get-FileHash .\SkillHub-Replay-1.8.0-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v1.8.0/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
+Download [SkillHub Replay 2.1.1](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) and compare the output of `Get-FileHash .\SkillHub-Replay-2.1.1-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
 
 The installer is unsigned. Windows may show a publisher warning. Only run an installer from a source you trust. To remove the app, find **SkillHub Replay** under **Settings → Apps** and select **Uninstall**.
 
 **From source (Windows, Python 3.12 with Tk)**
 
-Download and extract the source or clone the repository. Double-click [Start.cmd](Start.cmd) to open the read-only sample. On the first run, the launcher creates a virtual environment and installs the Python dependencies.
+Download and extract the source or clone the repository. Double-click [Start.cmd](Start.cmd) to open the library. On the first run, the launcher creates a virtual environment and installs the Python dependencies.
 
 For the full local AI experience shown in the video, run these commands in PowerShell from the project folder. The model download is a one-time step. You can also use rules and keyword matching without it.
 
@@ -93,7 +122,7 @@ $python = ".\.venv\Scripts\python.exe"
 
 ## Try your own skills
 
-1. Select **My skills** or choose **Installed skills** to open a local collection.
+1. In **Library**, select an installed skill or choose **Open folder**. Pick the parent folder containing your skill directories. Select **Workspace** for update comparisons.
 2. Choose **Incoming skills** to preview a package or folder. Check **Changes**, **Impact**, and **Review**.
 3. Choose **Apply plan** only when you want to write the changes. Replay asks for confirmation and saves a restore point in **History**.
 
@@ -104,7 +133,7 @@ $python = ".\.venv\Scripts\python.exe"
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
-- [Review the English ranking evaluation](docs/VALIDATION-1.7.md). On 60 held-out questions, the expected skill ranked first 48 times and appeared in the top three 53 times.
+- [Read the 2.1.1 evaluation](docs/VALIDATION-2.1.1.md), including the 55 first-choice misses and the limits of testing with library examples.
 - [Build and test the app](docs/GUIDE.md#development) or [learn how recovery works](docs/GUIDE.md#recovery-and-safety).
 
 ## License and distribution

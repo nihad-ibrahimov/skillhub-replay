@@ -9,6 +9,15 @@ from .concepts import concepts, speech_direction
 from .conflicts import MODELS
 from .inventory import Problem, digest
 from .phrasing import content, focused_query, phrase_index, supported_topic, topic_matches
+from .routing import (
+    clarify,
+    family_adjustment,
+    office_editor,
+    profile,
+    template_adjustment,
+    workbook_adjustment,
+    workbook_intent,
+)
 
 REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 BASE = f"https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/{REV}/"
@@ -148,6 +157,9 @@ def path_only(pkg):
 
 def summary(pkg):
     desc = str(pkg.meta.get("description", "")).strip()[:620]
+    if t := profile(pkg):
+        # Put the actual content into the embedding and cross-encoder window.
+        return f"{t.title}. {t.medium.capitalize()} template. {t.purpose}"
     if not desc and not path_only(pkg):
         desc = " ".join(pkg.docs.get("SKILL.md", "").splitlines()[pkg.start :])[:360]
     return pkg.name[:100].replace("-", " ") + ". " + desc
@@ -381,9 +393,15 @@ class Index:
         self.warning = ""
         if ai and self.texts:
             try:
-                self.vectors = embed(self.texts)
+                self.vectors = self.encode(self.texts)
             except Exception:
                 self.warning = "Semantic model unavailable. Using keyword matches."
+
+    def encode(self, texts):
+        return embed(texts)
+
+    def score_pairs(self, task, texts):
+        return rerank(task, texts)
 
     def id(self, pkg):
         return self.ids[summary(pkg)]
@@ -391,16 +409,63 @@ class Index:
     def rank(self, items, task):
         if not items or not task.strip():
             return []
+        if clarify(items, task):
+            return []
         raw = normalized(task)
+        workbook = workbook_intent(raw)
+        editor = office_editor(raw)
         literal = set(raw.split())
-        topics = topic_matches(raw, self.phrases)
+        # In a visual brief a lighthouse can be scenery, not the web auditing tool.
+        topic_query = raw
+        if (
+            "lighthouse" in literal
+            and literal
+            & {
+                "illustration",
+                "illustrate",
+                "paint",
+                "draw",
+                "sketch",
+                "portrait",
+                "picture",
+                "watercolor",
+                "watercolour",
+                "photo",
+            }
+            and not literal
+            & {"audit", "performance", "vitals", "website", "score", "pagespeed"}
+        ):
+            topic_query = re.sub(r"\blighthouse\b", "", raw)
+        topics = topic_matches(topic_query, self.phrases)
         extra = concepts(raw, self.vocabulary)
         direction = speech_direction(raw)
+        if (
+            "cloudflare" in literal
+            and re.search(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", task, re.I)
+            and literal & {"messages", "forward", "receive", "inbound", "sent"}
+        ):
+            extra.update({"cloudflare", "email", "service"} & self.vocabulary)
         if direction and (
             "transcription" not in self.vocabulary or direction == "text to speech"
         ):
             extra.update(terms(direction) & self.vocabulary)
         hints = set(cues(task)) | extra
+        if (
+            literal & {"paint", "illustrate", "sketch", "draw"}
+            and literal
+            & {
+                "illustration",
+                "picture",
+                "watercolor",
+                "watercolour",
+                "portrait",
+                "painting",
+                "photo",
+                "image",
+            }
+            and not literal & {"diagram", "chart", "graph", "audit", "performance"}
+        ):
+            hints.add("imagegen")
         if "postmortem" in extra:
             hints.discard("debugging")
         if "database" in literal and "latency" in literal:
@@ -423,6 +488,10 @@ class Index:
             or task
         )
         query = " ".join([*sorted(hints), enrich(short)])
+        if workbook == "file" and self.vocabulary & {"spreadsheet", "spreadsheets"}:
+            query += " spreadsheet file"
+        if workbook == "live" and "excel" in self.vocabulary:
+            query += " active workbook live control"
         tokens = terms(query)
         requested = languages(task)
         action = intent(task) or intent(query)
@@ -430,7 +499,7 @@ class Index:
             w: 1 + log((1 + len(self.texts)) / (1 + self.freq[w])) for w in sorted(tokens)
         }
         total = max(sum(weights.values()), 1)
-        vector = embed([query])[0] if self.vectors is not None and tokens else None
+        vector = self.encode([query])[0] if self.vectors is not None and tokens else None
         matches = []
         questions = task.rstrip().endswith("?") or short != task.strip()
         keywords = content(terms(task)) if questions else set()
@@ -443,15 +512,22 @@ class Index:
         if vector is not None:
             similarities = {i: float(self.vectors[i] @ vector) for i in set(indexed.values())}
             if focus not in (task, query) and max(similarities.values()) < 0.32:
-                second = embed([focus])[0]
+                second = self.encode([focus])[0]
                 for i, base in similarities.items():
                     alt = float(self.vectors[i] @ second)
                     similarities[i] += 0.60 * max(0.0, alt - base)
+        preferred = set()
+        titles = {key: normalized(pkg.name) for key, pkg in items.items()}
+        named_families = {
+            name.split()[0]
+            for name in titles.values()
+            if " " in name and title_match(name, raw)
+        }
         for key, p in items.items():
             idx = indexed[key]
             shared = tokens & self.words[idx]
             lexical = sum(weights[t] for t in sorted(shared)) / total
-            title = normalized(p.name)
+            title = titles[key]
             title_words = terms(title)
             hits = title_words & tokens
             coverage = len(hits) / max(1, len(title_words))
@@ -461,6 +537,26 @@ class Index:
             if questions and title in VERB_TITLES:
                 explicit = False
                 coverage *= 0.12
+            template = profile(p)
+            adjustment = (
+                template_adjustment(raw, template)
+                if template
+                else family_adjustment(
+                    raw, title, str(p.meta.get("description", "")), self.families[title]
+                )
+            )
+            if title in named_families:
+                adjustment = 0
+            if workbook == "live" and template and "template" not in literal:
+                adjustment = -0.2
+            adjustment += workbook_adjustment(workbook, title)
+            if editor and title == editor:
+                adjustment += 0.26
+            if explicit and " " in title and not (title_words < extra):
+                # Prefer a named product unless a more specific intent is present.
+                adjustment += 0.085
+            if adjustment > 0:
+                preferred.add(key)
             if self.families[title] >= 2 and raw != title:
                 explicit = False
                 coverage *= 0.12
@@ -478,10 +574,18 @@ class Index:
                 evidence.clear()
             topic = supported_topic(topics.get(idx), title_words, literal, shared)
             specific = hints & title_words
+            # Require a complete, distinctive title stem for implicit intent.
+            anchored = bool(title_words) and title_words <= extra
+            if title.endswith(" local") and len(title_words) == 1 and title_words <= literal:
+                # Local tool wrappers may add "-local" to the tool's actual name.
+                if len(next(iter(title_words))) >= 6:
+                    specific = specific | title_words
+                    anchored = True
+
             cosine = similarities.get(idx, 0.0)
             if (
                 vector is not None
-                and not (direct or explicit or specific or topic)
+                and not (direct or explicit or anchored or specific or topic or adjustment > 0)
                 and not evidence
                 and cosine < 0.21
                 and not hits
@@ -490,7 +594,7 @@ class Index:
             if (
                 vector is None
                 and questions
-                and not (direct or explicit or specific or topic)
+                and not (direct or explicit or anchored or specific or topic or adjustment > 0)
                 and shared
                 and shared <= VERB_TITLES
                 and len(tokens - shared) > 0
@@ -501,6 +605,8 @@ class Index:
             if not (
                 direct
                 or explicit
+                or anchored
+                or adjustment > 0
                 or (topic and (shared or cosine >= 0.14 or " " in topic))
                 or (evidence and cosine >= 0.235)
                 or cosine >= (0.32 if questions else 0.35)
@@ -512,7 +618,7 @@ class Index:
                 continue
             if (
                 vector is not None
-                and not (direct or explicit or specific or topic)
+                and not (direct or explicit or anchored or specific or topic or adjustment > 0)
                 and not evidence
                 and cosine < 0.26
                 and len(shared) <= 1
@@ -549,6 +655,13 @@ class Index:
                 and not title_words & PLATFORMS & literal
             ):
                 score -= 0.17
+            score += adjustment
+            if anchored:
+                score += 0.18
+                # Shared words alone must not give the parent product the same
+                # intent bonus as a complete specialist phrase.
+                if len(title_words) >= 2 and title_words == extra and len(extra) >= 3:
+                    score += 0.14
             if specific:
                 score += min(0.25, 0.135 * len(specific))
                 if (title_words & literal) - hints:
@@ -596,7 +709,7 @@ class Index:
             # not consume all slots. Keep the full list for dependency resolution.
             chosen = list(dict.fromkeys(self.id(items[m["folder"]]) for m in matches))[:8]
             try:
-                scores = rerank(task, [self.texts[i] for i in chosen])
+                scores = self.score_pairs(task, [self.texts[i] for i in chosen])
                 relevance = dict(zip(chosen, scores, strict=True))
                 self.reranked = True
             except Exception:
@@ -620,6 +733,7 @@ class Index:
                     or m["relevance"] is None
                     or m["relevance"] >= 0.04
                     or m["concepts"]
+                    or m["folder"] in preferred
                     or title_match(normalized(items[m["folder"]].name), raw)
                 ]
                 matches.sort(key=order)

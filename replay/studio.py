@@ -7,7 +7,7 @@ from queue import Empty, Queue
 from threading import Thread
 from tkinter import messagebox, ttk
 
-from . import preferences
+from . import APP_NAME, preferences
 from .discovery import discover
 from .intelligence import inspect_plan
 from .palette import colors as c
@@ -34,7 +34,7 @@ ALIASES = [
 def window(app, title, w, h):
     root = app.win
     win = tk.Toplevel(root, bg=c.BG)
-    win.title("SkillHub Replay   /   " + title)
+    win.title(APP_NAME + "   /   " + title)
     win.geometry(
         f"{w}x{h}+{max(0, root.winfo_rootx() + (root.winfo_width() - w) // 2)}+{max(0, root.winfo_rooty() + (root.winfo_height() - h) // 2)}"
     )
@@ -97,6 +97,13 @@ def commands(app):
         actions.extend(
             (name, lambda i=i: Studio(app, i), ALIASES[i]) for i, name in enumerate(PAGES)
         )
+        actions.append(
+            (
+                "Replay lab",
+                app.lab,
+                "benchmark test investigate smart update activity black box github actions",
+            )
+        )
         actions.append(("Simulation profiles", lambda: profiles(app), "coding design research"))
     actions.append(
         (
@@ -120,6 +127,11 @@ def commands(app):
             ("Scan all folders", app.system_scan, "health agents"),
             ("Choose installed skills", lambda: app.pick("root"), "watch folder"),
             ("Open sample", app.open_demo, "demo"),
+            (
+                "Quick tour",
+                app.quick_tour,
+                "welcome guide onboarding tutorial getting started help F1",
+            ),
         ]
     )
     if app.job:
@@ -470,7 +482,11 @@ def show_page(studio, d, line):
         for title, row in [("After", after), ("Before", before)]:
             line(title + "   /   Task matches", "h")
             if not row["matches"]:
-                line("No clear match. Try adding a tool name or a specific goal.", "muted")
+                line(
+                    row.get("clarification")
+                    or "No clear match. Try adding a tool name or a specific goal.",
+                    "muted",
+                )
             if title == "After" and row.get("close_choices"):
                 first, second = row["close_choices"]
                 line(

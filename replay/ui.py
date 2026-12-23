@@ -197,6 +197,9 @@ def artwork(name, size=20, color=None):
         d.arc(pts((3, 3, 21, 21)), start=12, end=155, fill=color, width=round(1.95 * scale))
         stroke(2, 3.5, 2, 9, 7, 9)
         stroke(12, 7, 12, 12, 15.5, 14)
+    elif name == "tour":
+        circle(12, 12, 9.4)
+        d.polygon(pts((10, 7.5, 17, 12, 10, 16.5)), fill=color)
     elif name == "map":
         box(9, 2, 15, 8, 1.5)
         box(2, 16, 8, 22, 1.5)

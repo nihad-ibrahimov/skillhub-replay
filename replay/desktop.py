@@ -7,7 +7,7 @@ from pathlib import Path
 from queue import Empty, Queue
 from tkinter import filedialog, messagebox, ttk
 
-from . import preferences
+from . import APP_NAME, preferences
 from .__main__ import sample
 from .conflicts import MODELS
 from .dashboard import dashboard
@@ -33,19 +33,27 @@ from .views import FilePicker, Metric, Results, Switch
 
 
 class App:
-    def __init__(self, root):
+    def __init__(self, root, *, welcome=False):
         self.win = root
         self.settings = preferences.read()
+        self.tour = None
+        self.shelf = None
+        self.tried = set()
+        self.welcome = False
+        self.first_run = not preferences.SETTINGS.exists()
+        self.dirty = set()
         set_theme(self.settings["dark"])
         self.monitor = Monitor(self)
         theme(root)
-        root.title("SkillHub Replay")
+        root.title(APP_NAME)
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         w, h = min(1280, sw - 44), min(800, sh - 76)
         root.geometry(f"{w}x{h}+{(sw - w) // 2}+{max(0, (sh - h - 44) // 2)}")
         root.minsize(980, 640)
         root.configure(bg=palette.BG)
         self.job = None
+        self.benchmarks = {}
+        self.replay_selection = None
         self.busy = False
         self.demo = True
         self.paths = {}
@@ -62,19 +70,106 @@ class App:
         self.tabs = ("Links", "Changes", "Impact", "Review", "Skills", "History")
         self.raw = ""
         self.visible = []
-        self.build_sidebar(root)
-        self.build_main(root)
+        self.build_workspace()
+        root.bind("<F1>", lambda _: self.quick_tour())
         root.bind("<Control-k>", lambda e: self.tools())
-        root.bind("<Control-f>", self.focus_search)
-        root.bind("<Control-r>", lambda e: None if self.busy else self.scan())
-        root.bind("<Escape>", lambda _: self.query.set(""))
+        root.bind(
+            "<Control-f>",
+            lambda e: (
+                self.shelf.search.focus_set()
+                if self.shelf
+                else self.focus_search(e)
+                if not self.tour
+                else None
+            ),
+        )
+        root.bind(
+            "<Control-r>",
+            lambda e: (
+                self.shelf.rescan()
+                if self.shelf
+                else None
+                if self.busy or self.tour
+                else self.scan()
+            ),
+        )
+        root.bind(
+            "<Escape>",
+            lambda _: (
+                self.shelf.escape()
+                if self.shelf
+                else self.tour.close()
+                if self.tour
+                else self.query.set("")
+            ),
+        )
+        root.bind("<Alt-Left>", lambda _: self.tour.back() if self.tour else None)
         self.query.trace_add("write", lambda *_: self.render())
-        self.open_demo()
+        self.win.protocol("WM_DELETE_WINDOW", self.request_close)
+        if welcome:
+            self.open_library()
+        else:
+            self.open_demo()
+
+    def open_library(self):
+        from .shelf import Shelf
+
+        if self.busy or self.shelf:
+            return
+        if self.tour:
+            self.tour.close()
+        from .library import roots
+
+        paths = (
+            [self.job.current.root]
+            if self.job and not self.demo and self.job.current.root not in roots()
+            else None
+        )
+        self.shelf = Shelf(self, paths)
+        return self.shelf
+
+    def build_workspace(self):
+        self.workspace = tk.Frame(self.win, bg=palette.BG)
+        self.workspace.pack(fill="both", expand=True)
+        self.build_sidebar(self.workspace)
+        self.build_main(self.workspace)
+
+    def request_close(self):
+        if self.dirty and not messagebox.askyesno(
+            "Unsaved tasks",
+            "Your edited task lists will be lost. Close without saving?\n\nChoose No to return and use Save JSON in Replay lab.",
+            parent=self.win,
+            default="no",
+        ):
+            return
+        self.win.destroy()
+
+    def quick_tour(self, first_run=False):
+        from .tour import Tour
+
+        if self.shelf:
+            self.shelf.close()
+            if not self.job:
+                self.welcome = True
+                self.open_demo()
+                return
+
+        if self.tour:
+            self.tour.show(0)
+        elif not self.busy:
+            self.tour = Tour(self, first_run)
+        return self.tour
 
     def tools(self):
         from .studio import commands
 
+        if self.shelf:
+            self.shelf.search.focus_set()
+            return
+
         if not self.busy:
+            if self.tour:
+                self.tour.close()
             return commands(self)
 
     def change_theme(self):
@@ -93,8 +188,7 @@ class App:
             child.destroy()
         theme(self.win)
         self.win.configure(bg=palette.BG)
-        self.build_sidebar(self.win)
-        self.build_main(self.win)
+        self.build_workspace()
         for k, b in self.path_btn.items():
             val = self.paths.get(k)
             b.config(
@@ -124,13 +218,16 @@ class App:
         label(logo, " Replay", 20, palette.ACCENT, True).pack(side="left")
         top = tk.Frame(side, bg=palette.WHITE)
         top.pack(fill="x", pady=(0, 4))
-        label(top, "WORKSPACE", 11, palette.MUTED, True).pack(side="left", padx=(12, 0))
+        Button(top, "Library", self.open_library, "overview", "quiet", 94, 25, size=12).pack(
+            side="left"
+        )
         Button(top, "Tools   Ctrl K", self.tools, "", "tinted", 98, 25, size=12).pack(
             side="right"
         )
         self.nav = {}
         for key, name, glyph in [
-            ("Links", "Overview", "overview"),
+            ("Links", "Changes & links", "changes"),
+            ("Replay", "Replay lab", "spark"),
             ("Skills", "Skills", "skills"),
             ("Review", "Review", "review"),
             ("History", "History", "history"),
@@ -139,11 +236,15 @@ class App:
             b = Button(
                 side,
                 name,
-                self.graph if key == "Map" else lambda k=key: self.select(k),
+                self.graph
+                if key == "Map"
+                else self.lab
+                if key == "Replay"
+                else lambda k=key: self.select(k),
                 glyph,
                 "nav",
                 198,
-                38,
+                32,
             )
             b.pack(fill="x", pady=1)
             self.nav[key] = b
@@ -189,7 +290,7 @@ class App:
         main.pack(fill="both", expand=True, padx=29, pady=(23, 12))
         head = tk.Frame(main, bg=palette.BG)
         head.pack(fill="x")
-        self.title = label(head, "Change preview", 28, palette.INK, True)
+        self.title = label(head, "Change preview", 25, palette.INK, True)
         self.title.pack(side="left")
         self.actions = tk.Frame(head, bg=palette.BG)
         self.actions.pack(side="right", pady=(2, 0))
@@ -206,7 +307,8 @@ class App:
         self.repair_btn = Button(self.actions, "Repair", self.repair, "plus", "primary")
         self.undo_btn = Button(self.actions, "Undo", self.undo, "undo")
         self.refresh_btn = Button(self.actions, "Rescan", self.scan, "refresh")
-        self.quick_btn = Button(self.actions, "My skills", self.quick, "folder", "primary")
+        self.task_btn = Button(self.actions, "Test a task", self.lab, "spark", "primary")
+        self.quick_btn = Button(self.actions, "My skills", self.quick, "folder", "plain")
         self.subtitle = label(main, "Opening sample…", 14, palette.MUTED)
         self.subtitle.pack(fill="x", pady=(4, 9))
         cards = tk.Frame(main, bg=palette.BG, height=99)
@@ -269,7 +371,10 @@ class App:
             for obj in [holder, tag, rule]:
                 obj.bind("<Button-1>", lambda e, k=t: self.select(k))
         for n, t in enumerate(self.tabs):
-            root.bind(f"<Control-Key-{n + 1}>", lambda e, k=t: self.select(k))
+            self.win.bind(
+                f"<Control-Key-{n + 1}>",
+                lambda e, k=t: self.select(k) if not self.tour and not self.shelf else None,
+            )
         box, field = rounded(toolbar, r=8, px=9, py=6)
         box.pack(side="right", pady=11)
         label(field, "", image=icon(root, "search", 17, palette.FAINT)).pack(
@@ -372,6 +477,8 @@ class App:
         if not self.demo and protected(self.job.current.root):
             mode = "Managed   /   Read only    ·    " + mode
         caption = f"{mode}     ·     {r['installed']} installed"
+        if self.replay_selection:
+            caption = f"Selected update   /   {len(self.replay_selection)} selected   ·   Reset to clear     ·     {mode}"
         if self.repair_mode:
             s = r["repair_summary"]
             caption = f"Health  {s['before']} → {s['after']}   ·   {len(s['added'])} additions   ·   {len(s['unavailable'])} unavailable   ·   {s['source']}"
@@ -438,7 +545,7 @@ class App:
 
     def popup(self, heading, body):
         win = tk.Toplevel(self.win)
-        win.title("SkillHub Replay")
+        win.title(APP_NAME)
         win.geometry("780x395")
         win.minsize(520, 270)
         win.config(bg=palette.BG)
@@ -476,6 +583,14 @@ class App:
         view.config(state="disabled")
         return win
 
+    def lab(self):
+        if self.job and not self.busy:
+            from .lab import Lab
+
+            if self.tour:
+                self.tour.close()
+            return Lab(self)
+
     def graph(self):
         if not self.job or self.busy:
             return
@@ -510,6 +625,8 @@ class App:
     def open_root(self, path):
         if self.busy:
             return
+        if self.tour:
+            self.tour.close()
         self.demo = False
         self.paths = {"root": path}
         self.reset()
@@ -539,6 +656,7 @@ class App:
             if not folder:
                 return
             mode = {"source": folder}
+        self.replay_selection = None
         self.repair_mode = mode
         self.select("Changes")
         self.scan()
@@ -549,6 +667,7 @@ class App:
         m = next((m for m in self.snapshots if m["action"] != "incomplete"), None)
         if not m:
             return
+        self.replay_selection = None
         self.restore_id = m["id"]
         self.repair_mode = None
         self.paths = {"root": self.paths["root"]}
@@ -560,45 +679,54 @@ class App:
     def quick(self):
         if self.busy:
             return
-        self.demo = False
-        self.paths = {"root": self.local[0]}
-        self.reset()
+        if not self.local or not Path(self.local[0]).is_dir():
+            self.pick("root")
+            return
+        self.open_root(self.local[0])
 
     def reset(self, keep=False):
         if self.busy:
             return
+        self.replay_selection = None
         self.repair_mode = None
         self.restore_id = None
         self.removed.clear()
         self.accepted.clear()
         if not self.demo and not keep:
             self.paths = {"root": self.paths["root"]}
-        self.select("Links")
+        self.select(
+            "Links" if self.demo else "Changes" if self.paths.get("source") else "Skills"
+        )
         self.scan()
 
     def pick(self, k, clear=False):
         if self.busy:
             return
-        if self.demo and k != "root":
-            if clear:
-                return
-            root = filedialog.askdirectory(
-                title="Choose your installed collection first", mustexist=True
+        if self.demo and clear:
+            return
+        if k == "root" or self.demo:
+            path = filedialog.askdirectory(
+                parent=self.win,
+                title="Choose the parent folder containing your skills",
+                mustexist=True,
             )
-            if not root:
-                return
-            self.paths = {"root": root}
-            self.demo = False
-            self.reset()
+            if path:
+                if (Path(path) / "SKILL.md").is_file():
+                    messagebox.showinfo(
+                        "Choose the parent folder",
+                        "This is a single skill. Choose the folder one level above it.",
+                        parent=self.win,
+                    )
+                    return
+                self.open_root(path)
             return
         if not clear:
-            path = filedialog.askdirectory(title="Choose " + k + " folder", mustexist=True)
+            path = filedialog.askdirectory(
+                parent=self.win, title="Choose " + k + " folder", mustexist=True
+            )
             if not path:
                 return
-        if k == "root":
-            self.demo = False
-            self.paths = {"root": path}
-        elif clear:
+        if clear:
             self.paths.pop(k, None)
         else:
             self.paths[k] = path
@@ -629,7 +757,7 @@ class App:
                 self.win.after(50, poll)
                 return
             self.win.config(cursor="")
-            self.win.protocol("WM_DELETE_WINDOW", self.win.destroy)
+            self.win.protocol("WM_DELETE_WINDOW", self.request_close)
             self.busy = False
             if ok:
                 done(val)
@@ -671,6 +799,7 @@ class App:
                 if self.restore_id
                 else plan(
                     **self.paths,
+                    only=self.replay_selection or (),
                     remove=sorted(self.removed),
                     accepted=self.accepted,
                     ai=ai,
@@ -719,7 +848,8 @@ class App:
             widget.pack_forget()
         self.open_sample.pack_forget()
         self.reset_btn.pack_forget()
-        if self.demo and self.local:
+        if self.demo:
+            self.quick_btn.config(text="My skills" if self.local else "Choose folder")
             self.quick_btn.pack(side="right", padx=(8, 0))
         elif allow or (not readonly and r["changes"]):
             self.apply_btn.pack(side="right", padx=(8, 0))
@@ -744,7 +874,10 @@ class App:
                 self.repair_btn.pack(side="right", padx=6)
             if any(m["action"] != "incomplete" for m in self.snapshots):
                 self.undo_btn.pack(side="right", padx=2)
-        self.export_btn.pack(side="right", padx=(8, 0))
+        if self.demo or not r["changes"]:
+            self.task_btn.pack(side="right", padx=(8, 0))
+        else:
+            self.export_btn.pack(side="right", padx=(8, 0))
         self.refresh_btn.pack(side="right")
         if self.repair_mode:
             self.title.config(text="Repair preview")
@@ -766,6 +899,10 @@ class App:
         )
         self.sync_subtitle()
         self.render()
+        if self.welcome:
+            self.welcome = False
+            if self.demo:
+                self.quick_tour(first_run=self.first_run)
 
     def select(self, t):
         self.tab = t
@@ -1056,9 +1193,19 @@ class App:
         act = ""
         heading = "Evidence"
         if v is None:
-            heading = "No matching rows"
+            heading = (
+                "No matching rows"
+                if self.query.get()
+                else {
+                    "Skills": "No skills found",
+                    "History": "No restore points yet",
+                    "Review": "No items need review",
+                }.get(t, "Nothing to show")
+            )
             body = {
                 "History": "Completed changes and restore points will appear here.",
+                "Skills": "Choose Installed skills and select a folder that contains one subfolder per skill. Each subfolder needs a SKILL.md file.",
+                "Review": "No issues found in this scan. Try a task in Replay lab to check your workflow.",
                 "Changes": "Choose an incoming folder or preview a removal from Skills.",
                 "Links": "No explicit relative links to another SKILL.md found.",
                 "Impact": "No referencing skill was found for this selection.",
@@ -1115,9 +1262,11 @@ class App:
                         body += "   /   " + x["section"]
                     body += "\n" + x["text"]
         elif t == "Skills":
-            heading = "Package details"
-            body = f"{v.folder}\n{v.info()['description']}\n\nSHA-256   {v.hash}\n" + "\n".join(
-                v.files
+            heading = "About this skill"
+            body = (
+                f"{v.folder}\n{v.info()['description']}\n\nFiles\n"
+                + "\n".join(v.files)
+                + f"\n\nSHA-256   {v.hash}"
             )
             if (
                 not self.demo
@@ -1142,10 +1291,16 @@ class App:
         if self.tab == "Links":
             self.accepted.symmetric_difference_update({v["id"]})
         elif self.tab == "Skills":
+            if self.replay_selection and v.folder in self.replay_selection:
+                self.status.config(
+                    text="Reset the selected update before removing this folder."
+                )
+                return
             self.removed.symmetric_difference_update({v.folder})
             self.select("Impact")
         elif self.tab == "History":
             self.repair_mode = None
+            self.replay_selection = None
             self.restore_id = v["id"]
             self.paths = {"root": self.paths["root"]}
             self.removed.clear()
@@ -1217,5 +1372,5 @@ class App:
 
 def launch():
     root = tk.Tk()
-    App(root)
+    App(root, welcome=True)
     root.mainloop()

@@ -2,7 +2,7 @@
 
 ## Current status
 
-SkillHub Replay 1.8.0 is unsigned. The project is seeking admission to the SignPath Foundation program. The following credit applies only to future releases signed under that program.
+SkillHub Replay 2.1.1 is unsigned. The project is seeking admission to the SignPath Foundation program. The following credit applies only to future releases signed under that program.
 
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 

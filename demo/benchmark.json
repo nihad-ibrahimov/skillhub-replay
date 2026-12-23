@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "tasks": [
+    {"task": "Prepare a release summary for internal review.", "expected": "publish"},
+    {"task": "$archive the final release notes.", "expected": "archive"}
+  ]
+}

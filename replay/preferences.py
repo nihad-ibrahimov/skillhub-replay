@@ -5,9 +5,16 @@ import os
 import tempfile
 from pathlib import Path
 
+from . import PREVIEW
 from .inventory import Problem, linked
 
-SETTINGS = Path.home() / ".skillhub-replay" / "preferences.json"
+
+def settings_path(home, preview):
+    folder = ".skillhub-replay-preview" if preview else ".skillhub-replay"
+    return home / folder / "preferences.json"
+
+
+SETTINGS = settings_path(Path.home(), PREVIEW)
 
 
 def read():
@@ -30,15 +37,19 @@ def read():
 
 def save(data):
     SETTINGS.parent.mkdir(exist_ok=True)
-    if linked(SETTINGS.parent) or (SETTINGS.exists() and linked(SETTINGS)):
-        raise Problem("Choose a non-linked preference directory.")
+    save_json(SETTINGS, data)
+
+
+def save_json(target, data):
+    if linked(target.parent) or (target.exists() and linked(target)):
+        raise Problem("Choose an ordinary local directory and file.")
     with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf8", dir=SETTINGS.parent, delete=False
+        mode="w", encoding="utf8", dir=target.parent, delete=False
     ) as f:
         path = Path(f.name)
-        json.dump(data, f)
+        json.dump(data, f, ensure_ascii=False, indent=2)
     try:
-        os.replace(path, SETTINGS)
+        os.replace(path, target)
     finally:
         path.unlink(missing_ok=True)
 

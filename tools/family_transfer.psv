@@ -1,0 +1,41 @@
+group|target|english
+cloud|cloudflare|I just signed up for Cloudflare. Where should I start?
+cloud|cloudflare|Give me a tour of the Cloudflare product lineup.
+cloud|cloudflare|Explain Cloudflare to someone who has never used it.
+cloud|cloudflare|What are my options for hosting and storage on Cloudflare?
+cloud|cloudflare|Our domain returns a 524 via Cloudflare. What should we check?
+cloud|cloudflare|What does Cloudflare offer beyond DNS?
+cloud|cloudflare-one|Use Cloudflare to let contractors sign into an internal dashboard without exposing it publicly.
+cloud|cloudflare-one|How can Cloudflare One enforce device posture for remote users?
+cloud|cloudflare-one-migrations|Replace our corporate VPN with Cloudflare Zero Trust in phases.
+cloud|cloudflare-email-service|Can a Cloudflare Worker process messages sent to support@example.org?
+cloud|cloudflare-email-service|Set up outbound email on Cloudflare with verified senders.
+cloud|cloudflare-app-bootstrap|I cloned a Workers project. Get the local dev environment ready before the first request.
+cloud|workers-profiling|Find the CPU hotspot in this slow Worker using a flame graph.
+cloud|agents-sdk|Build a stateful assistant with the Agents SDK on Workers.
+cloud|durable-objects|Use Durable Objects to coordinate a multiplayer room.
+cloud|wrangler|Which wrangler command lists my deployments?
+cloud|nextjs-on-cloudflare|Deploy a Next.js storefront with OpenNext to Cloudflare Workers.
+cloud|frameworks-on-cloudflare|Compare framework support for Remix and Astro on Workers.
+templates|artifact-template-design-report|I want a formal design study writeup with key findings, recommendations and appendix notes.
+templates|artifact-template-experiment-analysis|We ran a randomized trial. Summarize the method, results and threats to validity.
+templates|artifact-template-investment-committee-memo|Draft our acquisition case for the IC with valuation and exit scenarios.
+templates|artifact-template-analytics-dashboard|Make an Excel dashboard of weekly traffic, conversion rates and cohort retention.
+templates|artifact-template-business-review|Build slides for the Q4 business review with financials and strategic initiatives.
+templates|artifact-template-legal-memorandum|Write up the facts, applicable law and our legal conclusion for counsel.
+templates|artifact-template-sales-pipeline|List prospects, expected revenue and weighted close dates by sales rep.
+templates|artifact-template-project-kickoff|I need a deck to launch a project, introduce owners and agree on milestones.
+templates|artifact-template-system-design|Describe service boundaries and API contracts in an engineering design doc.
+templates|artifact-template-financial-budget|Help finance allocate an annual budget across departments and compare it with spending.
+templates|artifact-template-three-statement-forecast|Build a linked three-statement forecast for our next fiscal year.
+templates|artifact-template-project-tracker|Put project dependencies, task assignments and progress into a tracking sheet.
+templates|artifact-template-strategy-memorandum|Write a strategy memorandum weighing expansion against consolidation.
+templates|artifact-template-minimal-letterhead|Send a printed letter on company stationery with contact details and a signature block.
+templates|template-creator|Save this existing company presentation as a reusable template skill.
+templates|documents|Correct the spelling in my .docx file.
+templates|Spreadsheets|Remove duplicate rows in this .xlsx and fix the column formats.
+templates|excel-live-control|Highlight the selected cells in the active Excel session.
+templates|-|Please draft a Word document using the provided template.
+templates|-|Can you make me a new deck with this template?
+templates|-|Use that template for my spreadsheet.
+templates|-|I need a new file based on the selected template.

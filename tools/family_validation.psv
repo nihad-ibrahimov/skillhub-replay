@@ -1,0 +1,27 @@
+group|target|english
+cloud|cloudflare|Walk our team through Cloudflare's main product categories before we pick a stack.
+cloud|cloudflare|Help me decide between D1 and KV for user preferences on Cloudflare.
+cloud|cloudflare|Is there a Cloudflare service for storing large binary files cheaply?
+cloud|cloudflare|How does Cloudflare handle a 502 when the upstream is unavailable?
+cloud|cloudflare-one|Require our finance staff to use SSO when accessing a private app through Cloudflare Access.
+cloud|cloudflare-one-migrations|We need to migrate from a third-party SASE provider to Cloudflare One without disruption.
+cloud|cloudflare-email-service|Use Cloudflare for password reset emails and delivery tracking.
+cloud|workers-profiling|Help me collect a CPU profile for the slowest path of my Cloudflare Worker.
+cloud|nextjs-on-cloudflare|Review my Next.js configuration for a move to Workers with OpenNext.
+cloud|wrangler|Where do I declare environment variables in wrangler.toml?
+cloud|agents-sdk|How would I persist the conversation for an agent built with the Cloudflare Agents SDK?
+cloud|durable-objects|Create a room per live auction with Cloudflare Durable Objects.
+templates|artifact-template-analytics-dashboard|Create an analytics dashboard spreadsheet showing daily visits, signups and conversion trends.
+templates|artifact-template-business-review|Build our half-year business review with performance slides for each region.
+templates|artifact-template-experiment-analysis|Write up an experiment with a control group, test design, sample sizes and conclusions.
+templates|artifact-template-investment-committee-memo|Draft a buyout recommendation for the investment committee with the main risks and financial returns.
+templates|artifact-template-design-report|I need a design report that presents observations before the proposed changes.
+templates|artifact-template-operating-review|Gather the weekly metrics, blockers and functional updates for our operations meeting deck.
+templates|artifact-template-project-tracker|Track overdue project tasks, milestones and assignees in a spreadsheet.
+templates|artifact-template-sales-pipeline|Show how our pipeline of deals changes when close probabilities go up.
+templates|artifact-template-financial-budget|Create a budget workbook with planned versus actual spending and a cash flow projection.
+templates|Spreadsheets|Fix the totals in column G of my attached XLSX workbook.
+templates|documents|Format the headings in my Word document to make them consistent.
+templates|excel-live-control|I have an Excel workbook open already. Color the selected range green.
+templates|-|Please fill out this document template for me.
+templates|-|Make a presentation using my chosen template.

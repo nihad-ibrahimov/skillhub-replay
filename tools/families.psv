@@ -1,0 +1,61 @@
+group|target|english
+cloud|cloudflare|Compare two Cloudflare architectures for a small team and explain the tradeoffs.
+cloud|cloudflare|Show me a small, worked example of Cloudflare with sample input and output.
+cloud|cloudflare|Which of the Cloudflare products make sense for my small website?
+cloud|cloudflare|I am new to Cloudflare. Give me an overview of the platform.
+cloud|cloudflare|Help me decide which Cloudflare services to combine for an app.
+cloud|cloudflare|What can Cloudflare do? Give me a beginner's walkthrough.
+cloud|cloudflare|Compare a couple of ways of designing a system on Cloudflare.
+cloud|cloudflare|Is a Cloudflare 522 error coming from my origin?
+cloud|cloudflare-one|Plan a Cloudflare One architecture for a distributed team using Zero Trust.
+cloud|cloudflare-one|How do I configure staff access to private apps using Cloudflare?
+cloud|cloudflare-one-migrations|Compare options for migrating our VPN to Cloudflare One.
+cloud|cloudflare-one-migrations|Our employees use a legacy SASE platform. How do we move it to Cloudflare?
+cloud|cloudflare-email-service|Show me a worked example of incoming email routing on Cloudflare.
+cloud|cloudflare-email-service|What is needed to send transactional mail from a Cloudflare Worker?
+cloud|cloudflare-app-bootstrap|Set up local secrets and bindings to get my first Workers app request working.
+cloud|cloudflare-app-bootstrap|Help me bootstrap a Cloudflare application locally with seed data.
+cloud|agents-sdk|Give me an overview of the Cloudflare Agents SDK.
+cloud|wrangler|How do I deploy with the Wrangler CLI?
+cloud|workers-profiling|Diagnose CPU usage on my Cloudflare Workers using a profiler.
+cloud|durable-objects|Walk me through one Durable Objects example on Cloudflare.
+cloud|frameworks-on-cloudflare|Which web frameworks can I use on Cloudflare Workers?
+cloud|workers-best-practices|Review my Worker for Cloudflare Workers best practices.
+cloud|nextjs-on-cloudflare|Show me how to move a Next.js site to Cloudflare.
+cloud|sandbox-migrate-to-next|Plan a migration of my sandbox from stable to next.
+templates|artifact-template-analytics-dashboard|Build a KPI spreadsheet for acquisition, engagement and visitor retention with a funnel chart.
+templates|artifact-template-analytics-dashboard|Can we use the analytics dashboard for conversion metrics?
+templates|artifact-template-business-review|Prepare a business review deck for the board with results by segment and our outlook.
+templates|artifact-template-business-review|I need a slide deck on quarterly performance and strategic priorities for each business unit.
+templates|artifact-template-design-report|Write a design report with findings and their implications in an appendix.
+templates|artifact-template-design-report|Turn our design findings into a Word report with recommendations and an executive summary.
+templates|artifact-template-experiment-analysis|Put the hypothesis, methodology and limitations of our experiment in a document.
+templates|artifact-template-experiment-analysis|Use the experiment analysis layout to summarize our A/B test.
+templates|artifact-template-investment-committee-memo|Prepare a memo for investors covering the transaction, thesis and downside risks.
+templates|artifact-template-investment-committee-memo|Write up our deal recommendation for the investment committee.
+templates|artifact-template-financial-budget|Compare department budgets to actuals and model our cash runway in a workbook.
+templates|artifact-template-legal-memorandum|Use a legal memorandum to set out the issue, facts and conclusion.
+templates|artifact-template-market-trends-report|Build a deck on industry trends with supporting evidence and proposed responses.
+templates|artifact-template-minimal-letterhead|Create a formal business letter with a signature and our letterhead.
+templates|artifact-template-operating-calendar|Create a monthly calendar of campaigns, launches and deadlines.
+templates|artifact-template-operating-review|Turn this week's scorecard and functional updates into an operating review presentation.
+templates|artifact-template-project-kickoff|Start our project with slides on scope, roles and milestones for the kickoff meeting.
+templates|artifact-template-project-tracker|Track owners, status and due dates in a Gantt schedule for the project.
+templates|artifact-template-sales-pipeline|Show deal sizes, sales stages and close probabilities for every opportunity in a spreadsheet.
+templates|artifact-template-simple-dark-mode|Make a dark mode presentation using the simple template.
+templates|artifact-template-simple-light-mode|I need a clean slide deck with a light background and lots of white space.
+templates|artifact-template-strategy-memorandum|Write a strategy memo with options, rationale and a recommendation.
+templates|artifact-template-system-design|Document the architecture including components, APIs and data flows.
+templates|artifact-template-team-alignment|Prepare slides for a team offsite with priorities and action items.
+templates|artifact-template-three-statement-forecast|Create an integrated financial model linking income, balance sheet and cash flow.
+templates|template-creator|Turn my existing deck into a reusable personal template skill.
+templates|template-creator|Create a new reusable spreadsheet template skill from this file.
+templates|documents|Proofread my Word draft and fix the margins.
+templates|Spreadsheets|Fix a broken formula in my Excel workbook.
+templates|google-slides|Open my Google Slides presentation and change the title.
+templates|-|Create a new spreadsheet from this template.
+templates|-|Create a new presentation from this template.
+templates|-|Create a new document from this template.
+templates|-|Make a deck using that template.
+templates|-|Use the selected template to create a workbook.
+templates|-|Make a report from this template.
