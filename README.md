@@ -1,10 +1,18 @@
 # SkillHub Replay
 
-**What do your installed AI skills actually do?**
+**[Try SkillHub Replay in your browser →](https://nihad-ibrahimov.github.io/skillhub-replay/)** · No installation or sign-in required
 
-Open your `SKILL.md` collection as a searchable library. Pick a skill, see what it helps with, and try a real request against every skill in the collection. Replay runs locally on Windows and never executes the skills it tests.
+What do your installed AI skills do, and which ones depend on each other? Explore the sample library or open your own `SKILL.md` collection. Your files stay on your device. Replay never executes the skills it checks.
 
-[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SkillHub-Replay-2.1.1-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) · [Quick start](#quick-start) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/)
+**Try it in 30 seconds.** Open **Accessibility** in the sample library and select the keyboard-only checkout prompt. Then choose **Dependencies → Accessibility → Preview removal** to see which other skills need it.
+
+[![Open the interactive skill library and try the Accessibility example](https://raw.githubusercontent.com/nihad-ibrahimov/skillhub-replay/gh-pages/web-preview.png)](https://nihad-ibrahimov.github.io/skillhub-replay/)
+
+## Windows desktop app
+
+For local AI ranking, a dependency map and before-and-after comparisons, use the desktop app.
+
+[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SkillHub-Replay-2.1.1-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) · [Quick start](#quick-start) · [15-second Library demo](https://nihad-ibrahimov.github.io/skillhub-replay/library/) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
 
 ![SkillHub Replay Library explains Accessibility and offers three examples, including a keyboard-only checkout test.](docs/media/library.png)
 
@@ -26,9 +34,9 @@ No skills installed yet? **Quick tour → Try the example** walks through a priv
 
 In a snapshot of 95 Google Workspace CLI skills, **43 directly required a single shared file**. Replay identified those callers without deleting anything.
 
-[![Remove one skill. What breaks? SkillHub Replay previews 43 direct dependencies on gws-shared across 95 Google Workspace CLI skills.](https://raw.githubusercontent.com/nihad-ibrahimov/skillhub-replay/gh-pages/preview.gif)](https://nihad-ibrahimov.github.io/skillhub-replay/)
+[![Remove one skill. What breaks? SkillHub Replay previews 43 direct dependencies on gws-shared across 95 Google Workspace CLI skills.](https://raw.githubusercontent.com/nihad-ibrahimov/skillhub-replay/gh-pages/preview.gif)](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
 
-[**Play the 20-second demo with sound and captions**](https://nihad-ibrahimov.github.io/skillhub-replay/) · [Explore the test collection](https://github.com/googleworkspace/cli/tree/a03c82b813732736e64d62910fd98f48b01a40c7/skills)
+[**Play the 20-second demo with sound and captions**](https://nihad-ibrahimov.github.io/skillhub-replay/map.html) · [Explore the test collection](https://github.com/googleworkspace/cli/tree/a03c82b813732736e64d62910fd98f48b01a40c7/skills)
 
 <details>
 <summary>Play a 15-second silent preview here</summary>
@@ -97,6 +105,12 @@ A sharing signal means the instructions mention sharing data. No report was uplo
 </details>
 
 ## Quick start
+
+**Browser (no setup)**
+
+[Open SkillHub Replay](https://nihad-ibrahimov.github.io/skillhub-replay/) and select **How it works** for the animated tour. Choose **Open folder** or select Markdown files or a ZIP. A folder or ZIP keeps relative paths intact.
+
+The browser uses local keyword matching and checks links in the selected `SKILL.md` files. An agent may choose differently. See the [browser guide](web/README.md) for supported inputs and limits.
 
 **Windows installer (Windows 10 or 11, x64)**
 
