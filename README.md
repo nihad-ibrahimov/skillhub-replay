@@ -147,6 +147,9 @@ $python = ".\.venv\Scripts\python.exe"
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
+
+  [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-nihad-ibrahimov-skillhub-replay-5081642b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-nihad-ibrahimov-skillhub-replay-5081642b)
+
 - [Read the 2.1.1 evaluation](docs/VALIDATION-2.1.1.md), including the 55 first-choice misses and the limits of testing with library examples.
 - [Build and test the app](docs/GUIDE.md#development) or [learn how recovery works](docs/GUIDE.md#recovery-and-safety).
 
