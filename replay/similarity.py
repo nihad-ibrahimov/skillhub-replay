@@ -27,7 +27,7 @@ def signals(body):
     )
 
 
-def body_review(items):
+def body_review(items, *, identities=None):
     groups = defaultdict(list)
     features = {}
     evidence = {}
@@ -41,7 +41,10 @@ def body_review(items):
         normalized = " ".join(body.split())
         if not normalized:
             continue
-        group = groups[digest(normalized.encode())]
+        identity = digest(normalized.encode())
+        if identities is not None:
+            identities[key] = identity
+        group = groups[identity]
         group.append(key)
         if len(group) > 1:
             continue

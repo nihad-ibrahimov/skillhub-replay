@@ -1,5 +1,10 @@
 name: SkillHub Replay
 description: Review SKILL.md dependencies and conflicting instructions on pull requests.
+inputs:
+  max-duplicate-share:
+    description: 'Optional maximum percentage of extra instruction copies (whole number, 0 to 100).'
+    required: false
+    default: ''
 branding:
   icon: git-pull-request
   color: blue
@@ -30,9 +35,15 @@ runs:
         python-version: '3.12'
     - name: Review dependencies and instructions
       shell: bash
+      env:
+        COPY_LIMIT: ${{ inputs.max-duplicate-share }}
       run: |
         cd "$GITHUB_ACTION_PATH"
         python -I -m pip install --only-binary=:all: --no-deps PyYAML==6.0.4
-        python -m replay pr-check \
+        flags=()
+        if [[ -n "$COPY_LIMIT" ]]; then
+          flags+=("--max-duplicate-share=$COPY_LIMIT")
+        fi
+        python -m replay pr-check "${flags[@]}" \
           --base "$GITHUB_WORKSPACE/replay-base" --head "$GITHUB_WORKSPACE/replay-merge" \
           --summary "$GITHUB_STEP_SUMMARY" --annotations

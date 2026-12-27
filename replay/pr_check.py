@@ -1,5 +1,6 @@
 """Compare repository snapshots. Never import the proposed project or print instructions."""
 
+import argparse
 import posixpath
 import re
 import sys
@@ -59,6 +60,8 @@ class Scan:
     unchecked: int
     skipped_links: int
     bodies: dict
+    identities: dict[str, str]
+    required_by: dict[str, set[str]]
 
 
 def references(pkg):
@@ -128,6 +131,7 @@ def scan(root, *, ai=False):
             )
     findings = []
     graph = defaultdict(set)
+    required_by = defaultdict(set)
     locations = {}
     links = 0
     for folder, pkg in sorted(items.items()):
@@ -150,9 +154,12 @@ def scan(root, *, ai=False):
             elif target not in items or items[target].issue:
                 kind = "Missing prerequisite" if required else "Missing reference"
                 findings.append(Finding(kind, path, n, dest))
+                if required:
+                    required_by[dest].add(skill_path(folder))
             elif required and (folder != target or path == dest):
                 # A supporting document can link back to its own parent skill.
                 graph[folder].add(target)
+                required_by[dest].add(skill_path(folder))
                 locations.setdefault((folder, target), (path, n, dest))
     for edge in cyclic_edges(graph):
         findings.append(Finding("Required cycle", *locations[edge]))
@@ -172,8 +179,17 @@ def scan(root, *, ai=False):
             else "Possible conflict"
         )
         findings.append(Finding(kind, paths[0], a["line"], paths[1], b["line"], key))
+    identities = {}
+    bodies = body_review(items, identities=identities)
     return Scan(
-        len(items), links, findings, rules["unchecked"], len(catalog.skips), body_review(items)
+        len(items),
+        links,
+        findings,
+        rules["unchecked"],
+        len(catalog.skips),
+        bodies,
+        identities,
+        dict(required_by),
     )
 
 
@@ -190,8 +206,12 @@ def display(path):
     return "".join(c if c.isprintable() else "?" for c in path)
 
 
+def annotation_path(path):
+    return display(path).replace("%", "%25").replace(":", "%3A").replace(",", "%2C")
+
+
 def annotation(f):
-    path = display(f.path).replace("%", "%25").replace(":", "%3A").replace(",", "%2C")
+    path = annotation_path(f.path)
     level = "error" if f.blocking else "warning"
     return f"::{level} file={path},line={f.line},title={f.kind}::{FIX[f.kind]}"
 
@@ -204,33 +224,101 @@ def location(path, line):
     return f"<code>{safe}{f' L{line}' if line else ''}</code>"
 
 
-def similarity_summary(old, new):
-    """Keep advisory pairs separate from blocking findings and annotation limits."""
+def skill_path(folder):
+    return posixpath.normpath(posixpath.join(folder, "SKILL.md"))
+
+
+def affected_skills(current, target):
+    direct = current.required_by.get(target, set())
+    seen = set(direct)
+    todo = list(direct)
+    while todo:
+        for caller in current.required_by.get(todo.pop(), ()):
+            if caller != target and caller not in seen:
+                seen.add(caller)
+                todo.append(caller)
+    return direct, seen - direct
+
+
+def impact_summary(current, active):
+    targets = sorted({f.related for f in active if f.kind == "Missing prerequisite"})
+    if not targets:
+        return []
+    lines = [
+        "",
+        "### Affected skills",
+        "",
+        "| Missing or invalid requirement | Direct | Indirect | Affected skill files (up to 4) |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    for target in targets[:10]:
+        direct, indirect = affected_skills(current, target)
+        examples = sorted(direct)[:2] + sorted(indirect)[:2]
+        paths = "<br>".join(location(k, 0) for k in examples)
+        lines.append(f"| {location(target, 0)} | {len(direct)} | {len(indirect)} | {paths} |")
+    if len(targets) > 10:
+        lines.append(f"\nShowing 10 of {len(targets)} missing or invalid requirements.")
+    return lines
+
+
+def added_copies(base, head):
+    """Match by normalized content so ordering, moves and renames don't create copies."""
+    previous = Counter(base.identities.values())
+    for group in head.bodies["groups"]:
+        identity = head.identities[group[0]]
+        ordered = sorted(group, key=lambda k: base.identities.get(k) != identity)
+        for key in ordered[max(1, previous[identity]) :]:
+            yield ordered[0], key
+
+
+def over_limit(old, new, limit, strict):
+    if limit is None or new["extra"] * 100 <= limit * new["compared"]:
+        return False
+    # Removing unrelated skills can shrink the denominator. Only block a
+    # regression if both the count and share increase, unless strict.
+    return strict or (
+        new["extra"] > old["extra"]
+        and new["extra"] * max(1, old["compared"]) > old["extra"] * new["compared"]
+    )
+
+
+def similarity_summary(base, head, limit, failed):
+    old, new = base.bodies, head.bodies
 
     def path(folder):
-        return location(posixpath.normpath(posixpath.join(folder, "SKILL.md")), 0)
+        return location(skill_path(folder), 0)
+
+    def share(review):
+        return f"{review['extra'] / max(review['compared'], 1):.2%}"
 
     lines = [
         "",
-        "### Instruction text · review only",
+        "### Instruction text",
         "",
         f"{new['unique']} distinct texts across {new['compared']} valid non-empty skills. "
         f"Extra copies {old['extra']} → {new['extra']}. "
-        f"Similar pairs found {new['similar_count']}.",
+        f"Copy share {share(old)} → {share(new)}. "
+        f"Similar pairs found {new['similar_count']} (review only).",
     ]
+    if limit is not None:
+        outcome = "Failed" if failed else "Passed"
+        lines.append(f"\n**{outcome}** · Extra copy limit {limit}%.")
+        if failed:
+            lines.append("Review repeated instructions and keep distinct workflows separate.")
+        elif new["extra"] * 100 > limit * new["compared"]:
+            lines.append("Above the limit without an increase in both count and share.")
     if new["limited"]:
         lines.append("Partial similarity scan. Exact groups are complete.")
     rows = []
-    previous = {k: i for i, g in enumerate(old["groups"]) for k in g}
-    for group in new["groups"]:
-        # Pick an existing member first, even when a new path sorts before it.
-        anchor = next((k for k in group if k in previous), group[0])
-        for key in group:
-            if key != anchor and (key not in previous or previous[key] != previous.get(anchor)):
-                rows.append(f"| Same normalized text | {path(anchor)} | {path(key)} |")
-    known = {(r["a"], r["b"], r["reason"]) for r in old["similar"]}
+    for anchor, key in added_copies(base, head):
+        rows.append(f"| Same normalized text | {path(anchor)} | {path(key)} |")
+
+    def pair_key(snapshot, row):
+        return tuple(sorted(snapshot.identities[row[k]] for k in ("a", "b")))
+
+    known = {pair_key(base, r) for r in old["similar"]}
     for r in new["similar"]:
-        if (r["a"], r["b"], r["reason"]) not in known:
+        if pair_key(head, r) not in known:
             rows.append(
                 f"| {r['percent']}% · {r['reason']} | {path(r['a'])} | {path(r['b'])} |"
             )
@@ -250,12 +338,13 @@ def similarity_summary(old, new):
     return lines
 
 
-def report(old, new, strict=False, *, ai=False):
+def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
     added = list(difference(old.findings, new.findings))
     fixed = list(difference(new.findings, old.findings))
     active = new.findings if strict else added
     rows = sorted(active, key=lambda f: (not f.blocking, f.path, f.line, f.kind))
-    blocked = sum(f.blocking for f in rows)
+    failed = over_limit(old.bodies, new.bodies, max_duplicate_share, strict)
+    blocked = sum(f.blocking for f in rows) + int(failed)
     result = "Review required" if blocked else "Passed"
     lines = [
         f"## SkillHub Replay · {result}",
@@ -289,8 +378,9 @@ def report(old, new, strict=False, *, ai=False):
             lines.extend(
                 ["", f"Showing {LIMIT} of {len(rows)} findings. Run locally for more."]
             )
-    if new.bodies["compared"] or old.bodies["compared"]:
-        lines.extend(similarity_summary(old.bodies, new.bodies))
+    lines.extend(impact_summary(new, rows))
+    if new.bodies["compared"] or old.bodies["compared"] or max_duplicate_share is not None:
+        lines.extend(similarity_summary(old, new, max_duplicate_share, failed))
     lines.extend(
         [
             "",
@@ -304,11 +394,23 @@ def report(old, new, strict=False, *, ai=False):
     return int(bool(blocked)), "\n".join(lines) + "\n", rows
 
 
+def percentage(value):
+    if not re.fullmatch(r"[0-9]{1,3}", value) or int(value) > 100:
+        raise argparse.ArgumentTypeError("Expected a whole percentage from 0 to 100.")
+    return int(value)
+
+
 def commands(sub):
     cmd = sub.add_parser("pr-check", help="Check a repository against its base snapshot")
     cmd.add_argument("--base", type=Path, required=True)
     cmd.add_argument("--head", type=Path, required=True)
     cmd.add_argument("--summary", type=Path)
+    cmd.add_argument(
+        "--max-duplicate-share",
+        type=percentage,
+        metavar="PERCENT",
+        help="Limit exact extra copies as a whole percentage from 0 to 100",
+    )
     cmd.add_argument("--ai", action="store_true", help="Require the verified local NLI model")
     cmd.add_argument("--annotations", action="store_true", help="Emit GitHub file annotations")
     cmd.add_argument(
@@ -320,7 +422,9 @@ def run(args):
     try:
         old = scan(args.base, ai=args.ai)
         new = scan(args.head, ai=args.ai)
-        status, body, rows = report(old, new, args.strict, ai=args.ai)
+        status, body, rows = report(
+            old, new, args.strict, ai=args.ai, max_duplicate_share=args.max_duplicate_share
+        )
     except (Problem, OSError, ValueError, RecursionError):
         # Exceptions from filesystem and parsing can contain untrusted paths or content.
         status, rows = 2, []
@@ -338,11 +442,25 @@ def run(args):
     if args.annotations:
         if status == 2:
             print("::error::SkillHub Replay could not complete the scan. See the job summary.")
+        elif over_limit(old.bodies, new.bodies, args.max_duplicate_share, args.strict):
+            print(
+                f"::error title=Extra copy limit::Repeated instruction text exceeds the configured {args.max_duplicate_share}% limit. See the job summary."
+            )
         for f in rows[:LIMIT]:
-            print(annotation(f))
+            message = annotation(f)
+            if f.kind == "Missing prerequisite":
+                direct, indirect = affected_skills(new, f.related)
+                message += f" Affected skills include {len(direct)} direct and {len(indirect)} indirect dependents."
+            print(message)
             if f.other_line and f.related != f.path:
                 # GitHub may only display annotations on lines touched by the PR.
                 print(annotation(Finding(f.kind, f.related, f.other_line)))
+        if status != 2:
+            for _, key in list(added_copies(old, new))[:10]:
+                path = annotation_path(skill_path(key))
+                print(
+                    f"::notice file={path},line=1,title=Matching instructions::Same normalized text as another skill. Check scripts and relative paths before consolidating."
+                )
     else:
         print(body, end="")
         for f in rows[LIMIT:]:

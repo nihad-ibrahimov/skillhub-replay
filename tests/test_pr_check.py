@@ -31,7 +31,7 @@ class PullRequestTests(unittest.TestCase):
     def review(self, **kw):
         return report(scan(self.base), scan(self.head), **kw)
 
-    def cli(self):
+    def cli(self, *options):
         return subprocess.run(
             [
                 sys.executable,
@@ -45,6 +45,7 @@ class PullRequestTests(unittest.TestCase):
                 "--summary",
                 str(self.summary),
                 "--annotations",
+                *options,
             ],
             env=dict(os.environ, PYTHONUTF8="1"),
             cwd=ROOT,
@@ -78,6 +79,79 @@ class PullRequestTests(unittest.TestCase):
         (file.parent / "guide.md").write_text("See ../../SKILL.md", encoding="utf8")
         a = scan(self.head)
         self.assertEqual((a.count, a.links, a.findings), (2, 2, []))
+
+    def test_impact_counts_callers_once_and_ignores_optional(self):
+        write(self.head, "one", "Requires ../absent/SKILL.md\nRequires ../absent/SKILL.md")
+        write(self.head, "two", "Requires ../absent/SKILL.md")
+        write(self.head, "both", "Requires ../one/SKILL.md\nRequires ../two/SKILL.md")
+        write(self.head, "far", "Requires ../both/SKILL.md")
+        write(self.head, "optional", "Optional ../far/SKILL.md")
+        result = self.cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2 direct and 2 indirect", result.stdout)
+        summary = self.summary.read_text("utf8")
+        self.assertEqual(summary.count("| <code>absent/SKILL.md</code> | 2 | 2 |"), 1)
+        self.assertIn("far/SKILL.md", summary)
+        self.assertNotIn("optional/SKILL.md", summary)
+
+    def test_impact_handles_supporting_files_cycles_and_baseline(self):
+        f = write(self.head, "one", "Requires ../two/SKILL.md")
+        (f.parent / "ref.md").write_text("Requires ../missing/SKILL.md", encoding="utf8")
+        write(self.head, "two", "Requires ../one/SKILL.md")
+        self.assertIn("missing/SKILL.md</code> | 1 | 1 |", self.review()[1])
+        shutil.copytree(self.head, self.base, dirs_exist_ok=True)
+        self.assertNotIn("Affected skills", self.review()[1])
+
+    def test_copy_location_and_percentage_boundary(self):
+        for root in (self.base, self.head):
+            write(root, "original", "PRIVATE EXAMPLE")
+        write(self.head, "a,copy%0A", "PRIVATE   EXAMPLE", name="copy")
+        result = self.cli("--max-duplicate-share", "50")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("::notice file=a%2Ccopy%250A/SKILL.md", result.stdout)
+        self.assertNotIn("PRIVATE", result.stdout + self.summary.read_text("utf8"))
+        result = self.cli("--max-duplicate-share", "49")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("::error title=Extra copy limit", result.stdout)
+        self.assertIn("50.00%", self.summary.read_text("utf8"))
+
+    def test_limit_is_opt_in_and_ignores_similar_pairs(self):
+        body = "Use the current account to create a draft then check the recipients and confirm all attachments before sending."
+        write(self.head, "short", body)
+        write(self.head, "extended", body + " Check again.")
+        self.assertEqual(self.review(max_duplicate_share=0)[0], 0)
+        self.assertIn("Similar pairs found 1", self.review()[1])
+        write(self.head, "copy", body)
+        self.assertEqual(self.review(strict=True)[0], 0)
+        self.assertEqual(self.review(max_duplicate_share=0)[0], 1)
+        self.assertEqual(self.review(max_duplicate_share=100)[0], 0)
+
+    def test_moves_and_shrinking_denominator(self):
+        write(self.base, "old", "Same text")
+        write(self.base, "two", "Same text")
+        write(self.base, "unique", "Other text")
+        write(self.head, "new", "Same text")
+        write(self.head, "two", "Same text")
+        code, body, _ = self.review(max_duplicate_share=10)
+        self.assertEqual(code, 0)
+        self.assertNotIn("Same normalized text", body)
+        self.assertIn("Above the limit", body)
+        self.assertEqual(self.review(max_duplicate_share=10, strict=True)[0], 1)
+
+    def test_representative_rename_does_not_repeat_similarity_warning(self):
+        text = "Use the current account to create a draft then check the recipients and confirm all attachments before sending."
+        for root in (self.base, self.head):
+            write(root, "beta", text)
+            write(root, "other", text + " Check again.")
+        write(self.head, "alpha", text)
+        body = self.review()[1]
+        self.assertIn("Same normalized text", body)
+        self.assertNotIn("Similar wording", body)
+
+    def test_invalid_share_fails_closed(self):
+        for value in ("-1", "101", "20.5", "20%", "ten", "0 --strict"):
+            with self.subTest(value=value):
+                self.assertEqual(self.cli("--max-duplicate-share=" + value).returncode, 2)
 
     def test_optional_link_and_example(self):
         write(
