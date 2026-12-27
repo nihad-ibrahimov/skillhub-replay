@@ -1,0 +1,17 @@
+name: Verify copy policy
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Optional zero-copy policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
+        with:
+          max-duplicate-share: '0'
