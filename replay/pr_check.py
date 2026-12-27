@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from .conflicts import analyze
 from .engine import LINK, REQUIRED
 from .inventory import Problem, fingerprint, inventory
+from .similarity import body_review
 
 # Also recognise Markdown destinations without a leading ./ and URL-encoded spaces.
 DEST = re.compile(r"\]\(\s*<?([^<>\s?#()]+/SKILL\.md)(?=[>#?\s)])")
@@ -57,6 +58,7 @@ class Scan:
     findings: list[Finding]
     unchecked: int
     skipped_links: int
+    bodies: dict
 
 
 def references(pkg):
@@ -170,7 +172,9 @@ def scan(root, *, ai=False):
             else "Possible conflict"
         )
         findings.append(Finding(kind, paths[0], a["line"], paths[1], b["line"], key))
-    return Scan(len(items), links, findings, rules["unchecked"], len(catalog.skips))
+    return Scan(
+        len(items), links, findings, rules["unchecked"], len(catalog.skips), body_review(items)
+    )
 
 
 def difference(previous, current):
@@ -198,6 +202,52 @@ def location(path, line):
     # Keep paths inert even in Markdown tables and stop at the filename budget.
     safe = re.sub(r"[^\w./ -]", lambda m: f"&#{ord(m[0])};", display(path)[:400])
     return f"<code>{safe}{f' L{line}' if line else ''}</code>"
+
+
+def similarity_summary(old, new):
+    """Keep advisory pairs separate from blocking findings and annotation limits."""
+
+    def path(folder):
+        return location(posixpath.normpath(posixpath.join(folder, "SKILL.md")), 0)
+
+    lines = [
+        "",
+        "### Instruction text · review only",
+        "",
+        f"{new['unique']} distinct texts across {new['compared']} valid non-empty skills. "
+        f"Extra copies {old['extra']} → {new['extra']}. "
+        f"Similar pairs found {new['similar_count']}.",
+    ]
+    if new["limited"]:
+        lines.append("Partial similarity scan. Exact groups are complete.")
+    rows = []
+    previous = {k: i for i, g in enumerate(old["groups"]) for k in g}
+    for group in new["groups"]:
+        # Pick an existing member first, even when a new path sorts before it.
+        anchor = next((k for k in group if k in previous), group[0])
+        for key in group:
+            if key != anchor and (key not in previous or previous[key] != previous.get(anchor)):
+                rows.append(f"| Same normalized text | {path(anchor)} | {path(key)} |")
+    known = {(r["a"], r["b"], r["reason"]) for r in old["similar"]}
+    for r in new["similar"]:
+        if (r["a"], r["b"], r["reason"]) not in known:
+            rows.append(
+                f"| {r['percent']}% · {r['reason']} | {path(r['a'])} | {path(r['b'])} |"
+            )
+    if rows:
+        lines.extend(
+            [
+                "",
+                "| Matches to review | File | Related file |",
+                "| --- | --- | --- |",
+                *rows[:10],
+            ]
+        )
+    if len(rows) > 10 or new["similar_count"] > len(new["similar"]):
+        lines.append(
+            "\nShowing up to 10 changes from exact groups and the top 100 similar pairs."
+        )
+    return lines
 
 
 def report(old, new, strict=False, *, ai=False):
@@ -239,6 +289,8 @@ def report(old, new, strict=False, *, ai=False):
             lines.extend(
                 ["", f"Showing {LIMIT} of {len(rows)} findings. Run locally for more."]
             )
+    if new.bodies["compared"] or old.bodies["compared"]:
+        lines.extend(similarity_summary(old.bodies, new.bodies))
     lines.extend(
         [
             "",

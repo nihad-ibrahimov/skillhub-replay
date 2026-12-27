@@ -1,3 +1,4 @@
+import { bodyReview } from './similarity.js'
 import { parseDocument } from 'yaml'
 import guides from './guides.json' with { type: 'json' }
 
@@ -138,7 +139,11 @@ export function analyze(docs, notes = []) {
   let linkCount = 0
   const skills = docs.map(({ text, path, single, samplePrompts }, id) => {
     const lines = text.split(/\r\n?|\n/)
-    const [data, offset] = metadata(lines, (...args) => issue(id, ...args))
+    let valid = true
+    const [data, offset] = metadata(lines, (...args) => {
+      valid = false
+      issue(id, ...args)
+    })
     const folder = path.split('/').at(-2)
     const name = (
       data.name ||
@@ -201,6 +206,7 @@ export function analyze(docs, notes = []) {
       id,
       path,
       text,
+      bodyStart: valid ? offset : null,
       name,
       title,
       description,
@@ -265,7 +271,14 @@ export function analyze(docs, notes = []) {
   cycles(skills, issue)
   for (const note of notes) issue(null, 'Skipped file', note)
   if (issues.length === 5000) issueLimit(issues)
-  return { skills, issues, linkCount, notes, copies }
+  return {
+    skills,
+    issues,
+    linkCount,
+    notes,
+    copies,
+    bodyReview: bodyReview(skills),
+  }
 }
 function issueLimit(issues) {
   issues.push({

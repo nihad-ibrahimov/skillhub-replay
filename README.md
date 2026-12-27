@@ -13,6 +13,7 @@ A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.m
 | Missing prerequisite | `publish/SKILL.md` line 7 still requires `brief` | Fail |
 | Conflicting instructions | One skill requires uploading a report and another forbids it | Fail |
 | Missing optional link | A guide points to a removed example | Warn |
+| Repeated or similar instructions | Two skills share a template but run different commands | Review only |
 
 The summary separates new, existing and resolved findings. New required cycles also fail the check. Replay reads Markdown without running skills or sending their contents to an AI service.
 
@@ -36,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@aa0292270f0ba9bee3d19c98c667e14c4825bc65
+      - uses: nihad-ibrahimov/skillhub-replay@3f099e9e6a1008339478775a4373306af0ec8265
 ```
 
 [Read the setup guide](docs/PULL_REQUESTS.md) for local testing, scan limits and required checks.
@@ -44,6 +45,8 @@ jobs:
 </details>
 
 ## Explore your skills in the browser
+
+Open **Compare** to see how many distinct instruction texts your skills contain. Check matching files side by side in the list and open either source to inspect the commands. [How matching works](docs/GUIDE.md#compare-instructions)
 
 **[Try SkillHub Replay in your browser →](https://nihad-ibrahimov.github.io/skillhub-replay/)** · No installation or sign-in required
 
@@ -190,6 +193,7 @@ $python = ".\.venv\Scripts\python.exe"
 ## More ways to use Replay
 
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
+- [Compare instruction text](docs/GUIDE.md#compare-instructions) across skills with different names. Find repeated copies and review similar commands separately in the source build.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
 

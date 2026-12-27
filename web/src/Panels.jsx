@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react'
 import {
+  CopyCheck,
   ArrowRight,
   ArrowLeft,
   Search,
@@ -81,6 +82,7 @@ export function Workspace({ report, personal, replace, reset }) {
     ['Dependencies', Link2],
     ['Issues', TriangleAlert, issues.length],
     ['Test prompt', Play],
+    ['Compare', CopyCheck],
   ]
   return (
     <section
@@ -129,8 +131,9 @@ export function Workspace({ report, personal, replace, reset }) {
               e.key === 'Home'
                 ? 0
                 : e.key === 'End'
-                  ? 3
-                  : (tab + (e.key === 'ArrowRight' ? 1 : 3)) % 4
+                  ? items.length - 1
+                  : (tab + (e.key === 'ArrowRight' ? 1 : items.length - 1)) %
+                    items.length
             go(next)
             tabs.current[next].focus()
           }
@@ -265,6 +268,8 @@ export function Workspace({ report, personal, replace, reset }) {
           </div>
         ) : tab === 2 ? (
           <Issues report={report} open={open} />
+        ) : tab === 4 ? (
+          <Compare report={report} open={open} />
         ) : (
           <Prompt
             skills={skills}
@@ -360,6 +365,106 @@ function Dependencies({ skill, skills, go, open }) {
         </>
       )}
     </>
+  )
+}
+function Compare({ report: { skills, bodyReview: review }, open }) {
+  const {
+    compared,
+    unique,
+    extra,
+    groups,
+    similar,
+    similarCount,
+    skipped,
+    limited,
+  } = review
+  const share = compared ? ((100 * extra) / compared).toFixed(1) : '0.0'
+  function fileLink(id) {
+    const skill = skills[id]
+    return (
+      <button className="copyPath" key={id} onClick={() => open(skill)}>
+        <CodeXml /> {skill.path}
+      </button>
+    )
+  }
+  return (
+    <div className="panel compare">
+      <h3>Compare instructions</h3>
+      <p>
+        Names and descriptions can hide repeated instructions. This check skips
+        YAML and normalizes whitespace. Files and routing stay unchanged.
+      </p>
+      <div className="compareStats">
+        <div>
+          <strong>
+            {unique} / {compared}
+          </strong>
+          Distinct texts
+        </div>
+        <div>
+          <strong>
+            {extra} · {share}%
+          </strong>
+          Extra copies
+        </div>
+        <div>
+          <strong>{similarCount}</strong>Similar pairs
+        </div>
+      </div>
+      {skipped > 0 && (
+        <p>
+          Excluded {skipped} files with invalid headers or empty instructions.
+        </p>
+      )}
+      {limited && (
+        <p>
+          Partial similarity scan. Try a smaller folder. Exact groups are
+          complete.
+        </p>
+      )}
+      <h4>Matching instruction text</h4>
+      {!groups.length ? (
+        <p>No repeated text found in the files compared.</p>
+      ) : (
+        <>
+          <p>
+            Check relative paths, scripts and metadata before combining any
+            files.
+          </p>
+          {groups.map((ids) => (
+            <details className="duplicates" key={ids[0]}>
+              <summary>
+                {ids.length} files · {skills[ids[0]].title} and {ids.length - 1}{' '}
+                more
+              </summary>
+              {ids.map(fileLink)}
+            </details>
+          ))}
+        </>
+      )}
+      <h4>Similar text · review only</h4>
+      <p>
+        At least 75% overlap in adjacent word pairs. Shared templates can look
+        alike even when commands do different things. Open either source to
+        check.
+      </p>
+      {!similar.length && (
+        <p>No close matches found among the texts compared.</p>
+      )}
+      {similarCount > similar.length && (
+        <p>Showing the top {similar.length} matches.</p>
+      )}
+      {similar.map(({ a, b, reason, percent }) => (
+        <div className="record" key={a + ':' + b}>
+          <strong className="matchScore">{percent}%</strong>
+          <div>
+            <strong>{reason}</strong>
+            {fileLink(a)}
+            {fileLink(b)}
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
 function Issues({ report: { issues, skills, copies }, open }) {

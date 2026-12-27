@@ -17,11 +17,13 @@ Suppose `publish/SKILL.md` says `Prerequisite: Read ../brief/SKILL.md` on line 7
 
 The overview counts new, existing and resolved findings. Only new problems affect the default status. File annotations and the summary list up to 25 new findings, with blocking ones first. GitHub can limit inline annotations to changed lines. The summary includes paths and line numbers without instruction text. Local output includes remaining findings.
 
+The checker also reports [instruction similarity](GUIDE.md#compare-instructions) separately. It shows the number of distinct texts, the change in extra copies and up to ten pairs to review. This section never changes the exit code, even with `--strict`.
+
 This repository contains a deliberate conflict between the demo snapshots. It appears in the existing column. A second check runs the two trusted routing tasks against the proposed `demo/current` if the repository scan passes.
 
 ## Use in another repository
 
-Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/aa0292270f0ba9bee3d19c98c667e14c4825bc65/action.yml). Review changes before updating the pin.
+Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/3f099e9e6a1008339478775a4373306af0ec8265/action.yml). Review changes before updating the pin.
 
 ```yaml
 name: Review skills
@@ -38,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@aa0292270f0ba9bee3d19c98c667e14c4825bc65
+      - uses: nihad-ibrahimov/skillhub-replay@3f099e9e6a1008339478775a4373306af0ec8265
 ```
 
 Use a dedicated job. The action checks out both snapshots into `replay-base` and `replay-merge`, selects Python 3.12 and installs PyYAML. It runs the pinned checker from the action directory. It needs no API key, write permission or comment bot. Keep the normal `pull_request` event. Review changes to workflow files before approving fork runs.
