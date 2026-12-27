@@ -1,0 +1,38 @@
+name: SkillHub Replay
+description: Review SKILL.md dependencies and conflicting instructions on pull requests.
+branding:
+  icon: git-pull-request
+  color: blue
+runs:
+  using: composite
+  steps:
+    - name: Require a pull request
+      shell: bash
+      run: |
+        if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
+          echo "::error::Run SkillHub Replay on pull_request."
+          exit 2
+        fi
+    - name: Check out the base snapshot
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: replay-base
+        persist-credentials: false
+    - name: Check out the proposed merge
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.sha }}
+        path: replay-merge
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+    - name: Review dependencies and instructions
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        python -I -m pip install --only-binary=:all: --no-deps PyYAML==6.0.4
+        python -m replay pr-check \
+          --base "$GITHUB_WORKSPACE/replay-base" --head "$GITHUB_WORKSPACE/replay-merge" \
+          --summary "$GITHUB_STEP_SUMMARY" --annotations

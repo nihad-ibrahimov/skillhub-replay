@@ -120,7 +120,8 @@ class Catalog:
         return fingerprint({k: v.hash for k, v in self.items.items()})
 
 
-def inventory(location, *, source=False):
+def inventory(location, *, source=False, repository=False):
+    """Repository scans include dot directories and root skills, reading Markdown only."""
     root = Path(location).expanduser().absolute()
     if not root.is_dir() or linked(root):
         raise Problem("Choose an existing, non-linked directory.")
@@ -143,7 +144,7 @@ def inventory(location, *, source=False):
             raise Problem("Too many entries. Select a smaller collection.")
         top = group is None
         if top and any(p.name == "SKILL.md" for p in entries):
-            if directory == root and not source:
+            if directory == root and not source and not repository:
                 raise Problem(
                     "Select the parent directory containing the installed skill folders."
                 )
@@ -152,10 +153,17 @@ def inventory(location, *, source=False):
                 raise Problem(f"Two source directories would install as {key}. Select one.")
             group = (key, directory, {}, {})
         for path in entries:
-            if group is None and (
-                path.name in EXCLUDE
-                or (
-                    path.name.startswith(".") and path.name not in {".curated", ".experimental"}
+            if repository and path.name in EXCLUDE:
+                continue
+            if (
+                not repository
+                and group is None
+                and (
+                    path.name in EXCLUDE
+                    or (
+                        path.name.startswith(".")
+                        and path.name not in {".curated", ".experimental"}
+                    )
                 )
             ):
                 if path.is_dir():
@@ -170,13 +178,18 @@ def inventory(location, *, source=False):
                 continue
             if path.is_dir():
                 if group and not source and (path / "SKILL.md").is_file():
-                    skip(path, "Nested skill indexed separately", owner)
+                    if not repository:
+                        skip(path, "Nested skill indexed separately", owner)
                     walk(path, depth + 1)
                 else:
                     walk(path, depth + 1, group)
+            elif repository and path.name.casefold() == "skill.md" and path.name != "SKILL.md":
+                skip(path, "Use exact spelling SKILL.md", owner)
             elif group is None:
                 if path_key(path.name) == "skill.md":
                     skip(path, "Use exact spelling SKILL.md")
+            elif repository and path.suffix.lower() != ".md":
+                continue
             elif not stat.S_ISREG(path.stat().st_mode):
                 skip(path, "Non-regular file excluded", owner)
             else:

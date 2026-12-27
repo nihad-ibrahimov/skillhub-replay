@@ -1,0 +1,257 @@
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+
+from replay.pr_check import Finding, annotation, report, scan
+from tests.test_replay import write
+
+ROOT = Path(__file__).resolve().parents[1]
+DENY = "The report must not be uploaded to the cloud."
+ALLOW = "The report must be uploaded to the cloud."
+
+
+class PullRequestTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name)
+        self.base = self.tmp / "base"
+        self.head = self.tmp / "merge"
+        self.base.mkdir()
+        self.head.mkdir()
+        self.summary = self.tmp / "summary.md"
+
+    def review(self, **kw):
+        return report(scan(self.base), scan(self.head), **kw)
+
+    def cli(self):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "replay",
+                "pr-check",
+                "--base",
+                str(self.base),
+                "--head",
+                str(self.head),
+                "--summary",
+                str(self.summary),
+                "--annotations",
+            ],
+            env=dict(os.environ, PYTHONUTF8="1"),
+            cwd=ROOT,
+            capture_output=True,
+            encoding="utf8",
+            timeout=20,
+        )
+
+    def test_no_skill_and_first_skill(self):
+        self.assertIn("No SKILL.md", self.review()[1])
+        for key in (".agents/skills/a", ".claude/skills/a", ".codex/skills/gamma"):
+            write(self.head, key)
+        self.assertEqual(scan(self.head).count, 3)
+        self.assertEqual(self.review()[0], 0)
+
+    def test_deleting_transitive_dependency_in_unchanged_caller(self):
+        write(self.base, "skills/a", "Must use ../b/SKILL.md")
+        write(self.base, "skills/b", "Requires [helper](../c/SKILL.md#intro)")
+        write(self.base, "skills/c")
+        shutil.copytree(self.base, self.head, dirs_exist_ok=True)
+        (self.head / "skills/c/SKILL.md").unlink()
+        result = self.cli()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("::error file=skills/b/SKILL.md,line=5", result.stdout)
+        self.assertIn("skills/c/SKILL.md", self.summary.read_text("utf8"))
+        self.assertEqual(len(self.review()[2]), 1)
+
+    def test_nested_skills_root_and_relative_file(self):
+        write(self.head, ".", "Requires [child](nested/one/SKILL.md)", name="parent")
+        file = write(self.head, "nested/one", name="one")
+        (file.parent / "guide.md").write_text("See ../../SKILL.md", encoding="utf8")
+        a = scan(self.head)
+        self.assertEqual((a.count, a.links, a.findings), (2, 2, []))
+
+    def test_optional_link_and_example(self):
+        write(
+            self.head,
+            "a",
+            "See ../gone/SKILL.md\n~~~\nRequires ../ignored/SKILL.md\n~~~\nSee [remote](https://example.org/x/SKILL.md)",
+        )
+        ret = self.cli()
+        self.assertEqual(ret.returncode, 0)
+        self.assertIn("::warning file=a/SKILL.md,line=5", ret.stdout)
+        self.assertEqual(scan(self.head).links, 1)
+
+    def test_required_cycle_and_self_link(self):
+        for x, y in [("a", "b"), ("b", "c"), ("c", "a"), ("d", "b"), ("e", "e")]:
+            write(self.head, x, f"Must read ../{y}/SKILL.md")
+        code, _, rows = self.review()
+        self.assertEqual(code, 1)
+        self.assertEqual([f.path for f in rows], [f"{x}/SKILL.md" for x in "abce"])
+        write(self.head, "c", "See ../a/SKILL.md")
+        write(self.head, "e", "See ../e/SKILL.md")
+        self.assertEqual(self.review()[0], 0)
+
+    def test_existing_issue_shift_strict_and_repair(self):
+        write(self.base, "a", "Requires ../b/SKILL.md")
+        write(self.head, "a", "\n\nRequires ../b/SKILL.md")
+        self.assertEqual(self.review()[0], 0)
+        self.assertEqual(self.review(strict=True)[0], 1)
+        write(self.head, "b")
+        self.assertIn("| Missing prerequisite | 0 | 0 | 1 |", self.review()[1])
+
+    def test_conflict_in_duplicate_and_within_skill(self):
+        for root in (self.base, self.head):
+            write(root, "publish", DENY)
+            write(root, "brief", ALLOW)
+        write(self.head, "extra", ALLOW, name="brief")
+        code, _, rows = self.review()
+        self.assertEqual((code, len(rows)), (1, 1))
+        self.assertEqual(
+            (rows[0].path, rows[0].related), ("extra/SKILL.md", "publish/SKILL.md")
+        )
+        write(self.head, "extra", ALLOW + "\n" + DENY)
+        self.assertTrue(any(f.path == f.related for f in self.review()[2]))
+
+    def test_distinct_contexts_and_changed_scope(self):
+        write(self.head, "a", "# Linux\nAlways use npm.")
+        write(self.head, "b", "# Windows\nNever use npm.")
+        self.assertEqual(self.review()[0], 0)
+        write(self.head, "a", "# Windows\nAlways use npm.")
+        self.assertEqual(self.review()[0], 1)
+
+    def test_cli_redacts_and_never_imports_proposed_code(self):
+        marker = self.tmp / "ran"
+        (self.head / "sitecustomize.py").write_text(
+            f"from pathlib import Path\nPath({str(marker)!r}).touch()", encoding="utf8"
+        )
+        write(self.head, "a", DENY + "\n::error::SENSITIVE_VALUE")
+        write(self.head, "b", ALLOW)
+        ret = self.cli()
+        self.assertEqual(ret.returncode, 1, ret.stderr)
+        output = ret.stdout + self.summary.read_text("utf8")
+        self.assertIn("Instruction conflict", output)
+        self.assertIn("b/SKILL.md", output)
+        self.assertNotIn("uploaded", output)
+        self.assertNotIn("SENSITIVE_VALUE", output)
+        self.assertFalse(marker.exists())
+
+    def test_invalid_and_outside(self):
+        write(self.head, "a", "Required ../../outside/SKILL.md")
+        write(self.head, "b").write_text("invalid", encoding="utf8")
+        self.assertEqual(
+            {f.kind for f in self.review()[2]}, {"Outside collection", "Invalid skill"}
+        )
+
+    def test_workflow_command_and_markdown_escaping(self):
+        f = Finding("Invalid skill", "x%0A,y:\n::warning::</code>|![x](https://bad)", 1)
+        line = annotation(f)
+        self.assertEqual(len(line.splitlines()), 1)
+        self.assertIn("x%250A%2Cy%3A", line)
+        a = scan(self.head)
+        a.findings = [f]
+        md = report(scan(self.base), a)[1]
+        self.assertNotIn("![x]", md)
+        self.assertNotIn("</code>|", md)
+
+    def test_incomplete_scans_do_not_pass(self):
+        file = write(self.head, "a")
+        file.write_bytes(b"\xff")
+        self.assertEqual(self.cli().returncode, 2)
+        self.assertIn("Incomplete scan", self.summary.read_text("utf8"))
+        file.unlink()
+        with patch("replay.pr_check.analyze", return_value={"truncated": True, "warning": ""}):
+            with self.assertRaisesRegex(ValueError, "limit"):
+                scan(self.head)
+
+    def test_summary_cannot_overwrite_inputs(self):
+        self.summary = write(self.head, "a")
+        data = self.summary.read_bytes()
+        self.assertEqual(self.cli().returncode, 2)
+        self.assertEqual(data, self.summary.read_bytes())
+
+    def test_ai_failure_is_explicit(self):
+        with patch("replay.conflicts.predict", side_effect=ValueError("unavailable")):
+            with self.assertRaisesRegex(ValueError, "model"):
+                scan(self.head, ai=True)
+
+    def test_backlink_from_supporting_doc_is_not_recursive(self):
+        folder = write(self.head, "reader").parent
+        (folder / "notes.md").write_text(
+            "Required reading [parent](./SKILL.md#setup)", encoding="utf8"
+        )
+        self.assertEqual(self.review()[2], [])
+
+    def test_required_heading_and_negated_link(self):
+        write(
+            self.head,
+            "a",
+            "## Prerequisites\n- [helper](../helper/SKILL.md)\n## Notes\nNot required [example](../other/SKILL.md)",
+        )
+        self.assertEqual(
+            [f.kind for f in self.review()[2]], ["Missing prerequisite", "Missing reference"]
+        )
+
+    def test_possible_conflict_is_advisory(self):
+        write(self.head, "a", "A deployment checklist is required.")
+        write(self.head, "b", "Never generate a deployment checklist.")
+        with patch("replay.conflicts.predict", return_value=[0.96, 0.98]):
+            after = scan(self.head, ai=True)
+        code, _, rows = report(scan(self.base), after, ai=True)
+        self.assertEqual(code, 0)
+        self.assertEqual([f.kind for f in rows], ["Possible conflict"])
+
+    def test_distinct_fields_and_partial_local_context(self):
+        write(
+            self.head,
+            "a",
+            "Always include localhost and 127.0.0.1.\nA production value must not include localhost or 127.0.0.1.",
+        )
+        with patch("replay.conflicts.predict", side_effect=lambda pairs: [0.99] * len(pairs)):
+            self.assertFalse(scan(self.head, ai=True).findings)
+
+    def test_existing_skills_are_never_executed_or_installed(self):
+        path = write(self.head, ".agents/skills/sample")
+        (path.parent / "setup.py").write_text("raise RuntimeError()", encoding="utf8")
+        self.assertEqual(self.cli().returncode, 0)
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_action_and_workflow_use_trusted_scanner(self):
+        def load(path):
+            return yaml.load((ROOT / path).read_text("utf8"), Loader=yaml.BaseLoader)
+
+        workflow = load(".github/workflows/skill-check.yml")
+        self.assertEqual(set(workflow["on"]), {"pull_request"})
+        trigger = workflow["on"]["pull_request"]
+        self.assertFalse({"paths", "paths-ignore", "branches"} & set(trigger))
+        self.assertTrue({"opened", "synchronize", "reopened"} <= set(trigger["types"]))
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        action = load("action.yml")
+        self.assertEqual(action["runs"]["using"], "composite")
+        for steps in [workflow["jobs"]["benchmark"]["steps"], action["runs"]["steps"]]:
+            checkouts = [
+                s["with"] for s in steps if s.get("uses", "").startswith("actions/checkout@")
+            ]
+            self.assertEqual(
+                [c["ref"] for c in checkouts],
+                ["${{ github.event.pull_request.base.sha }}", "${{ github.sha }}"],
+            )
+            self.assertTrue(all(c["persist-credentials"] == "false" for c in checkouts))
+            for s in steps:
+                if "uses" in s:
+                    self.assertRegex(s["uses"], r"@[0-9a-f]{40}$")
+            check = next(s for s in steps if "replay pr-check" in s.get("run", ""))
+            self.assertTrue(
+                check.get("working-directory") == "trusted"
+                or 'cd "$GITHUB_ACTION_PATH"' in check["run"]
+            )
+            self.assertIn("--annotations", check["run"])
+            self.assertIn('"$GITHUB_STEP_SUMMARY"', check["run"])

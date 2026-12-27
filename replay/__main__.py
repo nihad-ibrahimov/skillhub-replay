@@ -84,10 +84,13 @@ def main():
             p.add_argument(
                 "--diff", action="store_true", help="Include Markdown patches in JSON"
             )
-    from . import gate
+    from . import gate, pr_check
 
     gate.commands(sub)
+    pr_check.commands(sub)
     a = parser.parse_args()
+    if a.cmd == "pr-check":
+        raise SystemExit(pr_check.run(a))
     if a.cmd in ("check", "activity"):
         raise SystemExit(gate.run(a))
     if a.cmd in (None, "gui"):

@@ -396,11 +396,11 @@ def compare(a, b):
     return (3 if exact else similarity), "exact" if exact else "partial", why
 
 
-def candidates(items):
+def candidates(items, *, by_location=False):
     limit = 3000
     unique = {}
     for k, p in sorted(items.items()):
-        unique.setdefault(p.files.get("SKILL.md", p.hash), (k, p))
+        unique.setdefault(k if by_location else p.files.get("SKILL.md", p.hash), (k, p))
     entries = list(islice(instructions(dict(unique.values())), limit + 1))
     truncated = len(entries) > limit
     buckets = defaultdict(list)
@@ -416,14 +416,27 @@ def candidates(items):
             buckets[key].append(i)
         for j in sorted(ids):
             b = entries[j]
-            if a.row["folder"] == b.row["folder"] or a.clause == b.clause:
+            if (not by_location and a.row["folder"] == b.row["folder"]) or a.clause == b.clause:
                 continue
             result = compare(a, b)
             if not result:
                 continue
+            if by_location and result[1] in {"semantic", "partial"}:
+                # Broad similarity within a single playbook often connects different
+                # steps. Keep direct contradictions, including same-file opposites.
+                if a.row["folder"] == b.row["folder"]:
+                    continue
+            if by_location and result[1] == "semantic":
+                # Repeated templates can describe separate named fields.
+                fields = [re.match(r"([\w.-]+_[\w.-]+)\s+from\b", d.clause) for d in (a, b)]
+                if all(fields) and fields[0][1] != fields[1][1]:
+                    continue
             # Identical instruction pairs use the same two model inputs. Filter scopes
             # first, then keep one representative and count all supporting locations.
             identity = tuple(sorted([a.row["text"], b.row["text"]]))
+            if by_location:
+                # A second skill with identical wording can still introduce a new conflict.
+                identity = tuple(sorted((d.row["folder"], d.row["text"]) for d in (a, b)))
             occurrences[identity] += 1
             if occurrences[identity] > 1:
                 continue

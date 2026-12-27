@@ -81,10 +81,10 @@ def predict(pairs):
     return scores
 
 
-def analyze(items, ai):
+def analyze(items, ai, *, by_location=False):
     from .directives import candidates
 
-    pairs, stats = candidates(items)
+    pairs, stats = candidates(items, by_location=by_location)
     occurrences = stats.pop("occurrences")
     scores = []
     warning = ""
