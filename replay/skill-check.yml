@@ -1,0 +1,15 @@
+name: Review skills
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Skill dependencies and conflicts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e

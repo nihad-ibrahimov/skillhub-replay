@@ -86,7 +86,7 @@ Add `--ai` for installed local models. Add `--json` for a private report contain
 
 The [workflow](../.github/workflows/skill-check.yml) compares complete, flat collections with `--snapshot`, including removals. Normal `--source` mode overlays the proposed folders. The workflow uses the checker and benchmark from the base revision and reads proposed skill files as data. The job runs with read-only repository permissions, pinned actions, Python and PyYAML. It uses rules and keywords, so results can differ from local AI.
 
-To adapt it, include the trusted `replay` package in the base repository. Replace the sample paths in both the trigger and command. Use a public-safe benchmark, review changes to the workflow itself and protect the base branch. The desktop **Save workflow** action only creates a local file. It never publishes or enables a workflow.
+In **GitHub Actions → Configure workflow**, choose **Save workflow** for the [standalone, pinned action](PULL_REQUESTS.md). It only writes a local file. Review it before adding it to your repository. Choose **Benchmark template** for the repository example above. Include the trusted `replay` package on the base branch and replace the demo paths with your skill folder and public-safe benchmark.
 
 ## Repeat the ranking checks
 
@@ -106,4 +106,4 @@ External counts cover eight cached skill collections, including Grafana, Netlify
 
 A separate Google Workspace CLI snapshot at revision `a03c82b813732736e64d62910fd98f48b01a40c7` contained 95 skills. Simulating removal of `gws-shared` flagged 43 new missing prerequisites. Smart update held the removal. The collection digest was unchanged.
 
-The Windows preview passed its bundled self-test. A local run with only PyYAML available to the checker returned 0 for an unchanged snapshot and 1 for a conflicting edit. Hosted GitHub Actions execution remains unverified. Activity was tested with synthetic events.
+The Windows preview passed its bundled self-test. A local run with only PyYAML available to the checker returned 0 for an unchanged snapshot and 1 for a conflicting edit. The [hosted verification PR](https://github.com/nihad-ibrahimov/skillhub-replay/pull/6) tested missing requirements, copy limits and similar commands. Activity was tested with synthetic events.

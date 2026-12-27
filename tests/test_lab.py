@@ -166,6 +166,21 @@ class Checks(unittest.TestCase):
         self.assertEqual(a["days"]["2026-01-06"]["errors"], 1)
         self.assertGreaterEqual(a["ignored"], 3)
 
+    def test_exported_workflow_is_standalone_and_matches_docs(self):
+        import yaml
+
+        from replay.lab import WORKFLOW
+
+        template = WORKFLOW.read_text("utf8")
+        for name in ("README.md", "docs/PULL_REQUESTS.md"):
+            self.assertIn("```yaml\n" + template + "```", (ROOT / name).read_text("utf8"))
+        doc = yaml.load(template, Loader=yaml.BaseLoader)
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertEqual(list(doc["on"]), ["pull_request"])
+        steps = doc["jobs"]["review"]["steps"]
+        self.assertEqual(len(steps), 1)
+        self.assertRegex(steps[0]["uses"], r"^nihad-ibrahimov/skillhub-replay@[a-f0-9]{40}$")
+
     def test_workflow(self):
         import yaml
 

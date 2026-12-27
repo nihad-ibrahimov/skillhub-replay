@@ -33,6 +33,12 @@ Try the read-only sample
    Click Simulate. Compare Before and After. Possible conflicts and
    Sharing signals should each go from 0 to 1.
 
+4. Press Ctrl+K and choose Context & duplicates. Review matching
+   instructions and similar pairs before combining any skills.
+
+5. In Replay lab, choose GitHub Actions, then Configure workflow.
+   Save workflow creates a local file you can review before use.
+
 The demo video is in docs\media\skillhub-replay.mp4 in the installation
 folder. Right-click the desktop shortcut and choose Open file location.
 
