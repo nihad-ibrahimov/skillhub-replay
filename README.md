@@ -1,5 +1,50 @@
 # SkillHub Replay
 
+**Catch broken skill dependencies and conflicting instructions before you merge.**
+
+[**Add to GitHub Actions**](docs/PULL_REQUESTS.md#use-in-another-repository) · [Try it in your browser](https://nihad-ibrahimov.github.io/skillhub-replay/) · [Download for Windows](#windows-desktop-app)
+
+## Review every pull request
+
+A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.md`, never appears in the diff. Replay checks the proposed merge against the base branch and points you to the line that still requires the missing skill.
+
+| Example finding | Where to look | Result |
+| --- | --- | --- |
+| Missing prerequisite | `publish/SKILL.md` line 7 still requires `brief` | Fail |
+| Conflicting instructions | One skill requires uploading a report and another forbids it | Fail |
+| Missing optional link | A guide points to a removed example | Warn |
+
+The summary separates new, existing and resolved findings. New required cycles also fail the check. Replay reads Markdown without running skills or sending their contents to an AI service.
+
+<details>
+<summary><strong>Copy the workflow</strong> · No API key required</summary>
+
+Save this as `.github/workflows/skill-check.yml` in your repository.
+
+```yaml
+name: Review skills
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Skill dependencies and conflicts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: nihad-ibrahimov/skillhub-replay@aa0292270f0ba9bee3d19c98c667e14c4825bc65
+```
+
+[Read the setup guide](docs/PULL_REQUESTS.md) for local testing, scan limits and required checks.
+
+</details>
+
+## Explore your skills in the browser
+
 **[Try SkillHub Replay in your browser →](https://nihad-ibrahimov.github.io/skillhub-replay/)** · No installation or sign-in required
 
 What do your installed AI skills do, and which ones depend on each other? Explore the sample library or open your own `SKILL.md` collection. Your files stay on your device. Replay never executes the skills it checks.
