@@ -419,6 +419,10 @@ def commands(sub):
 
 
 def run(args):
+    # Redirected Windows output can use a legacy code page. Paths and the
+    # Markdown summary must survive even when the terminal uses a different one.
+    if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         old = scan(args.base, ai=args.ai)
         new = scan(args.head, ai=args.ai)

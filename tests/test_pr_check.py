@@ -148,6 +148,28 @@ class PullRequestTests(unittest.TestCase):
         self.assertIn("Same normalized text", body)
         self.assertNotIn("Similar wording", body)
 
+    def test_redirected_windows_output_is_utf8(self):
+        write(self.head, "東京", "check")
+        write(self.head, "second", "check")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "replay",
+                "pr-check",
+                "--base",
+                str(self.base),
+                "--head",
+                str(self.head),
+            ],
+            env=dict(os.environ, PYTHONIOENCODING="cp1254"),
+            cwd=ROOT,
+            capture_output=True,
+            timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("東京/SKILL.md", result.stdout.decode("utf8"))
+
     def test_invalid_share_fails_closed(self):
         for value in ("-1", "101", "20.5", "20%", "ten", "0 --strict"):
             with self.subTest(value=value):
