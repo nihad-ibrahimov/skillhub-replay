@@ -6,7 +6,7 @@
 
 ## Review every pull request
 
-A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.md`, never appears in the diff. Replay checks the proposed merge against the base branch and points you to the line that still requires the missing skill.
+A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.md`, never appears in the diff. Replay checks the proposed merge against the base branch and points you to the line that still requires the missing skill. If `announce` requires `publish`, the report shows one direct and one indirect dependent of `brief`.
 
 | Example finding | Where to look | Result |
 | --- | --- | --- |
@@ -37,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@3f099e9e6a1008339478775a4373306af0ec8265
+      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
 ```
 
-[Read the setup guide](docs/PULL_REQUESTS.md) for local testing, scan limits and required checks.
+[Read the setup guide](docs/PULL_REQUESTS.md) for local testing, scan limits and required checks. You can also [limit extra copies](docs/PULL_REQUESTS.md#optional-copy-limit) while keeping similar text advisory.
 
 </details>
 
