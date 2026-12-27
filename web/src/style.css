@@ -616,6 +616,48 @@ footer.frame {
   color: var(--text);
   font-size: 0.88rem;
 }
+.compareStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #f7f5ff;
+  border-radius: 0.85rem;
+  padding: 1.1rem 0.5rem;
+  text-align: center;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+.compareStats strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(14px, 2.5vw, 23px);
+  font-variant-numeric: tabular-nums;
+}
+.compareStats div + div {
+  border-left: 1px solid var(--line);
+}
+.compare h4 {
+  margin-top: 1.8rem;
+}
+.compare .record {
+  align-items: flex-start;
+}
+.compare .record > div {
+  min-width: 0;
+}
+.compare .copyPath {
+  gap: 0.45rem;
+  align-items: center;
+}
+.compare .copyPath svg {
+  flex: none;
+}
+.matchScore {
+  background: var(--soft);
+  color: #5315a3;
+  border-radius: 0.5rem;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.89rem;
+}
 .duplicates {
   margin: 0.75rem 0;
   font-size: 0.89rem;
@@ -878,12 +920,12 @@ pre i {
   }
   .tabs {
     display: grid;
-    grid-template-columns: 0.88fr 1.27fr 0.86fr 1.1fr;
+    grid-template-columns: 0.85fr 1.4fr 0.8fr 1.1fr 1fr;
     padding: 0 0.2rem;
     gap: 0;
   }
   .tabs button {
-    font-size: clamp(10px, 2.68vw, 14px);
+    font-size: clamp(10px, 2.6vw, 14px);
     display: flex;
     justify-content: center;
     gap: 0.16rem;
@@ -893,8 +935,10 @@ pre i {
     display: none;
   }
   .tabs .count {
-    font-size: inherit;
-    padding: 0.04rem 0.21rem;
+    display: none;
+  }
+  .compareStats {
+    font-size: 0.78rem;
   }
   .split {
     display: block;

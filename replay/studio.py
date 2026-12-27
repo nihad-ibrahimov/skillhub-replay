@@ -25,7 +25,7 @@ ALIASES = [
     "before after simulation ai",
     "smart merge conflicts fixes recommendations",
     "privacy security injection safety",
-    "tokens optimizer overlap similar",
+    "tokens optimizer overlap similar copies duplicate detection",
     "changes behavior monitor",
     "multi agent integrations",
 ]
@@ -434,6 +434,44 @@ class Studio:
         view.config(state="disabled")
 
 
+def show_body_review(review, line):
+    line("Duplicate & similarity review", "h")
+    n = review["compared"]
+    share = review["extra"] / n if n else 0
+    line(
+        f"{review['unique']} distinct texts    ·    {review['extra']} extra copies ({share:.1%})    ·    {n} compared",
+        "accent",
+    )
+    line(
+        "Ignores YAML and normalizes whitespace. Check scripts and relative links before combining skills.",
+        "muted",
+    )
+    if review["skipped"]:
+        line(f"{review['skipped']} invalid or empty skills excluded.", "muted")
+    if review["groups"]:
+        line("Matching instruction text", "h")
+        for group in review["groups"]:
+            line(f"{len(group)} files    ·    " + "   /   ".join(group))
+    line("Similar text    ·    review only", "h")
+    line(
+        "Shared word pairs can reflect a common template. Compare what each skill actually does.",
+        "muted",
+    )
+    if review["limited"]:
+        line(
+            "Partial similarity scan. Try a smaller folder. Exact groups are complete.", "warn"
+        )
+    if not review["similar"]:
+        line("No close matches found among the texts compared.")
+    if review["similar_count"] > len(review["similar"]):
+        line(
+            f"Showing the top {len(review['similar'])} of {review['similar_count']} pairs.",
+            "muted",
+        )
+    for row in review["similar"]:
+        line(f"{row['percent']}%    ·    {row['reason']}    ·    {row['a']}   ↔   {row['b']}")
+
+
 def show_page(studio, d, line):
     page = studio.page
     if page == 0:
@@ -575,7 +613,8 @@ def show_page(studio, d, line):
         b = d["budget"]
         line(f"{b['total']:,} estimated tokens   /   All SKILL.md files", "h")
         line("Four UTF-8 bytes per token. Actual loading and billing vary by agent.", "muted")
-        line("Potential duplicates", "h")
+        show_body_review(d["body_review"], line)
+        line("Package and purpose matches", "h")
         line(
             "Compare scripts and dependencies before consolidating similar descriptions.",
             "muted",

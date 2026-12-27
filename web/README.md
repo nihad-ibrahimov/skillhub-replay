@@ -12,6 +12,7 @@ Select **How it works** for a four-step walkthrough. Pause it, replay it or brow
 - For individual Markdown files the browser omits the directory path. Replay reconstructs each parent from the name. Prefer folders or ZIPs for accurate links.
 - Search the Library, open a source file, or click an example to try the prompt against all distinct skills. The browser version uses English lexical scoring with topic rules. Examples are suggestions. Neither an agent nor skill code is run.
 - In Dependencies, click Preview removal to follow required links through the current selection. A reference may point at the same file as a requirement. The preview counts distinct dependent files. A missing target might be outside the chosen folder. Issues include basic metadata errors, different files sharing a name, unresolved skill links and cycles. This is a partial static check, not an execution or safety guarantee.
+- **Compare** groups matching instruction text across different filenames and YAML headers. Open either source to check the commands and requirements. Similar pairs are suggestions. The [comparison guide](../docs/GUIDE.md#compare-instructions) covers the score and limits.
 - Export writes names, relative paths, links and findings to JSON. Review the report before sharing. Clear or reload discards the selection. No analytics or browser storage is used. The links to the project and the desktop release open GitHub when clicked.
 
 ## Limits
