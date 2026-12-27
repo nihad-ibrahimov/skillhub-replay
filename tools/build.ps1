@@ -12,7 +12,7 @@ $python = '.\.venv\Scripts\python.exe'
 if ($LASTEXITCODE) { throw 'Could not verify model' }
 & $python tools/windows_bundle.py version @mode
 if ($LASTEXITCODE) { throw 'Could not create version information' }
-& $python -m PyInstaller --noconfirm --clean --windowed --onedir --version-file build/version.txt --icon docs/app.ico --name $binary --add-data 'demo;demo' --add-data '.github/workflows/skill-check.yml;.github/workflows' --exclude-module mcp --exclude-module huggingface_hub --collect-binaries onnxruntime desktop_entry.py
+& $python -m PyInstaller --noconfirm --clean --windowed --onedir --version-file build/version.txt --icon docs/app.ico --name $binary --add-data 'demo;demo' --add-data 'replay/skill-check.yml;replay' --add-data '.github/workflows/skill-check.yml;.github/workflows' --exclude-module mcp --exclude-module huggingface_hub --collect-binaries onnxruntime desktop_entry.py
 if ($LASTEXITCODE) { throw 'Build failed' }
 $bundle=Join-Path 'dist' $binary
 New-Item -ItemType Directory -Force -Path "$bundle\.models" | Out-Null

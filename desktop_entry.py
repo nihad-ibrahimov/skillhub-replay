@@ -35,8 +35,42 @@ if __name__ == "__main__":
             assert replay.smart()["selected"] == ["outline"]
             assert len(import_log(ROOT / "demo/activity.jsonl")["events"]) == 4
             assert (ROOT / ".github/workflows/skill-check.yml").is_file()
+            from pathlib import Path
+            from tempfile import TemporaryDirectory
+
+            import yaml
+
             from replay.intelligence import inspect_plan
-            from replay.studio import PAGES
+            from replay.inventory import inventory
+            from replay.lab import WORKFLOW
+            from replay.similarity import body_review
+            from replay.studio import PAGES, show_body_review
+
+            workflow = yaml.load(WORKFLOW.read_text("utf8"), Loader=yaml.BaseLoader)
+            assert workflow["permissions"] == {"contents": "read"}
+            assert workflow["jobs"]["review"]["steps"][0]["uses"].startswith(
+                "nihad-ibrahimov/skillhub-replay@"
+            )
+            with TemporaryDirectory() as folder:
+                for name, command in [
+                    ("reply", "reply"),
+                    ("copy", "reply"),
+                    ("all", "reply-all"),
+                ]:
+                    file = Path(folder) / name / "SKILL.md"
+                    file.parent.mkdir()
+                    file.write_text(
+                        f"---\nname: {name}\ndescription: Mail example\n---\n"
+                        "Open the message and check its recipients before preparing a draft for review in the same thread.\n"
+                        f"```bash\nmail {command} --draft\n```\n",
+                        encoding="utf8",
+                    )
+                review = body_review(inventory(folder).items)
+                assert review["groups"] == [["copy", "reply"]]
+                assert review["similar_count"] == 1
+                rendered = []
+                show_body_review(review, lambda text, *args: rendered.append(text))
+                assert "Code examples differ" in "\n".join(rendered)
 
             assert PAGES
             analysis = inspect_plan(

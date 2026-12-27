@@ -58,9 +58,9 @@ What do your installed AI skills do, and which ones depend on each other? Explor
 
 ## Windows desktop app
 
-For local AI ranking, a dependency map and before-and-after comparisons, use the desktop app.
+Open **Tools → Context & duplicates** to compare skill instructions. Export a pinned GitHub Actions workflow from **Replay lab → GitHub Actions → Configure workflow**.
 
-[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SkillHub-Replay-2.1.1-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) · [Quick start](#quick-start) · [15-second Library demo](https://nihad-ibrahimov.github.io/skillhub-replay/library/) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
+[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.2.0/SkillHub-Replay-2.2.0-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.2.0) · [Quick start](#quick-start) · [15-second Library demo](https://nihad-ibrahimov.github.io/skillhub-replay/library/) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
 
 ![SkillHub Replay Library explains Accessibility and offers three examples, including a keyboard-only checkout test.](docs/media/library.png)
 
@@ -162,7 +162,7 @@ The browser uses local keyword matching and checks links in the selected `SKILL.
 
 **Windows installer (Windows 10 or 11, x64)**
 
-Download [SkillHub Replay 2.1.1](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.1.1) and compare the output of `Get-FileHash .\SkillHub-Replay-2.1.1-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.1.1/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
+Download [SkillHub Replay 2.2.0](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.2.0) and compare the output of `Get-FileHash .\SkillHub-Replay-2.2.0-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.2.0/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
 
 The installer is unsigned. Windows may show a publisher warning. Only run an installer from a source you trust. To remove the app, find **SkillHub Replay** under **Settings → Apps** and select **Uninstall**.
 
@@ -193,7 +193,7 @@ $python = ".\.venv\Scripts\python.exe"
 ## More ways to use Replay
 
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
-- [Compare instruction text](docs/GUIDE.md#compare-instructions) across skills with different names. Find repeated copies and review similar commands separately in the source build.
+- [Compare instruction text](docs/GUIDE.md#compare-instructions) across skills with different names. Find repeated copies and review similar commands separately in the desktop app or browser.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
 

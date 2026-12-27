@@ -14,6 +14,8 @@ from .studio import entry, window
 from .ui import Button, face, fit, label, rounded
 
 ROOT = Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT / "replay/skill-check.yml"
+BENCHMARK_WORKFLOW = ROOT / ".github/workflows/skill-check.yml"
 PAGES = ("My benchmark", "Smart update", "Activity", "GitHub Actions")
 HINTS = (
     "Check which skill would handle each task before and after a change.",
@@ -535,10 +537,12 @@ class Lab:
         except (ValueError, OSError) as exc:
             messagebox.showerror("Cannot open", str(exc), parent=self.win)
 
-    def save(self, workflow=False):
+    def save(self, workflow=False, *, benchmark=False):
         path = filedialog.asksaveasfilename(
             parent=self.win,
-            initialfile="skill-check.yml" if workflow else "benchmark.json",
+            initialfile="benchmark-check.yml"
+            if benchmark
+            else ("skill-check.yml" if workflow else "benchmark.json"),
             defaultextension=".yml" if workflow else ".json",
         )
         if not path:
@@ -551,8 +555,10 @@ class Lab:
             ):
                 raise ValueError("Choose a file outside the skill folders.")
             if workflow:
+                template = BENCHMARK_WORKFLOW if benchmark else WORKFLOW
+                content = template.read_text("utf8")
                 with p.open("x", encoding="utf8") as f:
-                    f.write((ROOT / ".github/workflows/skill-check.yml").read_text("utf8"))
+                    f.write(content)
             else:
                 write_suite(p, self.rows)
                 self.app.dirty.discard(self.key)
@@ -929,22 +935,26 @@ class Lab:
             )
             self.action("Configure workflow", lambda: self.show(3, 1), True)
         elif n == 1:
-            say("Prepare a trusted base branch", "title")
+            say("Check your skills on every pull request", "title")
             say(
-                "1. Keep the replay Python package and a flat folder of skills in the repository. Save a benchmark with non-sensitive prompts."
+                "1. Choose Save workflow. It uses the pinned SkillHub Replay action with read-only access."
             )
             say(
-                "2. Export the workflow, then replace demo/current and demo/benchmark.json everywhere, including the trigger paths."
+                "2. Review the file and add it to your default branch as .github/workflows/skill-check.yml."
             )
             say(
-                "3. Review the file and add it under .github/workflows on the base branch. The next matching pull request runs the check."
+                "3. Open a pull request. Check the job summary for missing dependencies, conflicts and similar instructions."
+            )
+            say(
+                "For custom task tests, the benchmark template requires Replay source on the base branch. Adapt both demo paths before use."
             )
             self.action("Save workflow", lambda: self.save(True), True)
+            self.action("Benchmark template", lambda: self.save(True, benchmark=True))
         else:
             say("Read the job summary", "title")
             say("Pass   /   All tasks passed without new warnings.", "good")
             say("Review   /   A task, file or collection needs attention.", "warn")
             say("Invalid input   /   Check paths, file format and scan limits.")
             say(
-                "The workflow compares complete skill folders, including removals. It uses base-branch tasks and keyword matching. Use local AI in Replay lab for semantic comparisons."
+                "The default check flags new required link failures and conflicting rules. Text matches are advisory unless you set an exact copy limit. The benchmark template also checks routing against saved tasks."
             )
