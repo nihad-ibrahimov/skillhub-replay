@@ -61,6 +61,34 @@ class PullRequestTests(unittest.TestCase):
         self.assertEqual(scan(self.head).count, 3)
         self.assertEqual(self.review()[0], 0)
 
+    def test_handoff_pr_reports_both_problems_and_clears_after_repair(self):
+        skills = self.head / ".agents" / "skills"
+        link = "\nPrerequisite: Read [the index](../index/SKILL.md).\n"
+        write(skills, "handoff", link + "Always upload the release checklist.")
+        write(skills, "privacy", "\nNever upload the release checklist.")
+
+        failed = self.cli()
+        self.assertEqual(failed.returncode, 1, failed.stderr)
+        for folder, line, kind in (
+            ("handoff", 6, "Missing prerequisite"),
+            ("handoff", 7, "Instruction conflict"),
+            ("privacy", 6, "Instruction conflict"),
+        ):
+            self.assertIn(
+                f"::error file=.agents/skills/{folder}/SKILL.md,line={line},title={kind}::",
+                failed.stdout,
+            )
+        self.assertIn("2 blocking", self.summary.read_text("utf8"))
+
+        # The follow-up commit is checked against the same PR base.
+        write(skills, "index", "\nReview the checklist before handing it off.")
+        write(skills, "handoff", link + "Save the release checklist locally.")
+        self.summary = self.tmp / "repaired.md"
+        repaired = self.cli()
+        self.assertEqual(repaired.returncode, 0, repaired.stderr)
+        self.assertEqual(repaired.stdout.strip(), "")
+        self.assertIn("0 blocking", self.summary.read_text("utf8"))
+
     def test_deleting_transitive_dependency_in_unchanged_caller(self):
         write(self.base, "skills/a", "Must use ../b/SKILL.md")
         write(self.base, "skills/b", "Requires [helper](../c/SKILL.md#intro)")
