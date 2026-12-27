@@ -11,6 +11,7 @@ from .inspector import count_signals, permissions, updates
 from .inventory import Problem
 from .routing import clarify
 from .semantic import Index, terms
+from .similarity import body_review
 
 
 def tokens(text):
@@ -316,6 +317,7 @@ def inspect_plan(job, task="", ai=False, profile=None):
         doctor=doctor(job),
         merges=[draft(r) for r in job.report["analysis"]["findings"]],
         duplicates=overlap(after, idx),
+        body_review=body_review(after),
         budget=budget(after),
         permissions=new,
         updates=updates(before, after),

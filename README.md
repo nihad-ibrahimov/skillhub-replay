@@ -190,6 +190,7 @@ $python = ".\.venv\Scripts\python.exe"
 ## More ways to use Replay
 
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
+- [Compare instruction text](docs/GUIDE.md#compare-instructions) across skills with different names. Find repeated copies and review similar commands separately in the source build.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).
 
