@@ -1,6 +1,6 @@
 // Static paths only. Never execute expressions or look up host variables.
 import { resolve } from './pathExpr.js'
-import { commands } from './shellPaths.js'
+import { commands, templateArguments } from './shellPaths.js'
 
 function literal(token, env) {
   if (token.length > 256) return null
@@ -216,9 +216,17 @@ export class Flow {
         this.states = expanded
         continue
       }
+      const templates = [...templateArguments(chunk)]
       for (const [env, maybe] of this.states) {
         const target = resolve(chunk, true, env, skill, shell)
-        if (target) yield [target, maybe]
+        if (!target) continue
+        yield [target, maybe]
+        if (target.startsWith('scripts/')) {
+          for (const value of templates) {
+            const path = resolve(value, false, env, skill)
+            if (path) yield [path, maybe]
+          }
+        }
       }
     }
   }

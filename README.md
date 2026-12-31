@@ -4,9 +4,11 @@
 
 [**Add to GitHub Actions**](docs/PULL_REQUESTS.md#use-in-another-repository) · [Try it in your browser](https://nihad-ibrahimov.github.io/skillhub-replay/) · [Download for Windows](#windows-desktop-app)
 
-## New in 2.3.4 · Check the files behind a skill
+## New in 2.3.5 · Catch missing workspace files and template defaults
 
-Your invoice skill still shows up in the library. Will it work on someone else's machine? Suppose its `SKILL.md` contains this command.
+Open a project containing `.gemini/skills` or `.github/skills`. Replay can now trace a path like `.gemini/skills/ci/scripts/ci.mjs` back to the `ci` skill. If a PR deletes that helper, the Action points to the unchanged instruction that calls it.
+
+Replay also checks both inputs on a single command line. Suppose an invoice skill calls a script and chooses a template by language.
 
 ```bash
 python "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"
@@ -16,7 +18,6 @@ python "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"
 | --- | --- |
 | A PR deleted `scripts/export.py` but kept the command | **Fail** · The check points to the instruction that still needs the script. |
 | The package includes `fr.csv` but is missing `en.csv` | **Warn** · The default template is missing even though another language matches. |
-| A reference points to a file in a parent folder | **Shared files** · Inspect the matching path before distributing the skill on its own. |
 
 Replay follows [common variables, conditions and bounded loops](docs/GUIDE.md#dynamic-paths) without executing shell commands. Paths that depend on runtime input stay advisory.
 
@@ -55,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
+      - uses: nihad-ibrahimov/skillhub-replay@38fe7f9cd0d2a98cd26adbb99ba061f922cb7348
 ```
 
 [Read the setup guide](docs/PULL_REQUESTS.md) for local testing, scan limits and required checks. You can also [limit extra copies](docs/PULL_REQUESTS.md#optional-copy-limit) while keeping similar text advisory.
@@ -80,7 +81,7 @@ Starting with an empty library? Choose **Explore sample skills** to open three r
 
 Open **Tools → Context & duplicates** to compare skill instructions. Export a pinned GitHub Actions workflow from **Replay lab → GitHub Actions → Configure workflow**.
 
-[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.3.4/SkillHub-Replay-2.3.4-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.3.4) · [Quick start](#quick-start) · [15-second Library demo](https://nihad-ibrahimov.github.io/skillhub-replay/library/) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
+[**Download for Windows x64**](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.3.5/SkillHub-Replay-2.3.5-Setup.exe) · [Release notes and checksum](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.3.5) · [Quick start](#quick-start) · [15-second Library demo](https://nihad-ibrahimov.github.io/skillhub-replay/library/) · [20-second map demo](https://nihad-ibrahimov.github.io/skillhub-replay/map.html)
 
 ![SkillHub Replay Library explains Accessibility and offers three examples, including a keyboard-only checkout test.](docs/media/library.png)
 
@@ -182,7 +183,7 @@ The browser uses local keyword matching and checks links in the selected `SKILL.
 
 **Windows installer (Windows 10 or 11, x64)**
 
-Download [SkillHub Replay 2.3.4](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.3.4) and compare the output of `Get-FileHash .\SkillHub-Replay-2.3.4-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.3.4/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
+Download [SkillHub Replay 2.3.5](https://github.com/nihad-ibrahimov/skillhub-replay/releases/tag/v2.3.5) and compare the output of `Get-FileHash .\SkillHub-Replay-2.3.5-Setup.exe` in PowerShell with [SHA256.txt](https://github.com/nihad-ibrahimov/skillhub-replay/releases/download/v2.3.5/SHA256.txt). Double-click the installer, select **Install**, then **Finish**. It adds desktop and Start menu shortcuts for your Windows account. Python and the local AI models are included. No administrator access or API key is required.
 
 The installer is unsigned. Windows may show a publisher warning. Only run an installer from a source you trust. To remove the app, find **SkillHub Replay** under **Settings → Apps** and select **Uninstall**.
 

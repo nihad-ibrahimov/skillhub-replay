@@ -4,7 +4,7 @@ import re
 
 from .inventory import Problem
 from .path_expr import resolve
-from .shell_paths import commands
+from .shell_paths import commands, template_arguments
 
 VAR = re.compile(r"\$(?:\{(\w+)\}|(\w+))", re.ASCII)
 LOOP = re.compile(r"^for\s+([A-Za-z_]\w*)\s+in\s+(.+)$", re.ASCII)
@@ -210,7 +210,12 @@ class Flow:
                         expanded.append(({**env, loop[1]: v}, maybe or unknown))
                 self.states = expanded
                 continue
+            templates = tuple(template_arguments(chunk))
             for env, maybe in self.states:
                 target = resolve(chunk, True, env, skill, shell)
                 if target:
                     yield target, maybe
+                    if target.startswith("scripts/"):
+                        for value in templates:
+                            if path := resolve(value, False, env, skill):
+                                yield path, maybe

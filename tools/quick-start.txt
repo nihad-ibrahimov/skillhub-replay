@@ -20,6 +20,8 @@ Source also shows possible matches for paths such as templates/{lang}.csv.
 Replay checks names locally without evaluating your shell commands.
 Missing default means the file used when no value is supplied is absent.
 Another matching language or platform does not clear that warning.
+For project skills, open the folder containing .gemini or .github.
+Replay checks the script and its --template input on the same line.
 Open the full plugin folder to see Shared files under Source. Check that
 those files ship with the skill. Conditional paths depend on runtime input.
 

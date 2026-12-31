@@ -13,6 +13,7 @@ import yaml
 MAX_FILES = 24000
 MAX_BYTES = 256 * 1024**2
 EXCLUDE = {".git", ".hg", ".svn", "node_modules", ".venv", "__pycache__"}
+WORKSPACES = {".gemini", ".github", ".agents", ".claude", ".codex"}
 
 
 class Problem(ValueError):
@@ -159,6 +160,20 @@ def inventory(location, *, source=False, repository=False):
         for path in entries:
             if repository and path.name in EXCLUDE:
                 continue
+            # A project selection includes its skill folders, never the rest of
+            # the hidden client configuration. Keep install-source discovery unchanged.
+            if (
+                top
+                and not repository
+                and not source
+                and path.name in WORKSPACES
+                and path.is_dir()
+                and not linked(path)
+            ):
+                skills = path / "skills"
+                if skills.is_dir() and not linked(skills):
+                    walk(skills, depth + 2)
+                    continue
             if (
                 not repository
                 and group is None

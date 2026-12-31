@@ -20,7 +20,7 @@ export const shells = new Set([
 const root =
   /^(?:<this-skill>|<path-to-skill>|<skill-dir>|<skill-directory>|\{baseDir\}|<skill-root>|\$(?:env:)?(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)|\$\{(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)\}|%(?:SKILL_DIR|SKILL_ROOT|CLAUDE_SKILL_DIR)%)(?=\/|$)/
 const install =
-  /^(?:\$(?:CODEX_HOME|\{CODEX_HOME\})|(?:~\/|\$HOME\/)?\.(?:codex|claude|agents))\/skills\/([\w.-]+)(?=\/|$)/
+  /^(?:\$(?:CODEX_HOME|\{CODEX_HOME\})|(?:~\/|\$HOME\/)?\.(?:codex|claude|agents|gemini|github))\/skills\/([\w.-]+)(?=\/|$)/
 const variable =
   /\$\{([a-zA-Z_]\w{0,63})\}|\$([a-zA-Z_]\w{0,63})\b|%([a-zA-Z_]\w{0,63})%/g
 export const slot = new RegExp(
@@ -75,6 +75,7 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
       !cmd &&
       !assign &&
       arg.length !== raw.length &&
+      !install.test(arg.replace(/^\.\//, '')) &&
       !/^(?:\.\/)?scripts\/|^['\x60"$%<]/.test(raw)
     )
       return
@@ -99,7 +100,8 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
     !cmd &&
     !wrapped &&
     !target.startsWith('scripts/') &&
-    !/[$%<{*]|^\.?(?:codex|claude|agents)\//.test(target)
+    !install.test(target) &&
+    !/[$%<{*]/.test(target)
   )
     return
   if (shell && /^scripts\/(?:example|sample|placeholder)\./i.test(target))

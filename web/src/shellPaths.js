@@ -10,6 +10,27 @@ export const flags =
 const join =
   /^\(?Join-Path\s+(?:-Path\s+)?["']?(\$[\w:]+)["']?\s+(?:-ChildPath\s+)?["']?([\w.\\/$-]+)["']?\)?$/i
 
+// Stop on unsupported quoting. A flag inside a quoted message is just text.
+export function* templateArguments(chunk) {
+  if (
+    chunk.length > 2048 ||
+    !chunk.includes('--template') ||
+    chunk.includes('$(')
+  )
+    return
+  const arg = /(--template=)?(?:"([^"]*)"|'([^']*)'|([^\s"']+))(?=\s|$)\s*/y
+  let pending = false
+  while (arg.lastIndex < chunk.length) {
+    const word = arg.exec(chunk)
+    if (!word || word[0].trimEnd().endsWith('\\') || word[4] === '--') return
+    if (word[1] || pending) {
+      const value = word[2] ?? word[3] ?? word[4]
+      if (value && !(word[3] !== undefined && value.includes('$'))) yield value
+    }
+    pending = word[4] === '--template'
+  }
+}
+
 export function* commands(line) {
   if (line.length > 4096 || line.includes('\x60')) return
   let quote = '',

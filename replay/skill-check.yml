@@ -12,4 +12,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
+      - uses: nihad-ibrahimov/skillhub-replay@38fe7f9cd0d2a98cd26adbb99ba061f922cb7348

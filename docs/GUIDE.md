@@ -10,7 +10,7 @@ Replay compares a local collection of agent skills with a proposed install, upda
 
 ## Try the sample
 
-The 2.3.4 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
+The 2.3.5 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
 
 After installation, open **SkillHub Replay** from the desktop or Start menu. If the library is empty, choose **Explore sample skills** to browse Archive, Brief and Publish. **My skills** takes you back to your local collection.
 
@@ -82,6 +82,10 @@ A skill can appear in the Library even when its installer copied only `SKILL.md`
 Replay checks Markdown links and inline code paths in the body of `SKILL.md`. It looks in `scripts/`, `references/`, `assets/` and `templates/`, plus linked Markdown files at the skill root. For example, `[guide](references/setup.md#start)` and `python scripts/export.py --help` point to two supporting files. It compares exact spelling, suggests case corrections and reports each target once per skill. The CLI returns the number checked and the findings in `resources`.
 
 ### Dynamic paths
+
+Open a project folder to include skills in `.gemini/skills` or `.github/skills`. A path like `.gemini/skills/ci/scripts/ci.mjs` in the `ci` skill is checked against that skill's files. The scanner leaves paths naming a different skill alone.
+
+Replay also checks `--template PATH` and `--template=PATH` on recognized commands that run a bundled script. For example, `python "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"` checks both the script and the English fallback. An alternative language cannot satisfy that fallback. Output options and text quoted inside other arguments are ignored.
 
 Replay recognizes common skill roots such as `$SKILL_DIR`, `${CLAUDE_SKILL_DIR}`, `%SKILL_DIR%` and `$CODEX_HOME/skills/<name>` for the current skill. In a labeled shell block, simple literal assignments apply only inside that block. For a skill named `invoice`, these commands resolve to `templates/en.csv`.
 

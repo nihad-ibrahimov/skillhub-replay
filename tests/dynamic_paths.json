@@ -1,5 +1,102 @@
 [
   {
+    "label": "wrapped documentation examples end before real requirements",
+    "lines": [
+      "- **Examples**: `references/finance.md` for schemas,",
+      "  `references/nda.md` for legal templates,",
+      "  `assets/font.ttf` for typography",
+      "- Adds example files (`scripts/example.cjs`,",
+      "  `references/example.md`) to a new package.",
+      "- Read `references/required.md`.",
+      "  Then load `templates/input.csv`."
+    ],
+    "exact": ["references/required.md", "templates/input.csv"],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "workspace paths only for the current skill",
+    "lines": [
+      "Use `node .gemini/skills/demo/scripts/ci.mjs [branch]`",
+      "Read `.gemini/skills/demo/references/latest_template.md`.",
+      "[Guide](./.gemini/skills/demo/references/guide.md)",
+      "```bash",
+      "DIR=\".gemini/skills/demo\"",
+      "node \"$DIR/scripts/check.js\"",
+      ".github/skills/demo/scripts/run.sh --help",
+      "node .gemini/skills/other/scripts/ci.mjs",
+      "node .gemini/skills/demo/scripts/../../other/bad.mjs",
+      "node .gemini/skills/demo2/scripts/wrong.mjs",
+      "```"
+    ],
+    "exact": [
+      "scripts/ci.mjs",
+      "references/latest_template.md",
+      "references/guide.md",
+      "scripts/check.js",
+      "scripts/run.sh"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "README script and template are separate dependencies",
+    "lines": [
+      "```bash",
+      "python \"$SKILL_DIR/scripts/export.py\" --template \"templates/${LANG:-en}.csv\"",
+      "```"
+    ],
+    "exact": [
+      "scripts/export.py"
+    ],
+    "patterns": {
+      "templates/${LANG:-en}.csv": 1
+    },
+    "files": [
+      "templates/fr.csv"
+    ]
+  },
+  {
+    "label": "quoted template paths, equals syntax and loop bindings",
+    "lines": [
+      "```sh",
+      "for lang in de en; do python scripts/export.py --template=\"templates/$lang.csv\" --out assets/out.png; done",
+      "LANG=fr && uv run python -u scripts/export.py --template templates/${LANG:-en}.csv",
+      "```",
+      "Try `node scripts/x.js --template=\"templates/with spaces.html\"`."
+    ],
+    "exact": [
+      "scripts/export.py",
+      "templates/de.csv",
+      "templates/en.csv",
+      "templates/fr.csv",
+      "scripts/x.js",
+      "templates/with spaces.html"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "no flags in other values, output options, comments or shell substitutions",
+    "lines": [
+      "```sh",
+      "python scripts/x.py --message \"skip --template templates/no.txt\" --output templates/out.txt",
+      "python scripts/x.py -- --template templates/stop.txt",
+      "python scripts/x.py --template \"$(cat templates/no.csv)\"",
+      "python scripts/x.py --template 'templates/${LANG:-en}.csv'",
+      "python scripts/x.py --template templates/../secret.txt",
+      "python scripts/x.py --template .gemini/skills/other/templates/no.csv",
+      "python scripts/x.py # --template templates/no.csv",
+      "echo --template templates/no.csv",
+      "```"
+    ],
+    "exact": [
+      "scripts/x.py"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
     "label":"descending range and scoped file pattern",
     "lines":["```bash","for n in {3..1}; do cat \"assets/page-$n.json\"; done","for path in \"$SKILL_DIR\"/references/*.md; do cat \"$path\"; done","```"],
     "exact":["assets/page-3.json","assets/page-2.json","assets/page-1.json"],

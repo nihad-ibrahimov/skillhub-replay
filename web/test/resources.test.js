@@ -108,6 +108,49 @@ test('bound loop combinations', () => {
     /loop combinations/,
   )
 })
+test('Gemini workspace resources stay local to the skill in a ZIP', async () => {
+  const path = '.gemini/skills/export/'
+  const body = md(
+    'Run `node .gemini/skills/export/scripts/ci.mjs [branch]`.\nRead `.gemini/skills/export/references/preview.md`.',
+  )
+  const files = {
+    [path + 'SKILL.md']: body,
+    '.gemini/skills/other/scripts/ci.mjs': '',
+    '.gemini/skills/other/references/preview.md': '',
+  }
+  const broken = await scan(picked([zip(files)], false))
+  assert.deepEqual(
+    broken.issues.map((i) => [i.title, i.line]),
+    [
+      ['Missing resource', 5],
+      ['Missing resource', 6],
+    ],
+  )
+  files[path + 'scripts/ci.mjs'] = ''
+  files[path + 'references/preview.md'] = ''
+  assert.deepEqual((await scan(picked([zip(files)], false))).issues, [])
+})
+test('README command checks both the script and the template on the same line', async () => {
+  const files = {
+    'export/SKILL.md': md(
+      '```bash\npython "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"\n```',
+    ),
+    'export/templates/fr.csv': '',
+  }
+  const check = async () =>
+    (await scan(picked([zip(files)], false))).issues.map((i) => [
+      i.title,
+      i.line,
+    ])
+  assert.deepEqual(await check(), [
+    ['Missing resource', 6],
+    ['Missing default', 6],
+  ])
+  files['export/scripts/export.py'] = ''
+  assert.deepEqual(await check(), [['Missing default', 6]])
+  files['export/templates/en.csv'] = ''
+  assert.deepEqual(await check(), [])
+})
 test('an alternative does not satisfy a missing default', async () => {
   const body = md('```bash\nL=${1:-en}; cat "$SKILL_DIR/templates/$L.csv"\n```')
   for (const missing of [true, false]) {
