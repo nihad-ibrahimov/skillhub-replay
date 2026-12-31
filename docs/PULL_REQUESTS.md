@@ -27,7 +27,7 @@ The checker also reports [instruction similarity](GUIDE.md#compare-instructions)
 
 **Conditional path** indicates a reference in a branch whose condition depends on runtime input. It remains advisory. Shared candidates appear separately. Removing a previously verified local file still fails the check if an inferred shared copy remains. Explicit parent references within the selected collection are also tracked across revisions.
 
-If a command uses `templates/${LANG:-en}.csv`, Replay also checks `templates/en.csv`. A **Missing default** warning is advisory, even if the file was present before. A matching file for a different language does not clear that warning.
+Since 2.3.5, a command such as `python scripts/export.py --template "templates/${LANG:-en}.csv"` checks both the script and `templates/en.csv`. A **Missing default** warning is advisory, even if the file was present before. A matching file for a different language does not clear that warning.
 
 A resolved path such as `$SKILL_DIR/scripts/check.py` follows the same deletion rule as a literal path. An unresolved template such as `templates/{locale}.csv` with no matching files produces an advisory **Unmatched pattern**. This finding never blocks a merge, even in strict mode.
 
@@ -37,7 +37,7 @@ This repository contains a deliberate conflict between the demo snapshots. It ap
 
 ## Use in another repository
 
-Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/a5ca211219ab1c9e1d60504555a4dcaaafec43f1/action.yml). Review changes before updating the pin.
+Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/38fe7f9cd0d2a98cd26adbb99ba061f922cb7348/action.yml). Review changes before updating the pin.
 
 ```yaml
 name: Review skills
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
+      - uses: nihad-ibrahimov/skillhub-replay@38fe7f9cd0d2a98cd26adbb99ba061f922cb7348
 ```
 
 Use a dedicated job. The action checks out both snapshots into `replay-base` and `replay-merge`, selects Python 3.12 and installs PyYAML. It runs the pinned checker from the action directory. It needs no API key, write permission or comment bot. Keep the normal `pull_request` event. Review changes to workflow files before approving fork runs.
@@ -66,7 +66,7 @@ In SkillHub Replay itself, the checker and benchmark come from the trusted base 
 By default, even an exact match is advisory. To enforce a limit in the workflow above, add `with` under the action step. For example, to set a 20% ceiling, use
 
 ```yaml
-      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
+      - uses: nihad-ibrahimov/skillhub-replay@38fe7f9cd0d2a98cd26adbb99ba061f922cb7348
         with:
           max-duplicate-share: '20'
 ```
