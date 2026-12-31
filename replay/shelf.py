@@ -467,6 +467,15 @@ class Shelf:
         self.para(self.inner, card.summary, 17, pad=(14, 16))
         if pkg.issue:
             self.para(self.inner, shorten(pkg.issue, 90), 13, c.AMBER, pad=(0, 8))
+        if m.resources.get(k) and self.page != 2:
+            count = len(m.resources[k])
+            Button(
+                self.inner,
+                f"Check supporting files ({count})  →",
+                lambda: self.tab(2),
+                kind="tinted",
+                height=34,
+            ).pack(anchor="w", pady=(0, 8))
         tabs = row(self.inner)
         self.tabs = []
         for i, name in enumerate(("Examples", "Works with", "Source")):
@@ -678,6 +687,13 @@ class Shelf:
         self.para(self.inner, "SKILL.md", 16, c.INK, True)
         self.para(self.inner, str(p.path / "SKILL.md"), 14, c.MUTED, pad=(4, 9))
         self.para(self.inner, p.info()["description"] or "No description in the header.")
+        findings = self.model.resources.get(self.key, [])
+        if findings:
+            self.para(self.inner, "Supporting files", 15, c.INK, True, pad=(12, 2))
+            for finding in findings[:10]:
+                self.para(self.inner, finding["message"], 14, c.AMBER, pad=(4, 0))
+            if len(findings) > 10:
+                self.para(self.inner, "Open Workspace → Review to see all findings.", 14)
         self.para(self.inner, self.model.card(self.key).origin, 14, c.DEEP, True, pad=(14, 6))
         self.para(
             self.inner,

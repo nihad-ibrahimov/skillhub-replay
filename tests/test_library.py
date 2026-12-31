@@ -144,6 +144,27 @@ class LibraryDesktop(Fixtures):
         self.assertEqual([], self.errors)
         self.assertFalse(obj.busy)
 
+    def test_resource_warning_opens_source(self):
+        file = self.folder / "accessibility" / "SKILL.md"
+        with file.open("a", encoding="utf8") as out:
+            out.write("\nRead [guide](references/guide.md).")
+        shelf = self.launch([self.folder])
+        warning = next(
+            w
+            for w in shelf.inner.winfo_children()
+            if isinstance(w, tk.Button) and "Check supporting files" in w.cget("text")
+        )
+        warning.invoke()
+        self.wait(shelf)
+        self.assertEqual(shelf.page, 2)
+        self.assertTrue(
+            any(
+                "references/guide.md" in w.cget("text")
+                for w in shelf.inner.winfo_children()
+                if "text" in w.keys()
+            )
+        )
+
     def test_fresh_launch_select_copy_replay_discover_workspace(self):
         sha = inventory(self.folder).hash
         s = self.launch([self.folder])

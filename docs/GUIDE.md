@@ -73,6 +73,14 @@ Each static health score starts at 100. An unresolved optional target costs 5 po
 
 Review the additional dependencies and any scripts. **Apply repair** adds missing folders after confirmation. It cannot replace an existing package. **Undo** previews the latest completed operation, then **Restore** confirms it. The same recovery and stale-file checks apply to repairs.
 
+## Supporting files
+
+A skill can appear in the Library even when its installer copied only `SKILL.md`. Select **Check supporting files** on the skill card to open **Source** and see the missing paths and line numbers. **Workspace → Review** lists the findings across the collection, including proposed updates. Restore missing files from the same trusted package version, or fix the link and scan again. These checks are advisory on desktop. They never download files, run scripts or change the health score.
+
+Replay checks Markdown links and inline code paths in the body of `SKILL.md`. It looks in `scripts/`, `references/`, `assets/` and `templates/`, plus linked Markdown files at the skill root. For example, `[guide](references/setup.md#start)` and `python scripts/export.py --help` point to two supporting files. It compares exact spelling, suggests case corrections and reports each target once per skill. The CLI returns the number checked and the findings in `resources`.
+
+This is a static check. Fenced blocks, external links, dynamic paths and paths outside the package are skipped. Example and output detection is heuristic. A file may still be generated at runtime, excluded from a scan or unavailable in a partial selection. Presence alone does not validate file contents or runtime dependencies.
+
 ## Inspect your collection
 
 1. **My skills** opens the first available local collection in the order Codex, Agents, Claude, Cursor. Or choose **Installed skills** and select the folder containing skill directories.

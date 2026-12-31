@@ -20,8 +20,11 @@ export async function dropped(transfer) {
         if (!list.length) break
         for (const sub of list) await walk(sub, prefix + entry.name + '/')
       }
-    } else if (!prefix || /^skill[.]md$/i.test(entry.name)) {
-      const file = await new Promise((ok, fail) => entry.file(ok, fail))
+    } else {
+      const file =
+        !prefix || /^skill[.]md$/i.test(entry.name)
+          ? await new Promise((ok, fail) => entry.file(ok, fail))
+          : null
       result.push({ file, path: prefix + entry.name, single: !prefix })
     }
   }
@@ -29,13 +32,11 @@ export async function dropped(transfer) {
   return result
 }
 export function picked(files, folder) {
-  return Array.from(files)
-    .filter((f) => !folder || /^skill[.]md$/i.test(f.name))
-    .map((file) => ({
-      file,
-      path: file.webkitRelativePath || file.name,
-      single: !folder,
-    }))
+  return Array.from(files).map((file) => ({
+    file: !folder || /^skill[.]md$/i.test(file.name) ? file : null,
+    path: file.webkitRelativePath || file.name,
+    single: !folder,
+  }))
 }
 export function download(report) {
   const { skills, issues } = report
@@ -48,6 +49,7 @@ export function download(report) {
       links: out,
     })),
     issues,
+    resourceCount: report.resourceCount,
     bodyReview: report.bodyReview,
   }
   const url = URL.createObjectURL(

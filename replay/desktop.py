@@ -537,6 +537,12 @@ class App:
             for v in scores["deductions"]
         ]
         body = ("\n".join(desc) or "No deductions.") + "\n\n" + scores["scope"]
+        files = r["resources"]
+        if files["checked"]:
+            body += (
+                f"\n\nSupporting files · {files['checked']} checked, "
+                f"{len(files['findings'])} to review. These do not affect the score."
+            )
         if r["skipped"]:
             body += f"\n\nExcluded entries ({len(r['skipped'])})\n" + "\n".join(
                 f"{s['path']}   /   {s['reason']}" for s in r["skipped"]
@@ -967,7 +973,12 @@ class App:
                 yield ["Blocked", "Workspace", s, "Stop"], s, True
             for i in r["issues"]:
                 yield (
-                    ["Validation", i["folder"], i["message"], i["level"].title()],
+                    [
+                        i.get("kind", "Validation"),
+                        i["folder"],
+                        i["message"],
+                        i["level"].title(),
+                    ],
                     i["message"],
                     True,
                 )

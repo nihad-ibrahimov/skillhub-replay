@@ -199,6 +199,12 @@ function App() {
             <Privacy />
             <span>
               {data.linkCount} skill {data.linkCount === 1 ? 'link' : 'links'} ·{' '}
+              {data.resourceCount > 0 && (
+                <>
+                  {data.resourceCount} supporting{' '}
+                  {data.resourceCount === 1 ? 'file' : 'files'} ·{' '}
+                </>
+              )}
               {data.issues.length}{' '}
               {data.issues.length === 1 ? 'issue' : 'issues'}
             </span>
@@ -293,7 +299,8 @@ function App() {
                 <p>
                   Open the folder containing your skill directories, or drop it
                   onto the page. You can also select Markdown files or a ZIP.
-                  Only SKILL.md files are read inside folders and ZIPs.
+                  Replay reads SKILL.md contents and checks supporting files by
+                  name only. No scripts are run.
                 </p>
                 <h4>Prompt matching</h4>
                 <p>
@@ -303,10 +310,11 @@ function App() {
                 </p>
                 <h4>Link checks</h4>
                 <p>
-                  Preview removal to see who needs a skill. Only relative
-                  SKILL.md links in the selected files are checked. Nearby
-                  wording like “required” marks a dependency. Choose a folder to
-                  preserve paths. Loose files use their name field as a folder.
+                  Preview removal to see who needs a skill. Nearby wording like
+                  “required” marks a dependency. Choose a folder to preserve
+                  paths. A folder or ZIP also lets Replay check links to guides,
+                  scripts, templates and assets. Loose Markdown files use their
+                  name field as a folder and skip this extra check.
                 </p>
                 <h4>Storage and exports</h4>
                 <p>

@@ -5,13 +5,14 @@ import posixpath
 import re
 import sys
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import unquote
 
 from .conflicts import analyze
 from .engine import LINK, REQUIRED
 from .inventory import Problem, fingerprint, inventory
+from .resources import check_resources
 from .similarity import body_review
 
 # Also recognise Markdown destinations without a leading ./ and URL-encoded spaces.
@@ -23,6 +24,8 @@ OPTIONAL = re.compile(
 )
 LIMIT = 25
 FIX = {
+    "Removed resource": "Restore the file or update the reference in SKILL.md.",
+    "Missing resource": "Check the bundled file path, including its case.",
     "Missing prerequisite": "Restore or update the required link.",
     "Missing reference": "Check the optional link.",
     "Outside collection": "Keep links inside the scanned tree.",
@@ -49,7 +52,7 @@ class Finding:
 
     @property
     def blocking(self):
-        return self.kind not in {"Missing reference", "Possible conflict"}
+        return self.kind not in {"Missing reference", "Possible conflict", "Missing resource"}
 
 
 @dataclass
@@ -62,6 +65,7 @@ class Scan:
     bodies: dict
     identities: dict[str, str]
     required_by: dict[str, set[str]]
+    resources: set[tuple[str, str]]
 
 
 def references(pkg):
@@ -164,6 +168,16 @@ def scan(root, *, ai=False):
     for edge in cyclic_edges(graph):
         findings.append(Finding("Required cycle", *locations[edge]))
 
+    resources = set()
+    for folder, line, target, actual in check_resources(items, 25000 - links):
+        links += 1
+        path = skill_path(folder)
+        dest = posixpath.normpath(posixpath.join(folder, target))
+        if actual == target:
+            resources.add((path, dest))
+        else:
+            findings.append(Finding("Missing resource", path, line, dest))
+
     rules = analyze(items, ai, by_location=True)
     if rules["warning"]:
         raise Problem("Local model unavailable.")
@@ -190,6 +204,7 @@ def scan(root, *, ai=False):
         bodies,
         identities,
         dict(required_by),
+        resources,
     )
 
 
@@ -339,9 +354,16 @@ def similarity_summary(base, head, limit, failed):
 
 
 def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
-    added = list(difference(old.findings, new.findings))
-    fixed = list(difference(new.findings, old.findings))
-    active = new.findings if strict else added
+    # Block a proven regression, never a guess about a newly mentioned path.
+    findings = [
+        replace(f, kind="Removed resource")
+        if f.kind == "Missing resource" and (f.path, f.related) in old.resources
+        else f
+        for f in new.findings
+    ]
+    added = list(difference(old.findings, findings))
+    fixed = list(difference(findings, old.findings))
+    active = findings if strict else added
     rows = sorted(active, key=lambda f: (not f.blocking, f.path, f.line, f.kind))
     failed = over_limit(old.bodies, new.bodies, max_duplicate_share, strict)
     blocked = sum(f.blocking for f in rows) + int(failed)
@@ -355,7 +377,7 @@ def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
         "| --- | ---: | ---: | ---: |",
     ]
     counts, changes, removed = [
-        Counter(f.kind for f in seq) for seq in (new.findings, added, fixed)
+        Counter(f.kind for f in seq) for seq in (findings, added, fixed)
     ]
     for kind in FIX:
         lines.append(

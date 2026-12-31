@@ -1,0 +1,139 @@
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from replay.engine import plan
+from replay.library import Library
+from replay.pr_check import report, scan
+from tests.test_replay import write
+
+
+class ResourceTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "skills"
+        self.head = self.root.with_name("candidate")
+
+    def test_missing_and_misnamed(self):
+        folder = write(
+            self.root,
+            "demo",
+            (
+                "Read [the guide](./references/Local%20Guide.md#top).\n"
+                "Run `python3 scripts/check.py --info` then see `scripts/check.py`.\n"
+                "Use ![icon](assets/icon.png)."
+            ),
+        ).parent
+        (folder / "references").mkdir()
+        (folder / "references/Local Guide.md").touch()
+        (folder / "assets").mkdir()
+        (folder / "assets/Icon.png").touch()
+        result = plan(self.root).report
+        self.assertEqual(result["resources"]["checked"], 3)
+        missing, case = result["resources"]["findings"]
+        self.assertEqual((missing["line"], missing["target"]), (6, "scripts/check.py"))
+        self.assertEqual(case["actual"], "assets/Icon.png")
+        self.assertIn("assets/Icon.png", result["issues"][1]["message"])
+        self.assertFalse(result["blocked"])
+        library = Library([self.root], ai=False)
+        self.assertEqual(len(library.resources["0/demo"]), 2)
+        self.assertEqual(library.resources["0/demo"][0]["target"], "scripts/check.py")
+
+    def test_deletion_and_repair(self):
+        folder = write(self.root, "demo", "Use [format](scripts/format.py)").parent
+        (folder / "scripts").mkdir()
+        script = folder / "scripts/format.py"
+        script.write_bytes(b"raise AssertionError()")
+        shutil.copytree(self.root, self.head)
+        read = Path.read_bytes
+
+        def markdown_only(path):
+            self.assertNotEqual(path, script)
+            return read(path)
+
+        with patch.object(Path, "read_bytes", markdown_only):
+            old = scan(self.root)
+        (self.head / "demo/scripts/format.py").unlink()
+        new = scan(self.head)
+        code, summary, rows = report(old, new)
+        self.assertEqual(code, 1)
+        self.assertIn("demo/scripts/format.py", summary)
+        self.assertEqual(rows[0].kind, "Removed resource")
+        self.assertEqual(report(new, new)[0], 0)
+        self.assertIn("| Missing resource | 0 | 0 | 1 |", report(new, old)[1])
+        write(self.head, "demo", "No helper needed")
+        self.assertEqual(report(old, scan(self.head))[0], 0)
+
+    def test_ambiguous_references_are_advisory(self):
+        self.head.mkdir()
+        write(self.root, "demo", "Use `templates/form.txt`")
+        code, _, rows = report(scan(self.head), scan(self.root))
+        self.assertEqual(code, 0)
+        self.assertEqual(rows[0].kind, "Missing resource")
+
+    def test_wrapped_reference_to_another_skill(self):
+        write(
+            self.root,
+            "demo",
+            "Route to `mobile-store`; its\n  `references/ios.md` covers iOS.\n"
+            "Read our own `references/guide.md`.",
+        )
+        results = plan(self.root).report["resources"]
+        self.assertEqual(results["checked"], 1)
+        self.assertEqual(results["findings"][0]["target"], "references/guide.md")
+
+    def test_ignore_examples_placeholders_and_external_paths(self):
+        write(
+            self.root,
+            "demo",
+            """<!--
+Use [old](scripts/old.py)
+-->
+~~~sh
+python scripts/example.py
+~~~
+[remote](https://example.org/scripts/foo.py)
+[outside](scripts/%2E%2E/private.txt) [peer](../not-ours.md)
+Use `scripts/*.py`, `references/{id}.md` or `assets/<id>.jpg`.
+[image](assets/folder/) and [anchor](#top)
+- **Example**: `scripts/unrelated.py`
+Create `assets/generated.png` from the user's input.
+Copy the output to `references/rendered.png`.
+See the other skill, its `references/doc.md`.
+An analysis skill might need a `references/schema.md` guide.
+""",
+        )
+        self.assertEqual(scan(self.root).findings, [])
+
+    def test_same_file_in_another_package_is_not_a_match(self):
+        write(self.root, "a", "Use [details](references/tips.md).")
+        other = write(self.root, "b").parent / "references"
+        other.mkdir()
+        (other / "tips.md").touch()
+        result = scan(self.root)
+        self.assertEqual(result.findings[0].related, "a/references/tips.md")
+
+    def test_explicit_skill_roots(self):
+        write(
+            self.root,
+            "demo",
+            "Use `<this-skill>/scripts/run.py` and `${CLAUDE_SKILL_DIR}/assets/icon.svg`.",
+        )
+        self.assertEqual(
+            [f.related for f in scan(self.root).findings],
+            ["demo/scripts/run.py", "demo/assets/icon.svg"],
+        )
+
+    def test_update_preview_and_case_only_change(self):
+        body = "Run `scripts/run.sh --help`."
+        for root, name in ((self.root, "run.sh"), (self.head, "RUN.sh")):
+            directory = write(root, "a", body).parent / "scripts"
+            directory.mkdir()
+            (directory / name).touch()
+        preview = plan(self.root, self.head).report
+        self.assertEqual(preview["resources"]["findings"][0]["actual"], "scripts/RUN.sh")
+        self.assertFalse(plan(self.root).report["resources"]["findings"])
+        self.assertEqual(report(scan(self.root), scan(self.head))[0], 1)

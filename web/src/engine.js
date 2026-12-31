@@ -1,4 +1,5 @@
 import { bodyReview } from './similarity.js'
+import { resources } from './resources.js'
 import { parseDocument } from 'yaml'
 import guides from './guides.json' with { type: 'json' }
 
@@ -136,8 +137,10 @@ export function analyze(docs, notes = []) {
   const issue = (id, title, message, line, related) => {
     if (issues.length < 5000) issues.push({ id, title, message, line, related })
   }
-  let linkCount = 0
-  const skills = docs.map(({ text, path, single, samplePrompts }, id) => {
+  let linkCount = 0,
+    resourceCount = 0
+  const skills = docs.map((doc, id) => {
+    const { text, path, single, samplePrompts, index } = doc
     const lines = text.split(/\r\n?|\n/)
     let valid = true
     const [data, offset] = metadata(lines, (...args) => {
@@ -195,9 +198,25 @@ export function analyze(docs, notes = []) {
             ])
     const out = []
     links(lines, offset, (raw, line, required) => {
-      if (++linkCount > 30000)
+      if (++linkCount + resourceCount > 30000)
         throw Error('Too many skill links. Select a smaller folder.')
       out.push({ from: id, raw, line, required, to: null })
+    })
+    let missingFiles = 0
+    resources(lines, offset, path, index, (target, actual, line) => {
+      if (++resourceCount + linkCount > 30000)
+        throw Error('Too many links. Select a smaller folder.')
+      if (target === actual) return
+      missingFiles++
+      issue(
+        id,
+        actual ? 'Resource path case differs' : 'Missing resource',
+        actual
+          ? target + ' — match the spelling on disk: ' + actual + '.'
+          : target +
+              ' — restore this file from the original package or correct the path in SKILL.md.',
+        line,
+      )
     })
     const loc = single ? name + '/SKILL.md' : path
     group(names, key, id)
@@ -212,6 +231,7 @@ export function analyze(docs, notes = []) {
       description,
       summary: known && !samplePrompts ? guide[1] : description,
       prompts,
+      missingFiles,
       out,
       incoming: [],
       loc,
@@ -275,6 +295,7 @@ export function analyze(docs, notes = []) {
     skills,
     issues,
     linkCount,
+    resourceCount,
     notes,
     copies,
     bodyReview: bodyReview(skills),

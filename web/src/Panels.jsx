@@ -237,6 +237,16 @@ export function Workspace({ report, personal, replace, reset }) {
                       'No description available. Check the source file for instructions.'}
                   </p>
                   {personal && <p className="path">{current.path}</p>}
+                  {current.missingFiles > 0 && (
+                    <button
+                      className="violet related"
+                      onClick={() => go(2, current.id, true)}
+                    >
+                      <TriangleAlert />
+                      Check supporting files ({current.missingFiles}){' '}
+                      <ChevronRight />
+                    </button>
+                  )}
                   <h4>Example prompts</h4>
                   {current.prompts.map((p, i) => (
                     <button
@@ -267,7 +277,7 @@ export function Workspace({ report, personal, replace, reset }) {
             </div>
           </div>
         ) : tab === 2 ? (
-          <Issues report={report} open={open} />
+          <Issues report={report} open={open} selected={selected} />
         ) : tab === 4 ? (
           <Compare report={report} open={open} />
         ) : (
@@ -467,20 +477,22 @@ function Compare({ report: { skills, bodyReview: review }, open }) {
     </div>
   )
 }
-function Issues({ report: { issues, skills, copies }, open }) {
+function Issues({ report: { issues, skills, copies }, open, selected }) {
   const [term, filter] = useState('')
-  const list = issues.filter((i) =>
-    [i.title, i.message, skills[i.id]?.name]
-      .join(' ')
-      .toLowerCase()
-      .includes(term.toLowerCase()),
-  )
+  const list = issues
+    .filter((i) =>
+      [i.title, i.message, skills[i.id]?.name]
+        .join(' ')
+        .toLowerCase()
+        .includes(term.toLowerCase()),
+    )
+    .sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
   return (
     <div className="panel">
       <h3>Issues to review</h3>
       <p>
-        Checks cover YAML headers, names, broken skill links and circular
-        requirements. Missing files may be outside this selection.
+        Check headers, skill links, supporting files and circular requirements.
+        Missing files may be outside this selection.
       </p>
       {issues.length > 0 && (
         <div className="search">

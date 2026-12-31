@@ -13,6 +13,7 @@ A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.m
 | Missing prerequisite | `publish/SKILL.md` line 7 still requires `brief` | Fail |
 | Conflicting instructions | One skill requires uploading a report and another forbids it | Fail |
 | Missing optional link | A guide points to a removed example | Warn |
+| Removed supporting file | The skill still calls a previously bundled `scripts/export.py` | Fail |
 | Repeated or similar instructions | Two skills share a template but run different commands | Review only |
 
 The summary separates new, existing and resolved findings. New required cycles also fail the check. Replay reads Markdown without running skills or sending their contents to an AI service.
@@ -193,6 +194,7 @@ $python = ".\.venv\Scripts\python.exe"
 ## More ways to use Replay
 
 - [Scan folders and repair missing links](docs/GUIDE.md#system-health-and-repairs) across local collections, including Codex, Claude and Cursor.
+- [Check supporting files](docs/GUIDE.md#supporting-files) when a skill installs but its scripts, guides or templates are missing.
 - [Compare instruction text](docs/GUIDE.md#compare-instructions) across skills with different names. Find repeated copies and review similar commands separately in the desktop app or browser.
 - [Inspect permissions, duplicates and token estimates](docs/GUIDE.md#local-analysis-tools) or limit a simulation to a custom profile.
 - [Run the CLI](docs/GUIDE.md#python-and-cli) or [connect a read-only MCP client](docs/GUIDE.md#read-only-mcp-integration).

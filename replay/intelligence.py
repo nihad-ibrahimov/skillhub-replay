@@ -241,7 +241,10 @@ def doctor(job):
         tips.append(
             dict(
                 issue=row["folder"] + " · " + row["message"],
-                fix="Review the indicated file against the trusted baseline before accepting the change.",
+                fix=row.get(
+                    "fix",
+                    "Review the indicated file against the trusted baseline before accepting the change.",
+                ),
             )
         )
     for k, p in job.after.items():

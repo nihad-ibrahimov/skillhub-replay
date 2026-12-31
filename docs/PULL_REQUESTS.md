@@ -12,10 +12,14 @@ Suppose `publish/SKILL.md` says `Prerequisite: Read ../brief/SKILL.md` on line 7
 | Cycle of required links, including direct recursion | Fail |
 | Invalid skill header or conflicting explicit instructions | Fail |
 | Missing optional reference | Warn |
+| Previously linked supporting file removed while the same path is still referenced | Fail |
+| Newly referenced supporting file absent or spelled differently | Warn |
 | Possible conflict from optional local AI | Warn |
 | Incomplete scan or unavailable requested model | Fail with exit code 2 |
 
 The overview counts new, existing and resolved findings. Only new problems affect the default status. File annotations and the summary list up to 25 new findings, with blocking ones first. GitHub can limit inline annotations to changed lines. The summary includes paths and line numbers without instruction text. Local output includes remaining findings.
+
+For example, a skill runs `python scripts/export.py`. Removing the script while keeping that instruction fails the check. Updating the instruction and shipping its replacement together clears it. The check matches the exact skill path and referenced filename across snapshots. Moving the entire skill or introducing a new unresolved path produces a warning. See [supporting files](GUIDE.md#supporting-files) for the supported syntax. PR scans index non-Markdown files by name only.
 
 The checker also reports [instruction similarity](GUIDE.md#compare-instructions) separately. It shows the number of distinct texts, the change in extra copies and up to ten pairs to review. New exact copies receive a notice at the top of the file. Moving a file alone does not introduce a copy. Similar pairs are always advisory.
 

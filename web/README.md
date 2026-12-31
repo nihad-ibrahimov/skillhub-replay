@@ -17,7 +17,9 @@ Select **How it works** for a four-step walkthrough. Pause it, replay it or brow
 
 ## Limits
 
-Only relative SKILL.md links in the main skill files are considered. Markdown scanning is heuristic and skips fenced code examples. Up to 1,500 skills, 1 MiB per file, 32 MiB of Markdown, 64 MiB of ZIP archives and 30,000 links. For semantic matching, version comparisons and replay of task suites, use the desktop app.
+Folders and ZIPs also support [supporting file checks](../docs/GUIDE.md#supporting-files). Replay compares names locally without reading script or asset contents. Each archive has its own name index. Loose Markdown selections skip this check. Open **Issues** to find a missing path and jump to its source line.
+
+Markdown scanning is heuristic and skips fenced code examples. Up to 1,500 skills, 1 MiB per file, 32 MiB of Markdown, 64 MiB of ZIP archives and 30,000 links including supporting files. For semantic matching, version comparisons and replay of task suites, use the desktop app.
 
 ## Development
 
