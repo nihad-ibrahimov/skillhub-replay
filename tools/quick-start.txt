@@ -13,6 +13,8 @@ skill card. Source shows the path and line to check. Restore the file
 from a trusted copy or correct the path, then rescan.
 Source also shows possible matches for paths such as templates/{lang}.csv.
 Replay checks names locally without evaluating your shell commands.
+Missing default means the file used when no value is supplied is absent.
+Another matching language or platform does not clear that warning.
 
 Choose Workspace to analyze a collection. Press F1 or choose Quick
 tour to trace a sample conflict. Choose Open sample workspace to

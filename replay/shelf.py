@@ -699,6 +699,8 @@ class Shelf:
                     c.MUTED,
                     pad=(4, 0),
                 )
+                if p["default"] and not p["missing_default"]:
+                    self.para(self.inner, f"Default found · {p['default']}", 14, c.MUTED)
             if len(matches) > 10:
                 self.para(self.inner, f"{len(matches) - 10} more patterns in this skill.", 14)
         if findings:

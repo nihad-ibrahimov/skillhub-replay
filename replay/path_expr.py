@@ -3,10 +3,12 @@
 import re
 from urllib.parse import unquote
 
+from .shell_paths import DEFAULT, FLAGS, RUNNER, WRAPPER, expression
+
 DIRS = {"scripts", "references", "assets", "templates"}
 SHELL = {"sh", "bash", "zsh", "shell", "pwsh", "powershell", "cmd", "bat", "console"}
 ROOT = re.compile(
-    r"^(?:<this-skill>|<path-to-skill>|<skill-dir>|<skill-root>|"
+    r"^(?:<this-skill>|<path-to-skill>|<skill-dir>|<skill-directory>|<skill-root>|\{baseDir\}|"
     r"\$(?:env:)?(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)|"
     r"\$\{(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)\}|%(?:SKILL_DIR|SKILL_ROOT|CLAUDE_SKILL_DIR)%)"
     r"(?=/|$)"
@@ -18,12 +20,11 @@ INSTALL = re.compile(
 IDENT = r"[a-zA-Z_][a-zA-Z_0-9]{0,63}"
 VAR = re.compile(rf"\$\{{({IDENT})\}}|\$({IDENT})\b|%({IDENT})%")
 SLOT = re.compile(
-    r"\{\{\s*[\w-]+\s*\}\}|\$?\{[\w-]+\}|<[\w-]+>|\$[a-zA-Z_]\w*|%[a-zA-Z_]\w*%|\*", re.ASCII
+    DEFAULT.pattern
+    + r"|\{\{\s*[\w-]+\s*\}\}|\$?\{[\w-]+\}|<[\w-]+>|\$(?:[a-zA-Z_]\w*|\d{1,2})|%[a-zA-Z_]\w*%|\*",
+    re.ASCII,
 )
 ASSIGN = re.compile(rf"^(?:export\s+|set\s+)?\$?({IDENT})\s*=\s*(.*)$")
-COMMAND = re.compile(
-    r'^(?:python(?:3(?:\.\d+)?)?|node|bash|sh|pwsh|cat|source|"\$(?:NODE_BIN|PYTHON_BIN)")\s+'
-)
 WORD = re.compile(r"""^(?:"([^"]+)"|'([^']+)'|([^\s"']+))(?=\s|$)""")
 SAFE = re.compile(r"[a-zA-Z0-9._/-]{1,256}")
 
@@ -35,9 +36,17 @@ def resolve(raw, inline, bindings, skill, shell=False):
     raw = raw.strip()
     if shell:
         raw = raw.removeprefix("$ ").strip()
+    if inline and re.match(r"^(?:cd|pushd|popd|Set-Location)\b", raw, re.I):
+        bindings["@external"] = not re.fullmatch(
+            r"""(?:cd|Set-Location)\s+["']?(?:\.|\$(?:SKILL_DIR|CLAUDE_SKILL_DIR|SKILL_ROOT))["']?""",
+            raw,
+            re.I,
+        )
+        return
     assign = ASSIGN.match(raw) if inline else None
     if assign:
         key, raw = assign.groups()
+        previous = bindings.get(key)
         bindings[key] = None
         if re.search(
             r"(?:^|_)(?:out|output|dest|destination|token|secret|password|api_key)(?:_|$)",
@@ -45,10 +54,16 @@ def resolve(raw, inline, bindings, skill, shell=False):
             re.I,
         ):
             return
-    cmd = COMMAND.match(raw) if inline else None
+    wrapper = WRAPPER.match(raw) if inline else None
+    if wrapper:
+        raw = raw[wrapper.end() :]
+    cmd = RUNNER.match(raw) if inline else None
     if cmd:
-        raw = raw[cmd.end() :]
+        raw = FLAGS.sub("", raw[cmd.end() :])
     if inline:
+        if raw.startswith("'") and "$" in raw:
+            return
+        raw = expression(raw)
         raw = re.sub(r'^"(\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}))"(?=/)', r"\1", raw)
         raw = re.sub(r"\{\{\s*([\w-]+)\s*\}\}", r"{{\1}}", raw)
         word = WORD.match(raw)
@@ -71,7 +86,16 @@ def resolve(raw, inline, bindings, skill, shell=False):
         raw.split("#", 1)[0].split("?", 1)[0],
     )
     target = unquote(encoded).replace("\\", "/").removeprefix("./")
-    if shell and not assign and not re.search(r"[$%<{*]|^\.?(?:codex|claude|agents)/", target):
+    if (
+        shell
+        and not assign
+        and not (cmd or wrapper or target.startswith("scripts/"))
+        and not re.search(r"[$%<{*]|^\.?(?:codex|claude|agents)/", target)
+    ):
+        return
+    if shell and re.match(r"scripts/(?:example|sample|placeholder)\.", target, re.I):
+        return
+    if bindings.get("@external") and not (ROOT.match(target) or INSTALL.match(target)):
         return
 
     def expand(m):
@@ -79,6 +103,9 @@ def resolve(raw, inline, bindings, skill, shell=False):
         return bindings.get(name, m[0]) or "?"
 
     target = target.replace("${CODEX_HOME:-$HOME/.codex}/", "$CODEX_HOME/")
+    target = DEFAULT.sub(
+        lambda m: (previous if assign and m[1] == key else bindings.get(m[1])) or m[0], target
+    )
     target = VAR.sub(expand, target)
     if len(target) > 1024:
         return
@@ -89,7 +116,8 @@ def resolve(raw, inline, bindings, skill, shell=False):
             return
         target = ("." + target[install.end() :]).removeprefix("./")
     if assign and (
-        SAFE.fullmatch(target)
+        len(target) <= 256
+        and SAFE.fullmatch(SLOT.sub("x", target))
         and ".." not in target.split("/")
         and not target.startswith("/")
         and not re.search("token|secret|password|api_key", key, re.I)
@@ -106,17 +134,32 @@ def resolve(raw, inline, bindings, skill, shell=False):
     clean = SLOT.sub("x", target)
     if re.search(r'[\x00-\x1f:*?"<>|{}$\[\]%();`\ufffd]', clean):
         return
-    if any(not p or p in {".", ".."} or len(SLOT.findall(p)) > 1 for p in parts):
-        return
+    for part in parts:
+        slots = list(SLOT.finditer(part))
+        if not part or part in {".", ".."} or len(slots) > 2:
+            return
+        if len(slots) == 2 and slots[0].end() == slots[1].start():
+            return
     return target
 
 
 def candidates(target, names):
-    """One non-empty placeholder per segment. No globbing on the filesystem."""
+    """Match bounded, nonempty placeholders against package names only."""
     segments = []
     for part in target.split("/"):
-        slot = SLOT.search(part)
-        segments.append((part[: slot.start()], part[slot.end() :], slot[0]) if slot else part)
+        slots = list(SLOT.finditer(part))
+        if not slots:
+            segments.append(part)
+            continue
+        separator = part[slots[0].end() : slots[-1].start()] if len(slots) > 1 else ""
+        segments.append(
+            (
+                part[: slots[0].start()],
+                part[slots[-1].end() :],
+                separator,
+                [s[0] for s in slots],
+            )
+        )
 
     def match(name):
         parts = name.split("/")
@@ -128,7 +171,7 @@ def candidates(target, names):
                 if spec != part:
                     return False
             else:
-                left, right, key = spec
+                left, right, separator, keys = spec
                 if (
                     len(part) <= len(left) + len(right)
                     or not part.startswith(left)
@@ -136,8 +179,15 @@ def candidates(target, names):
                 ):
                     return False
                 value = part[len(left) : len(part) - len(right)]
-                if key != "*" and values.setdefault(key, value) != value:
-                    return False
+                captures = [value]
+                if separator:
+                    split = value.find(separator, 1)
+                    if split < 0 or split + len(separator) >= len(value):
+                        return False
+                    captures = [value[:split], value[split + len(separator) :]]
+                for key, capture in zip(keys, captures, strict=True):
+                    if key != "*" and values.setdefault(key, capture) != capture:
+                        return False
         return True
 
     return sum(match(name) for name in names)

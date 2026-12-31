@@ -33,6 +33,23 @@ class ResourceTests(unittest.TestCase):
                     case["patterns"],
                 )
 
+    def test_missing_fallback_even_with_an_alternative(self):
+        folder = write(
+            self.root, "demo", '```bash\nL=${1:-en}; cat "$SKILL_DIR/templates/$L.csv"\n```'
+        ).parent
+        (folder / "templates").mkdir()
+        (folder / "templates/fr.csv").touch()
+        shutil.copytree(self.root, self.head)
+        (self.head / "demo/templates/en.csv").touch()
+        info = plan(self.root).report["resources"]
+        self.assertEqual(info["patterns"][0]["matched"], 1)
+        self.assertIn("templates/en.csv", info["findings"][0]["message"])
+        before, after = scan(self.head), scan(self.root)
+        code, _, rows = report(before, after, strict=True)
+        self.assertEqual(code, 0)
+        self.assertEqual([(f.kind, f.line) for f in rows], [("Missing default", 6)])
+        self.assertFalse(plan(self.head).report["resources"]["findings"])
+
     def test_dynamic_regression_vs_unknown_runtime_value(self):
         folder = write(
             self.root,

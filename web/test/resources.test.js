@@ -34,6 +34,23 @@ for (const c of JSON.parse(
     assert.deepEqual(patterns, c.patterns)
   })
 }
+test('an alternative does not satisfy a missing default', async () => {
+  const body = md('```bash\nL=${1:-en}; cat "$SKILL_DIR/templates/$L.csv"\n```')
+  for (const missing of [true, false]) {
+    const files = {
+      'export/SKILL.md': body,
+      'export/templates/fr.csv': '',
+      'other/templates/en.csv': '',
+    }
+    if (!missing) files['export/templates/en.csv'] = ''
+    const r = await scan(picked([zip(files)], false))
+    const p = r.skills[0].patterns[0]
+    assert.equal(p.fallback, 'templates/en.csv')
+    assert.equal(p.missingDefault, missing)
+    assert.equal(r.issues.length, missing ? 1 : 0)
+    if (missing) assert.equal(r.issues[0].title, 'Missing default')
+  }
+})
 test('ZIP patterns stay scoped and identify the source line', async () => {
   const text = md('Read `templates/{lang}.csv`.\nUse `assets/*.svg`.')
   const r = await scan(

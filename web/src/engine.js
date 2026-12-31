@@ -227,11 +227,19 @@ export function analyze(docs, notes = []) {
         )
       },
       name,
-      (target, matched, line) => {
+      (target, matched, line, fallback, missingDefault) => {
         if (++patternCount + resourceCount + linkCount > 30000)
           throw Error('Too many links. Select a smaller folder.')
-        patterns.push({ target, matched, line })
-        if (!matched) {
+        patterns.push({ target, matched, line, fallback, missingDefault })
+        if (missingDefault) {
+          missingFiles++
+          issue(
+            id,
+            'Missing default',
+            fallback + ' — include the default file or change the fallback.',
+            line,
+          )
+        } else if (!matched) {
           missingFiles++
           issue(
             id,

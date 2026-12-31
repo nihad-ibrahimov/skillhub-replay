@@ -1,3 +1,10 @@
+import {
+  defaultExpr,
+  wrapper,
+  runner,
+  flags,
+  expression,
+} from './shellPaths.js'
 // Mirror replay/path_expr.py. Inputs are data, never shell commands.
 export const shells = new Set([
   'sh',
@@ -11,24 +18,36 @@ export const shells = new Set([
   'console',
 ])
 const root =
-  /^(?:<this-skill>|<path-to-skill>|<skill-dir>|<skill-root>|\$(?:env:)?(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)|\$\{(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)\}|%(?:SKILL_DIR|SKILL_ROOT|CLAUDE_SKILL_DIR)%)(?=\/|$)/
+  /^(?:<this-skill>|<path-to-skill>|<skill-dir>|<skill-directory>|\{baseDir\}|<skill-root>|\$(?:env:)?(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)|\$\{(?:CLAUDE_SKILL_DIR|SKILL_DIR|SKILL_ROOT)\}|%(?:SKILL_DIR|SKILL_ROOT|CLAUDE_SKILL_DIR)%)(?=\/|$)/
 const install =
   /^(?:\$(?:CODEX_HOME|\{CODEX_HOME\})|(?:~\/|\$HOME\/)?\.(?:codex|claude|agents))\/skills\/([\w.-]+)(?=\/|$)/
 const variable =
   /\$\{([a-zA-Z_]\w{0,63})\}|\$([a-zA-Z_]\w{0,63})\b|%([a-zA-Z_]\w{0,63})%/g
-export const slot =
-  /\{\{\s*[\w-]+\s*\}\}|\$?\{[\w-]+\}|<[\w-]+>|\$[a-zA-Z_]\w*|%[a-zA-Z_]\w*%|\*/
+export const slot = new RegExp(
+  defaultExpr.source +
+    '|' +
+    /\{\{\s*[\w-]+\s*\}\}|\$?\{[\w-]+\}|<[\w-]+>|\$(?:[a-zA-Z_]\w*|\d{1,2})|%[a-zA-Z_]\w*%|\*/
+      .source,
+)
 const slots = new RegExp(slot.source, 'g')
 const assignment = /^(?:export\s+|set\s+)?\$?([a-zA-Z_]\w{0,63})\s*=\s*(.*)$/
-const command =
-  /^(?:python(?:3(?:\.\d+)?)?|node|bash|sh|pwsh|cat|source|"\$(?:NODE_BIN|PYTHON_BIN)")\s+/
 const word = /^(?:"([^"]+)"|'([^']+)'|([^\s"']+))(?=\s|$)/
 
 export function resolve(raw, inline, bindings, skill, shell = false) {
   if (raw.length > 2048) return
   raw = raw.trim()
   if (shell) raw = raw.replace(/^\$ /, '').trim()
+  if (inline && /^(?:cd|pushd|popd|Set-Location)\b/i.test(raw)) {
+    bindings.set(
+      '@external',
+      !/^(?:cd|Set-Location)\s+["']?(?:\.|\$(?:SKILL_DIR|CLAUDE_SKILL_DIR|SKILL_ROOT))["']?$/i.test(
+        raw,
+      ),
+    )
+    return
+  }
   const assign = inline && raw.match(assignment)
+  const previous = assign && bindings.get(assign[1])
   if (assign) {
     raw = assign[2]
     bindings.set(assign[1], null)
@@ -39,8 +58,12 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
     )
       return
   }
-  const cmd = inline && raw.match(command)
-  if (cmd) raw = raw.slice(cmd[0].length)
+  const wrapped = inline && raw.match(wrapper)
+  if (wrapped) raw = raw.slice(wrapped[0].length)
+  const cmd = inline && raw.match(runner)
+  if (cmd) raw = raw.slice(cmd[0].length).replace(flags, '')
+  if (inline && raw.startsWith("'") && raw.includes('$')) return
+  if (inline) raw = expression(raw)
   if (inline) {
     raw = raw
       .replace(/^"(\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}))"(?=\/)/, '$1')
@@ -70,10 +93,26 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
   } catch {
     return
   }
-  if (shell && !assign && !/[$%<{*]|^\.?(?:codex|claude|agents)\//.test(target))
+  if (
+    shell &&
+    !assign &&
+    !cmd &&
+    !wrapped &&
+    !target.startsWith('scripts/') &&
+    !/[$%<{*]|^\.?(?:codex|claude|agents)\//.test(target)
+  )
+    return
+  if (shell && /^scripts\/(?:example|sample|placeholder)\./i.test(target))
+    return
+  if (bindings.get('@external') && !root.test(target) && !install.test(target))
     return
   target = target
     .replace('${CODEX_HOME:-$HOME/.codex}/', '$CODEX_HOME/')
+    .replace(
+      defaultExpr,
+      (m, name) =>
+        (assign && name === assign[1] ? previous : bindings.get(name)) || m,
+    )
     .replace(variable, (m, a, b, c) => {
       const key = a || b || c
       return bindings.has(key) ? bindings.get(key) || '?' : m
@@ -87,7 +126,8 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
   }
   if (
     assign &&
-    /^[a-zA-Z0-9._/-]{1,256}$/.test(target) &&
+    target.length <= 256 &&
+    /^[a-zA-Z0-9._/-]{1,256}$/.test(target.replace(slots, 'x')) &&
     !target.split('/').includes('..') &&
     !target.startsWith('/') &&
     !/token|secret|password|api_key/i.test(assign[1])
@@ -110,22 +150,28 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
     /[\x00-\x1f:*?"<>|{}$\[\]%();\x60\ufffd]/.test(target.replace(slots, 'x'))
   )
     return
-  if (
-    parts.some(
-      (p) => !p || p === '.' || p === '..' || (p.match(slots)?.length || 0) > 1,
+  for (const part of parts) {
+    const found = [...part.matchAll(slots)]
+    if (!part || part === '.' || part === '..' || found.length > 2) return
+    if (
+      found.length === 2 &&
+      found[0].index + found[0][0].length === found[1].index
     )
-  )
-    return
+      return
+  }
   return target
 }
 
-// One nonempty placeholder per segment, never untrusted regular expressions.
+// At most two separated placeholders per segment. No user-provided regex.
 export function matcher(target) {
   const checks = target.split('/').map((part) => {
-    const m = part.match(slot)
+    const found = [...part.matchAll(slots)],
+      m = found[0],
+      last = found.at(-1)
     if (!m) return (value) => value === part
     const left = part.slice(0, m.index),
-      right = part.slice(m.index + m[0].length)
+      right = part.slice(last.index + last[0].length)
+    const separator = part.slice(m.index + m[0].length, last.index)
     return (value, values) => {
       if (
         value.length <= left.length + right.length ||
@@ -133,10 +179,22 @@ export function matcher(target) {
         !value.endsWith(right)
       )
         return false
-      if (m[0] === '*') return true
       const captured = value.slice(left.length, value.length - right.length)
-      if (!values.has(m[0])) values.set(m[0], captured)
-      return values.get(m[0]) === captured
+      let captures = [captured]
+      if (separator) {
+        const split = captured.indexOf(separator, 1)
+        if (split < 0 || split + separator.length >= captured.length)
+          return false
+        captures = [
+          captured.slice(0, split),
+          captured.slice(split + separator.length),
+        ]
+      }
+      return found.every(([key], i) => {
+        if (key === '*') return true
+        if (!values.has(key)) values.set(key, captures[i])
+        return values.get(key) === captures[i]
+      })
     }
   })
   return (name) => {

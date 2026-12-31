@@ -324,6 +324,11 @@ function App() {
                 </p>
                 <h4>Storage and exports</h4>
                 <p>
+                  Dynamic paths are checked against the file names you selected.
+                  Replay can flag a missing default even when other files match.
+                  Shell commands never run and environment values stay private.
+                </p>
+                <p>
                   This page works in memory. Clear or reload to forget your
                   selection. An exported report includes paths, names, links and
                   issues. Check it before sharing. Source text is displayed as

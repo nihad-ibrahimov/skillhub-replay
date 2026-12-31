@@ -25,6 +25,8 @@ The checker also reports [instruction similarity](GUIDE.md#compare-instructions)
 
 ### Affected skills
 
+If a command uses `templates/${LANG:-en}.csv`, Replay also checks `templates/en.csv`. A **Missing default** warning is advisory, even if the file was present before. A matching file for a different language does not clear that warning.
+
 A resolved path such as `$SKILL_DIR/scripts/check.py` follows the same deletion rule as a literal path. An unresolved template such as `templates/{locale}.csv` with no matching files produces an advisory **Unmatched pattern**. This finding never blocks a merge, even in strict mode.
 
 For each missing or invalid prerequisite the summary counts distinct direct and indirect dependents along required links. In a chain where `announce` requires `publish` and `publish` requires `brief`, deleting `brief` affects one direct and one indirect caller. An optional link to `publish` adds neither. The table shows up to ten affected targets and up to two examples of each kind per target. The counts use the full proposed collection.

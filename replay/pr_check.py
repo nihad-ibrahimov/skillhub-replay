@@ -27,6 +27,7 @@ FIX = {
     "Removed resource": "Restore the file or update the reference in SKILL.md.",
     "Missing resource": "Check the bundled file path, including its case.",
     "Unmatched pattern": "Check the runtime value or include a matching file.",
+    "Missing default": "Include the default file or change the fallback.",
     "Missing prerequisite": "Restore or update the required link.",
     "Missing reference": "Check the optional link.",
     "Outside collection": "Keep links inside the scanned tree.",
@@ -58,6 +59,7 @@ class Finding:
             "Possible conflict",
             "Missing resource",
             "Unmatched pattern",
+            "Missing default",
         }
 
 
@@ -187,7 +189,16 @@ def scan(root, *, ai=False):
 
     for pattern in patterns:
         links += 1
-        if not pattern["matched"]:
+        if pattern["missing_default"]:
+            findings.append(
+                Finding(
+                    "Missing default",
+                    skill_path(pattern["folder"]),
+                    pattern["line"],
+                    pattern["default"],
+                )
+            )
+        elif not pattern["matched"]:
             findings.append(
                 Finding(
                     "Unmatched pattern",

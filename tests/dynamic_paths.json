@@ -1,5 +1,38 @@
 [
   {
+    "label": "package author instructions and cross-skill references",
+    "lines":["- [ ] For mobile skills, `references/start.md` must be present.","Read `references/view.md` in the `mobile` skill.","Read `references/own.md`."],
+    "exact":["references/own.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"external working directories and single quotes",
+    "lines":["```sh","cd ../other && python scripts/elsewhere.py","cat '$SKILL_DIR/references/literal.md'","cat \"$SKILL_DIR/references/local.md\"","cd \"$SKILL_DIR\"; python scripts/local.py","LANG=fr; LANG=${LANG:-en}; cat references/$LANG.md","```"],
+    "exact":["references/local.md","scripts/local.py","references/fr.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"chained commands, continuation and flags",
+    "lines":["```bash","ROOT=\"$SKILL_DIR/references\" && cat \"$ROOT/intro.md\"; uv run --no-project \\","  python -u scripts/list.py | node scripts/check.js # ; cat references/no.md","```","Use `poetry run python -B scripts/find.py && bash scripts/check.sh`."],
+    "exact":["references/intro.md","scripts/list.py","scripts/check.js","scripts/find.py","scripts/check.sh"],
+    "patterns":{},"files":[]
+  },
+  {
+    "label":"platform, architecture, positional fallback and aliases",
+    "lines":["```sh","L=${1:-en}","cat \"$SKILL_DIR/references/$L.md\"","cat \"$SKILL_DIR/templates/$(uname -s)-$(uname -m).txt\"","cat \"$SKILL_DIR/assets/$1.json\"","```"],
+    "exact":[],
+    "patterns":{"references/${1:-en}.md":2,"templates/<os>-<arch>.txt":1,"assets/$1.json":1},
+    "files":["references/en.md","references/fr.md","templates/Linux-arm64.txt","templates/linux.txt","templates/-arm64.txt","assets/sample.json"]
+  },
+  {
+    "label":"PowerShell Join-Path and known defaults",
+    "lines":["```powershell","$cfg = Join-Path -Path $env:SKILL_DIR -ChildPath 'references\\config.md'","Get-Content -Path $cfg","& (Join-Path $SKILL_DIR 'scripts/start.ps1')","```","```bash","LANG=de; cat \"references/${LANG:-en}.md\"","```"],
+    "exact":["references/config.md","scripts/start.ps1","references/de.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"no nested commands or generated examples",
+    "lines":["```sh","x=$(echo x; cat scripts/hidden.md)","cat \"$SKILL_DIR/references/$(run).md\"","echo \"ignore; python scripts/x.py\"","```","Read `references/other.md` in the `other` skill.","See [`scripts/a.py`](../../scripts/a.py).","## Output structure","[index](index.md)","## Usage","See [real]({baseDir}/references/real.md)."],
+    "exact":["references/real.md"],"patterns":{},"files":[]
+  },
+  {
     "label": "quoted variable prefix and named placeholders",
     "lines": [
       "Run `node \"$SKILL_DIR\"/scripts/run.js`.",
@@ -124,6 +157,7 @@
     ],
     "patterns": {
       "assets/${color}/icon.svg": 1,
+      "references/${LANG:-en}.md": 0,
       "scripts/${N}.sh": 0
     },
     "files": [

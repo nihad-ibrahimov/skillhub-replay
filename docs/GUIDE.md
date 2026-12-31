@@ -89,9 +89,15 @@ LANG=en
 cat "$ROOT/templates/$LANG.csv"
 ```
 
-If the language is unknown, `templates/$LANG.csv` is a pattern. Open **Source** on desktop or **Dynamic paths** in the browser for the number of possible matches. A pattern without a match gets a review note. One placeholder per path segment is supported, including `{lang}`, `{{lang}}`, `<lang>` and `*`. A placeholder matches one nonempty part of a filename or folder name. The CLI lists these checks separately in `resources.patterns`.
+If the language is unknown, `templates/$LANG.csv` is a pattern. Open **Source** on desktop or **Dynamic paths** in the browser for the number of possible matches. The CLI lists these checks separately in `resources.patterns`. Each path segment accepts up to two nonempty placeholders separated by literal text. For example, `templates/{lang}-{region}.csv` matches `templates/en-US.csv`.
 
-This is a static check. Replay reads no environment values and executes no commands. Complex shell expressions, unrecognized code fences and paths outside the package are skipped. Example and generated file detection is heuristic. A match cannot guarantee that a particular runtime value will work.
+```bash
+LANGUAGE=${1:-en} && cat "$SKILL_DIR/templates/$LANGUAGE.csv"
+```
+
+Here, the first command argument selects a language. Even when `fr.csv` is present, Replay will flag a missing `en.csv` because the command uses English by default. It checks the fallback when all remaining parts of the path are known.
+
+Replay recognizes selected shell pipelines, chained commands, backslash continuations, `uv run` and PowerShell `Join-Path`. It treats `$(uname -s)` and `$(uname -m)` as placeholders for OS and architecture. It reads no environment values and executes no commands. Arbitrary command substitutions, loops, conditionals and paths outside the package cannot be reliably resolved. Example and generated file detection is heuristic. A match cannot guarantee that a particular runtime value will work.
 
 ## Inspect your collection
 

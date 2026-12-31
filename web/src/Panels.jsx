@@ -257,6 +257,13 @@ export function Workspace({ report, personal, replace, reset }) {
                           {p.target} · {p.matched} possible{' '}
                           {p.matched === 1 ? 'match' : 'matches'} (line {p.line}
                           )
+                          {p.fallback && (
+                            <>
+                              <br />
+                              Default · {p.fallback} (
+                              {p.missingDefault ? 'missing' : 'found'})
+                            </>
+                          )}
                         </p>
                       ))}
                       {current.patterns.length > 10 && (
