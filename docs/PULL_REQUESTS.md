@@ -25,6 +25,8 @@ The checker also reports [instruction similarity](GUIDE.md#compare-instructions)
 
 ### Affected skills
 
+**Conditional path** indicates a reference in a branch whose condition depends on runtime input. It remains advisory. Shared candidates appear separately. Removing a previously verified local file still fails the check if an inferred shared copy remains. Explicit parent references within the selected collection are also tracked across revisions.
+
 If a command uses `templates/${LANG:-en}.csv`, Replay also checks `templates/en.csv`. A **Missing default** warning is advisory, even if the file was present before. A matching file for a different language does not clear that warning.
 
 A resolved path such as `$SKILL_DIR/scripts/check.py` follows the same deletion rule as a literal path. An unresolved template such as `templates/{locale}.csv` with no matching files produces an advisory **Unmatched pattern**. This finding never blocks a merge, even in strict mode.

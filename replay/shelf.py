@@ -688,6 +688,23 @@ class Shelf:
         self.para(self.inner, str(p.path / "SKILL.md"), 14, c.MUTED, pad=(4, 9))
         self.para(self.inner, p.info()["description"] or "No description in the header.")
         findings = self.model.resources.get(self.key, [])
+        shared = self.model.shared.get(self.key, [])
+        if shared:
+            self.para(self.inner, "Shared files", 15, c.INK, True, pad=(12, 2))
+            self.para(
+                self.inner,
+                "Found outside this skill. Check the packaged copy before moving it.",
+                14,
+                c.MUTED,
+            )
+            for match in shared[:10]:
+                self.para(
+                    self.inner,
+                    f"{match['path']} · line {match['line']}",
+                    14,
+                    c.MUTED,
+                    pad=(4, 0),
+                )
         matches = [p for p in self.model.patterns.get(self.key, []) if p["matched"]]
         if matches:
             self.para(self.inner, "Dynamic paths", 15, c.INK, True, pad=(12, 2))

@@ -4,7 +4,7 @@ import json
 import re
 import stat
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 
@@ -99,6 +99,7 @@ class Package:
     hash: str
     # PR scans index the names of supporting files without reading their contents.
     unread_files: frozenset[str] = frozenset()
+    shared: dict = field(default_factory=dict, repr=False, compare=False)
 
     def info(self):
         return dict(
@@ -129,6 +130,7 @@ def inventory(location, *, source=False, repository=False):
         raise Problem("Choose an existing, non-linked directory.")
     root = root.resolve()
     found, skips, blocked = {}, [], set()
+    unowned = set()
     visited, size = 0, 0
 
     def skip(path, reason, owner=None):
@@ -190,6 +192,8 @@ def inventory(location, *, source=False, repository=False):
             elif group is None:
                 if path_key(path.name) == "skill.md":
                     skip(path, "Use exact spelling SKILL.md")
+                elif not source and stat.S_ISREG(path.stat().st_mode):
+                    unowned.add(path.relative_to(root).as_posix())
             elif repository and path.suffix.lower() != ".md":
                 if stat.S_ISREG(path.stat().st_mode):
                     group[4].add(path.relative_to(group[1]).as_posix())
@@ -236,6 +240,12 @@ def inventory(location, *, source=False, repository=False):
             )
 
     walk(root)
+    if unowned:
+        from .shared_files import shared_index
+
+        index = shared_index(unowned)
+        for package in found.values():
+            package.shared = index
     return Catalog(root, found, skips, blocked)
 
 

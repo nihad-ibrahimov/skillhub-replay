@@ -1,5 +1,139 @@
 [
   {
+    "label":"descending range and scoped file pattern",
+    "lines":["```bash","for n in {3..1}; do cat \"assets/page-$n.json\"; done","for path in \"$SKILL_DIR\"/references/*.md; do cat \"$path\"; done","```"],
+    "exact":["assets/page-3.json","assets/page-2.json","assets/page-1.json"],
+    "patterns":{"references/*.md":2},"files":["references/a.md","references/b.md","references/archive/c.md"]
+  },
+  {
+    "label": "branch selection and loop variables",
+    "lines": [
+      "```bash",
+      "for lang in en de fr; do",
+      "if [[ \"$lang\" = en || \"$lang\" = fr ]]; then",
+      "cat \"references/$lang.md\"",
+      "elif [ \"$lang\" = de ]; then cat templates/de.csv",
+      "else cat scripts/impossible.py",
+      "fi",
+      "done",
+      "```"
+    ],
+    "exact": [
+      "references/en.md",
+      "references/fr.md",
+      "templates/de.csv"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "nested iteration and compound tests",
+    "lines": [
+      "```bash",
+      "MODE=full",
+      "for lang in en fr; do",
+      "  for region in US CA; do",
+      "    if [ \"$MODE\" = full ] && [ \"$region\" != US ]; then",
+      "      cat \"templates/${lang}-${region}.csv\"",
+      "    fi",
+      "  done",
+      "done",
+      "```"
+    ],
+    "exact": [
+      "templates/en-CA.csv",
+      "templates/fr-CA.csv"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "unknown guard and literal false loops",
+    "lines": [
+      "```bash",
+      "if [ \"$SYSTEM\" = win ]; then",
+      "cat references/win.md",
+      "else cat references/unix.md",
+      "fi",
+      "while false; do cat references/never.md; done",
+      "until true; do cat references/never2.md; done",
+      "while read x; do cat \"references/$x.txt\"; done",
+      "for part in \"$@\"; do cat \"assets/$part.svg\"; done",
+      "```"
+    ],
+    "exact": [
+      "references/win.md",
+      "references/unix.md"
+    ],
+    "patterns": {
+      "references/$x.txt": 1,
+      "assets/<part>.svg": 1
+    },
+    "files": [
+      "references/help.txt",
+      "assets/file.svg"
+    ]
+  },
+  {
+    "label": "case selection",
+    "lines": [
+      "```bash",
+      "OS=linux",
+      "case \"$OS\" in",
+      "darwin) cat references/mac.md ;;",
+      "linux|unix) cat references/posix.md ;;",
+      "*) cat references/other.md ;;",
+      "esac",
+      "cat scripts/last.sh",
+      "```"
+    ],
+    "exact": [
+      "references/posix.md",
+      "scripts/last.sh"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "joined states",
+    "lines": [
+      "```bash",
+      "lang=it",
+      "if [ \"$ENVIRONMENT\" = prod ]; then lang=fr; else lang=en; fi",
+      "cat \"references/$lang.md\"",
+      "if [ 3 -eq 3 ]; then locale=de; else locale=fr; fi",
+      "cat \"templates/$locale.csv\"",
+      "```"
+    ],
+    "exact": [
+      "templates/de.csv"
+    ],
+    "patterns": {
+      "references/<lang>.md": 2
+    },
+    "files": [
+      "references/en.md",
+      "references/fr.md"
+    ]
+  },
+  {
+    "label": "guarded nested condition",
+    "lines": [
+      "```bash",
+      "lang=fr",
+      "if [ \"$lang\" = fr ]; then",
+      "if [ -n \"$lang\" ]; then cat references/fr.md; fi",
+      "else cat references/no.md",
+      "fi",
+      "```"
+    ],
+    "exact": [
+      "references/fr.md"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
     "label": "package author instructions and cross-skill references",
     "lines":["- [ ] For mobile skills, `references/start.md` must be present.","Read `references/view.md` in the `mobile` skill.","Read `references/own.md`."],
     "exact":["references/own.md"],"patterns":{},"files":[]

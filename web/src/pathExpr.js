@@ -133,7 +133,12 @@ export function resolve(raw, inline, bindings, skill, shell = false) {
     !/token|secret|password|api_key/i.test(assign[1])
   )
     bindings.set(assign[1], target)
-  const parts = target.split('/'),
+  const local = target.replace(
+    /^(?:\.\.\/)+(?:_?(?:common|shared)\/(?:[\w.-]+\/)?)?(?=(?:scripts|references|templates|assets)\/)/,
+    '',
+  )
+  if (local !== target && slot.test(target)) return
+  const parts = local.split('/'),
     file = parts.at(-1)
   if (
     parts.length === 1

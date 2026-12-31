@@ -6,10 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from replay.engine import plan
+from replay.inventory import Problem, inventory
 from replay.library import Library
 from replay.path_expr import SLOT, candidates
 from replay.pr_check import report, scan
-from replay.resources import destinations
+from replay.resources import destinations, resource_report
 from tests.test_replay import write
 
 
@@ -32,6 +33,87 @@ class ResourceTests(unittest.TestCase):
                     {t: candidates(t, case["files"]) for t in paths if SLOT.search(t)},
                     case["patterns"],
                 )
+
+    def test_scoped_shared_files(self):
+        write(self.root, "review/legacy/demo", "Read `references/help.md`.", name="demo")
+        shared = self.root / "review/_common/docs/references/help.md"
+        shared.parent.mkdir(parents=True)
+        shared.touch()
+        user = Library([self.root], ai=False)
+        self.assertEqual(
+            user.shared["0/review/legacy/demo"][0]["path"],
+            "review/_common/docs/references/help.md",
+        )
+        self.assertFalse(user.resources)
+        self.assertFalse(resource_report(inventory(self.root, source=True).items)["shared"])
+        sibling = write(self.root, "review/other", name="other").parent / "references"
+        sibling.mkdir()
+        (sibling / "help.md").touch()
+        self.assertEqual(len(plan(self.root).report["resources"]["shared"]), 1)
+        second = self.root / "review/_common/more/references/help.md"
+        second.parent.mkdir(parents=True)
+        second.touch()
+        self.assertEqual(len(scan(self.root).findings), 1)
+        shared.unlink()
+        second.unlink()
+        self.assertEqual(len(scan(self.root).findings), 1)
+
+    def test_shared_candidate_cannot_conceal_removal(self):
+        local = write(
+            self.root, "plugins/docs/skills/demo", "Run `uv run scripts/test.py`.", name="demo"
+        ).parent
+        for d in (local, self.root / "plugins/docs"):
+            (d / "scripts").mkdir()
+            (d / "scripts/test.py").touch()
+        shutil.copytree(self.root, self.head)
+        (self.head / "plugins/docs/skills/demo/scripts/test.py").unlink()
+        code, summary, rows = report(scan(self.root), scan(self.head))
+        self.assertEqual(code, 1)
+        self.assertEqual(rows[0].kind, "Removed resource")
+        self.assertIn("plugins/docs/scripts/test.py", summary)
+
+    def test_explicit_parent_deletion(self):
+        write(
+            self.root,
+            "plugins/docs/skills/demo",
+            "[helper](../../scripts/export.py)",
+            name="demo",
+        )
+        script = self.root / "plugins/docs/scripts/export.py"
+        script.parent.mkdir()
+        script.touch()
+        old = scan(self.root)
+        self.assertEqual(old.shared[0]["path"], "plugins/docs/scripts/export.py")
+        script.unlink()
+        self.assertEqual(report(old, scan(self.root))[0], 1)
+
+    def test_unknown_branch_is_advisory_but_known_loop_blocks(self):
+        folder = write(
+            self.root,
+            "demo",
+            '```bash\nif [ "$MODE" = prod ]; then cat references/extra.md; fi\nfor l in en fr; do cat "references/$l.md"; done\n```',
+        ).parent
+        files = folder / "references"
+        files.mkdir()
+        for lang in ("extra", "en", "fr"):
+            (files / (lang + ".md")).touch()
+        base = scan(self.root)
+        (files / "extra.md").unlink()
+        code, _, rows = report(base, scan(self.root), strict=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(rows[0].kind, "Conditional path")
+        (files / "fr.md").unlink()
+        self.assertEqual(report(base, scan(self.root))[0], 1)
+
+    def test_loop_limit(self):
+        values = " ".join(str(i) for i in range(9))
+        write(
+            self.root,
+            "demo",
+            f"```sh\nfor i in {values}; do\nfor j in {values}; do\ncat references/$i-$j.txt\ndone\ndone\n```",
+        )
+        with self.assertRaisesRegex(Problem, "loop combinations"):
+            scan(self.root)
 
     def test_missing_fallback_even_with_an_alternative(self):
         folder = write(

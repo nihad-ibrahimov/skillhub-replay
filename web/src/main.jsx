@@ -205,6 +205,7 @@ function App() {
                   {data.resourceCount === 1 ? 'file' : 'files'} ·{' '}
                 </>
               )}
+              {data.sharedCount > 0 && <>{data.sharedCount} shared · </>}
               {data.patternCount > 0 && (
                 <>
                   {data.patternCount}{' '}

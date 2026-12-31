@@ -247,6 +247,22 @@ export function Workspace({ report, personal, replace, reset }) {
                       <ChevronRight />
                     </button>
                   )}
+                  {current.sharedFiles?.length > 0 && (
+                    <details>
+                      <summary>
+                        Shared files ({current.sharedFiles.length})
+                      </summary>
+                      <p>
+                        Found outside this skill. Check the packaged copy before
+                        moving it.
+                      </p>
+                      {current.sharedFiles.slice(0, 10).map((f) => (
+                        <p className="path" key={f.target}>
+                          {f.path} · line {f.line}
+                        </p>
+                      ))}
+                    </details>
+                  )}
                   {current.patterns?.length > 0 && (
                     <details>
                       <summary>

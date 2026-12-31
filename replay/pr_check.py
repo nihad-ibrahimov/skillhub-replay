@@ -24,6 +24,7 @@ OPTIONAL = re.compile(
 )
 LIMIT = 25
 FIX = {
+    "Conditional path": "Check whether this branch runs in your environment.",
     "Removed resource": "Restore the file or update the reference in SKILL.md.",
     "Missing resource": "Check the bundled file path, including its case.",
     "Unmatched pattern": "Check the runtime value or include a matching file.",
@@ -60,6 +61,7 @@ class Finding:
             "Missing resource",
             "Unmatched pattern",
             "Missing default",
+            "Conditional path",
         }
 
 
@@ -74,6 +76,7 @@ class Scan:
     identities: dict[str, str]
     required_by: dict[str, set[str]]
     resources: set[tuple[str, str]]
+    shared: list
 
 
 def references(pkg):
@@ -178,15 +181,27 @@ def scan(root, *, ai=False):
 
     resources = set()
     patterns = []
-    for folder, line, target, actual in check_resources(items, 25000 - links, patterns):
+    shared = []
+    conditional = set()
+    for folder, line, target, actual in check_resources(
+        items, 25000 - links, patterns, shared, conditional
+    ):
         links += 1
         path = skill_path(folder)
         dest = posixpath.normpath(posixpath.join(folder, target))
-        if actual == target:
+        if (folder, target) in conditional:
+            if actual != target:
+                findings.append(Finding("Conditional path", path, line, dest))
+        elif actual == target:
             resources.add((path, dest))
         else:
             findings.append(Finding("Missing resource", path, line, dest))
 
+    links += len(shared)
+    for entry in shared:
+        entry["conditional"] = (entry["folder"], entry["target"]) in conditional
+        if entry["target"].startswith("../") and not entry["conditional"]:
+            resources.add((skill_path(entry["folder"]), entry["path"]))
     for pattern in patterns:
         links += 1
         if pattern["missing_default"]:
@@ -235,6 +250,7 @@ def scan(root, *, ai=False):
         identities,
         dict(required_by),
         resources,
+        shared,
     )
 
 
@@ -391,6 +407,15 @@ def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
         else f
         for f in new.findings
     ]
+    for entry in new.shared:
+        path = skill_path(entry["folder"])
+        dest = posixpath.normpath(posixpath.join(entry["folder"], entry["target"]))
+        if (
+            not entry["conditional"]
+            and not entry["target"].startswith("../")
+            and (path, dest) in old.resources
+        ):
+            findings.append(Finding("Removed resource", path, entry["line"], dest))
     added = list(difference(old.findings, findings))
     fixed = list(difference(findings, old.findings))
     active = findings if strict else added
@@ -414,6 +439,15 @@ def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
             f"| {kind} | {changes[kind]} | {counts[kind] - changes[kind]} | {removed[kind]} |"
         )
     lines.append("")
+    if new.shared:
+        lines.append(
+            f"**{len(new.shared)} shared file candidates** · Check that packaging includes these files."
+        )
+        for entry in new.shared[:10]:
+            lines.append(
+                f"- {location(skill_path(entry['folder']), entry['line'])} → {location(entry['path'], 0)}"
+            )
+        lines.append("")
     if not new.count:
         lines.append(
             f"No SKILL.md files found in the proposed tree. Base contained {old.count}."

@@ -2,9 +2,11 @@
 
 import re
 
+from .flow import Flow
 from .inventory import Problem, path_key
 from .path_expr import SHELL, SLOT, candidates, resolve
-from .shell_paths import commands, fallback
+from .shared_files import inside, shared_match
+from .shell_paths import fallback
 
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 TOKEN = re.compile(r"\]\(\s*(?:<([^>\n]+)>|([^\s()]+))(?=[\s)])|`([^`\n]+)`")
@@ -33,14 +35,29 @@ GENERATED = re.compile(
 )
 
 
-def destinations(text, start, skill=""):
+def destinations(text, start, skill="", uncertain=None, include_parents=False):
+    uncertain = set() if uncertain is None else uncertain
+    paths = {}
+    for n, target, maybe in _destinations(text, start, skill):
+        if target.startswith("../") and not include_parents:
+            continue
+        if target not in paths or (target in uncertain and not maybe):
+            paths[target] = n
+            if maybe:
+                uncertain.add(target)
+            else:
+                uncertain.discard(target)
+    for target, n in paths.items():
+        yield n, target
+
+
+def _destinations(text, start, skill):
     shell = False
-    bindings = {}
+    flow = Flow()
     fence = ""
     comment = False
     example_block = False
     example_next = False
-    seen = set()
     generated = set()
     section = 0
     example_table = False
@@ -61,18 +78,12 @@ def destinations(text, start, skill=""):
                     pending = line[:-1] + " "
                     continue
                 pending = ""
-                for command in commands(line):
-                    target = resolve(command, True, bindings, skill, shell=True)
-                    if (
-                        target
-                        and target not in seen
-                        and (
-                            not SLOT.search(target)
-                            or target.rpartition("/")[0] + "/" not in generated
-                        )
+                for target, maybe in flow.feed(line, skill):
+                    if target and (
+                        not SLOT.search(target)
+                        or target.rpartition("/")[0] + "/" not in generated
                     ):
-                        seen.add(target)
-                        yield first, target
+                        yield first, target, maybe
             continue
         if comment:
             if "-->" not in line:
@@ -81,7 +92,7 @@ def destinations(text, start, skill=""):
             comment = False
         if marker:
             fence = marker[1]
-            bindings = {}
+            flow = Flow()
             pending = ""
             shell = (
                 not section
@@ -126,25 +137,37 @@ def destinations(text, start, skill=""):
                 if described or (peer and peer[1] != skill) or tail.startswith("]("):
                     continue
                 prefix = line[max(0, match.start() - 140) : match.start()]
+                owner = re.match(
+                    r"^\s+(?:of (?:the )?|\()([\w-]+) skill\b", tail, re.I
+                ) or re.search(r"\b([\w-]+) skill['’]s\s+$", prefix, re.I)
+                if owner and owner[1].lower() not in {
+                    skill.lower() if isinstance(skill, str) else "",
+                    "this",
+                    "the",
+                    "current",
+                }:
+                    continue
                 if example_block or after_example or OUTPUT.search(prefix):
                     continue
                 prior = lines[n - 2][-140:] if n > start + 1 else ""
                 if OTHER_OWNER.search(prior + " " + prefix):
                     continue
-            inline_bindings = {}
-            for chunk in commands(raw) if match[3] else [raw]:
-                target = resolve(chunk, bool(match[3]), inline_bindings, skill)
-                if not target or target in seen:
+            results = (
+                Flow().feed(raw, skill, False)
+                if match[3]
+                else [(resolve(raw, False, {}, skill), False)]
+            )
+            for target, maybe in results:
+                if not target:
                     continue
                 if SLOT.search(target) and (
                     alternatives or target.rpartition("/")[0] + "/" in generated
                 ):
                     continue
-                seen.add(target)
-                yield n, target
+                yield n, target, maybe
 
 
-def check_resources(items, limit=25000, patterns=None):
+def check_resources(items, limit=25000, patterns=None, shared=None, conditional=None):
     """Return one result per distinct local target in each entry point."""
     count = 0
     budget = 2000000
@@ -153,11 +176,16 @@ def check_resources(items, limit=25000, patterns=None):
         folded = {}
         for name in sorted(names):
             folded.setdefault(path_key(name), []).append(name)
+        uncertain = set()
         for line, target in destinations(
             pkg.docs.get("SKILL.md", ""),
             pkg.start,
             pkg.meta.get("name") or folder.split("/")[-1],
+            uncertain,
+            include_parents=True,
         ):
+            if conditional is not None and target in uncertain:
+                conditional.add((folder, target))
             count += 1
             if count > limit:
                 raise Problem(
@@ -184,14 +212,27 @@ def check_resources(items, limit=25000, patterns=None):
                 continue
             matches = folded.get(path_key(target), [])
             actual = target if target in names else matches[0] if len(matches) == 1 else None
-            yield folder, line, target, actual
+            if (
+                not actual
+                and not matches
+                and (path := shared_match(pkg.folder, target, pkg.shared))
+            ):
+                if shared is not None:
+                    shared.append(dict(folder=folder, line=line, target=target, path=path))
+                continue
+            if not target.startswith("../") or inside(pkg.folder, target):
+                yield folder, line, target, actual
 
 
 def resource_report(items):
     checked = 0
     findings = []
     patterns = []
-    for folder, line, target, actual in check_resources(items, patterns=patterns):
+    shared = []
+    conditional = set()
+    for folder, line, target, actual in check_resources(
+        items, patterns=patterns, shared=shared, conditional=conditional
+    ):
         checked += 1
         if actual == target:
             continue
@@ -201,6 +242,9 @@ def resource_report(items):
             else "Restore it from the original package or correct the path in SKILL.md."
         )
         reason = "Path case differs" if actual else "Missing resource"
+        if (folder, target) in conditional:
+            reason = "Conditional path"
+            fix = "Check whether this branch runs in your environment."
         message = f"{reason}: {target} (SKILL.md:{line}). {fix}"
         findings.append(
             dict(
@@ -225,4 +269,4 @@ def resource_report(items):
         findings.append(
             dict(**p, actual=None, level="review", message=message, fix=fix, kind="Resource")
         )
-    return dict(checked=checked, patterns=patterns, findings=findings)
+    return dict(checked=checked, patterns=patterns, findings=findings, shared=shared)

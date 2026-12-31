@@ -206,16 +206,30 @@ export function analyze(docs, notes = []) {
     })
     let missingFiles = 0
     const patterns = []
+    const sharedFiles = []
     resources(
       lines,
       offset,
       path,
       index,
-      (target, actual, line) => {
+      (target, actual, line, shared, maybe) => {
         if (++resourceCount + linkCount + patternCount > 30000)
           throw Error('Too many links. Select a smaller folder.')
         if (target === actual) return
+        if (shared) {
+          sharedFiles.push({ target, path: shared, line })
+          return
+        }
         missingFiles++
+        if (maybe) {
+          issue(
+            id,
+            'Conditional path',
+            target + ' — check whether this branch runs in your environment.',
+            line,
+          )
+          return
+        }
         issue(
           id,
           actual ? 'Resource path case differs' : 'Missing resource',
@@ -266,6 +280,7 @@ export function analyze(docs, notes = []) {
       prompts,
       missingFiles,
       patterns,
+      sharedFiles,
       out,
       incoming: [],
       loc,
@@ -325,11 +340,13 @@ export function analyze(docs, notes = []) {
   cycles(skills, issue)
   for (const note of notes) issue(null, 'Skipped file', note)
   if (issues.length === 5000) issueLimit(issues)
+  const sharedCount = skills.reduce((n, s) => n + s.sharedFiles.length, 0)
   return {
     skills,
     issues,
     linkCount,
-    resourceCount,
+    sharedCount,
+    resourceCount: resourceCount - sharedCount,
     patternCount,
     notes,
     copies,

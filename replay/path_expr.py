@@ -123,7 +123,17 @@ def resolve(raw, inline, bindings, skill, shell=False):
         and not re.search("token|secret|password|api_key", key, re.I)
     ):
         bindings[key] = target
-    parts = target.split("/")
+    local = re.sub(
+        r"^(?:\.\./)+(?:_?(?:common|shared)/(?:[\w.-]+/)?)?(?=(?:scripts|references|templates|assets)/)",
+        "",
+        target,
+    )
+    if local != target and (
+        SLOT.search(target)
+        or any(p in {".", ".."} for p in target.split("/")[target.count("../") :])
+    ):
+        return
+    parts = local.split("/")
     if len(parts) == 1:
         if inline or not target.lower().endswith(".md"):
             return

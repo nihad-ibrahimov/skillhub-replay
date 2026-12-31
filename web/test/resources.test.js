@@ -34,6 +34,80 @@ for (const c of JSON.parse(
     assert.deepEqual(patterns, c.patterns)
   })
 }
+test('shared names stay inside one archive and never select a sibling skill', async () => {
+  const core = {
+    'review/legacy/export/SKILL.md': md('Read `references/help.md`.'),
+    'review/other/SKILL.md': md('Other skill.'),
+    'review/other/references/help.md': '',
+  }
+  const shared = { 'review/_common/docs/references/help.md': '' }
+  const r = await scan(picked([zip({ ...core, ...shared })], false))
+  assert.ok(
+    r.skills[0].sharedFiles[0].path.endsWith(
+      '/_common/docs/references/help.md',
+    ),
+  )
+  assert.equal(r.skills[0].missingFiles, 0)
+  for (const input of [
+    [zip(core), zip(shared)],
+    [
+      zip({
+        ...core,
+        ...shared,
+        'review/_common/extra/references/help.md': '',
+      }),
+    ],
+  ]) {
+    const result = await scan(picked(input, false))
+    assert.equal(result.skills[0].missingFiles, 1)
+  }
+})
+test('explicit parent links, conditional paths and missing loop members', async () => {
+  const src = md(
+    '[tool](../../scripts/report.py)\n```bash\nif [ "$MODE" = prod ]; then cat references/extra.md; fi\nfor lang in en de; do cat "templates/$lang.csv"; done\n```',
+  )
+  const result = await scan(
+    picked(
+      [
+        zip({
+          'plugins/pkg/skills/export/SKILL.md': src,
+          'plugins/pkg/scripts/report.py': '',
+          'plugins/pkg/skills/export/templates/en.csv': '',
+        }),
+      ],
+      false,
+    ),
+  )
+  assert.equal(result.skills[0].sharedFiles.length, 1)
+  assert.deepEqual(
+    result.issues.map((f) => [f.title, f.line]),
+    [
+      ['Conditional path', 7],
+      ['Missing resource', 8],
+    ],
+  )
+})
+test('bound loop combinations', () => {
+  const values = '1 2 3 4 5 6 7 8 9'
+  assert.throws(
+    () =>
+      resources(
+        [
+          '```sh',
+          'for i in ' + values + '; do',
+          'for j in ' + values + '; do',
+          'done',
+          'done',
+          '```',
+        ],
+        0,
+        'demo/SKILL.md',
+        fileIndex(),
+        () => {},
+      ),
+    /loop combinations/,
+  )
+})
 test('an alternative does not satisfy a missing default', async () => {
   const body = md('```bash\nL=${1:-en}; cat "$SKILL_DIR/templates/$L.csv"\n```')
   for (const missing of [true, false]) {

@@ -369,6 +369,9 @@ class Library:
         self.names = Counter(p.name.casefold() for p in self.items.values())
         self.resources = {}
         files = resource_report(self.items)
+        self.shared = {}
+        for entry in files["shared"]:
+            self.shared.setdefault(entry["folder"], []).append(entry)
         self.patterns = {}
         for pattern in files["patterns"]:
             self.patterns.setdefault(pattern["folder"], []).append(pattern)

@@ -97,7 +97,25 @@ LANGUAGE=${1:-en} && cat "$SKILL_DIR/templates/$LANGUAGE.csv"
 
 Here, the first command argument selects a language. Even when `fr.csv` is present, Replay will flag a missing `en.csv` because the command uses English by default. It checks the fallback when all remaining parts of the path are known.
 
-Replay recognizes selected shell pipelines, chained commands, backslash continuations, `uv run` and PowerShell `Join-Path`. It treats `$(uname -s)` and `$(uname -m)` as placeholders for OS and architecture. It reads no environment values and executes no commands. Arbitrary command substitutions, loops, conditionals and paths outside the package cannot be reliably resolved. Example and generated file detection is heuristic. A match cannot guarantee that a particular runtime value will work.
+Replay recognizes selected shell pipelines, chained commands, backslash continuations, `uv run` and PowerShell `Join-Path`. It treats `$(uname -s)` and `$(uname -m)` as placeholders for OS and architecture. It reads no environment values and executes no commands.
+
+### Shared files
+
+Open the containing folder or ZIP to include files outside a skill. **Shared files** shows possible matches and source lines on the skill card in the browser and under **Source** on Windows. Replay checks the local package first. It can follow an explicit path such as `../../scripts/report.py` within the selection. For an unqualified path such as `references/setup.md`, it checks the nearest ancestor with a single matching path, including `shared` and `_common` directories with an optional namespace. It excludes files belonging to other skills. Separate archives stay separate.
+
+These matches are packaging hints. A shared file may need to be copied during installation or accessed from a particular working directory. Replay never copies it automatically. The CLI lists matches under `resources.shared`.
+
+### Branches and loops
+
+```bash
+for lang in en de fr; do
+  if [ "$lang" != fr ]; then
+    cat "$SKILL_DIR/templates/$lang.csv"
+  fi
+done
+```
+
+Replay checks `en.csv` and `de.csv` in this block. It can compare literal values, follow common `if`, `elif`, `else` and simple `case` arms, and expand finite lists and short numeric ranges. It considers unknown branches and possible `while` or `until` bodies without running the loop. A missing file in a runtime-dependent branch is advisory. To keep scans bounded, at most 64 loop combinations are expanded at once. This is a static approximation. Arbitrary shell logic, generated files and runtime behavior still require review.
 
 ## Inspect your collection
 

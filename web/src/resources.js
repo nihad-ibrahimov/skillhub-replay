@@ -1,8 +1,46 @@
 import { resolve, matcher, shells, slot } from './pathExpr.js'
-import { commands, defaultExpr } from './shellPaths.js'
+import { defaultExpr } from './shellPaths.js'
+import { Flow } from './flow.js'
+
+function sharedIndex(names) {
+  const paths = new Map()
+  for (const name of names) {
+    const parts = name.split('/')
+    if (parts.some((p) => !p || p === '..' || p === '.') || parts.length > 64)
+      continue
+    let prefix = ''
+    for (let i = 0; i < parts.length - 1; i++) {
+      prefix += parts[i] + '/'
+      if (names.has(prefix + 'SKILL.md')) break
+      if (!['scripts', 'references', 'assets', 'templates'].includes(parts[i]))
+        continue
+      // Exclude names below a nested skill too.
+      if (
+        parts.some(
+          (_, j) =>
+            j > i && names.has(parts.slice(0, j + 1).join('/') + '/SKILL.md'),
+        )
+      )
+        break
+      const target = parts.slice(i).join('/')
+      for (const j of [i, i - 1, i - 2]) {
+        if (
+          j < 0 ||
+          (j !== i &&
+            !['_common', 'common', 'shared', '_shared'].includes(parts[j]))
+        )
+          continue
+        const key = parts.slice(0, j).join('/') + '\0' + target
+        paths.set(key, paths.has(key) && paths.get(key) !== name ? null : name)
+      }
+    }
+  }
+  return paths
+}
 // The worker keeps a name index per selection or archive. Only findings leave it.
 const fold = (path) => path.normalize('NFC').toLowerCase()
 export function fileIndex() {
+  let shared = null
   const names = new Set(),
     folded = new Map()
   return {
@@ -13,8 +51,37 @@ export function fileIndex() {
       )
         return
       names.add(path)
+      shared = null
       const key = fold(path)
       folded.set(key, folded.has(key) && folded.get(key) !== path ? null : path)
+    },
+    shared(root, target) {
+      if (!root) return
+      shared ??= sharedIndex(names)
+      const parts = root.slice(0, -1).split('/')
+      if (target.startsWith('../')) {
+        while (target.startsWith('../')) {
+          if (!parts.length) return
+          parts.pop()
+          if (['plugins', 'packages', 'node_modules'].includes(parts.at(-1)))
+            return
+          target = target.slice(3)
+        }
+        const full = [...parts, target].join('/')
+        if (!names.has(full)) return
+        const dirs = full.split('/')
+        for (let i = 1; i < dirs.length; i++) {
+          if (names.has(dirs.slice(0, i).join('/') + '/SKILL.md')) return
+        }
+        return full
+      }
+      while (parts.length) {
+        parts.pop()
+        if (['plugins', 'packages', 'node_modules'].includes(parts.at(-1)))
+          break
+        const key = parts.join('/') + '\0' + target
+        if (shared.has(key)) return shared.get(key)
+      }
     },
     count(root, target, budget) {
       budget.left -= names.size
@@ -54,24 +121,28 @@ export function resources(
 ) {
   if (!index) return
   const root = path.slice(0, path.lastIndexOf('/') + 1)
-  const seen = new Set()
-  const outputs = new Set(),
-    bindings = new Map()
+  const seen = new Map()
+  const outputs = new Set()
+  let flow = new Flow()
   let shell = false,
     pending = '',
     first = 0,
     section = 0,
     exampleTable = false,
     layout = false
-  function record(target, line, alternatives = false) {
-    if (!target || seen.has(target)) return
+  function record(target, line, alternatives = false, maybe = false) {
+    if (!target || (seen.has(target) && (!seen.get(target).maybe || maybe)))
+      return
+    if (
+      slot.test(target) &&
+      (alternatives ||
+        outputs.has(target.slice(0, target.lastIndexOf('/') + 1)))
+    )
+      return
+    seen.set(target, { line, maybe })
+  }
+  function report(target, { line, maybe }) {
     if (slot.test(target)) {
-      if (
-        alternatives ||
-        outputs.has(target.slice(0, target.lastIndexOf('/') + 1))
-      )
-        return
-      seen.add(target)
       const path = target.replace(defaultExpr, '$2')
       const fallback = path !== target && !slot.test(path) ? path : null
       pattern(
@@ -83,12 +154,23 @@ export function resources(
       )
       return
     }
-    seen.add(target)
     const actual = index.match(root + target)
+    const shared = actual === undefined ? index.shared(root, target) : undefined
+    if (target.startsWith('../') && !shared) {
+      const dirs = root.split('/').filter(Boolean)
+      for (let t = target; t.startsWith('../'); t = t.slice(3)) {
+        if (dirs.length <= 1) return
+        dirs.pop()
+        if (['plugins', 'packages', 'node_modules'].includes(dirs.at(-1)))
+          return
+      }
+    }
     visit(
       target,
       actual?.startsWith(root) ? actual.slice(root.length) : undefined,
       line,
+      shared,
+      maybe,
     )
   }
   let fence = '',
@@ -113,8 +195,8 @@ export function resources(
           continue
         }
         pending = ''
-        for (const chunk of commands(line))
-          record(resolve(chunk, true, bindings, skill, true), first)
+        for (const [target, maybe] of flow.feed(line, skill))
+          record(target, first, false, maybe)
       }
       continue
     }
@@ -125,7 +207,7 @@ export function resources(
     }
     if (marker) {
       fence = marker[1]
-      bindings.clear()
+      flow = new Flow()
       pending = ''
       shell =
         !section &&
@@ -178,6 +260,16 @@ export function resources(
         if (described || (peer && peer[1] !== skill) || tail.startsWith(']('))
           continue
         const prefix = line.slice(Math.max(0, m.index - 140), m.index)
+        const owner =
+          tail.match(/^\s+(?:of (?:the )?|\()([\w-]+) skill\b/i) ||
+          prefix.match(/\b([\w-]+) skill['’]s\s+$/i)
+        if (
+          owner &&
+          ![String(skill).toLowerCase(), 'this', 'the', 'current'].includes(
+            owner[1].toLowerCase(),
+          )
+        )
+          continue
         const prior = i > start ? lines[i - 1].slice(-140) : ''
         if (
           example ||
@@ -187,10 +279,12 @@ export function resources(
         )
           continue
       }
-      const raw = m[1] || m[2] || m[3],
-        local = new Map()
-      for (const chunk of m[3] ? commands(raw) : [raw])
-        record(resolve(chunk, !!m[3], local, skill), i + 1, alternatives)
+      const raw = m[1] || m[2] || m[3]
+      if (m[3]) {
+        for (const [target, maybe] of new Flow().feed(raw, skill, false))
+          record(target, i + 1, alternatives, maybe)
+      } else record(resolve(raw, false, new Map(), skill), i + 1, alternatives)
     }
   }
+  for (const [target, data] of seen) report(target, data)
 }
