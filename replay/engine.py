@@ -17,6 +17,7 @@ from .inventory import (
     portable,
     segment,
 )
+from .resources import resource_report
 
 LINK = re.compile(r"(?<![\w./-])((?:\.\.?/)+(?:[\w.-]+/)*SKILL\.md)\b")
 REQUIRED = re.compile(
@@ -324,6 +325,8 @@ def plan(root, source=None, baseline=None, only=(), remove=(), ai=False, accepte
             sorted(accepted),
         ]
     )
+    resources = resource_report(after)
+    issues.extend(resources["findings"])
     report = dict(
         id=key,
         installed=len(before),
@@ -331,6 +334,7 @@ def plan(root, source=None, baseline=None, only=(), remove=(), ai=False, accepte
         skills=[p.info() for _, p in sorted(after.items())],
         edges=edges,
         changes=changes,
+        resources=resources,
         issues=issues,
         blocked=blocks,
         skipped=skips,

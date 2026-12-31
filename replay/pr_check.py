@@ -5,13 +5,14 @@ import posixpath
 import re
 import sys
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import unquote
 
 from .conflicts import analyze
 from .engine import LINK, REQUIRED
 from .inventory import Problem, fingerprint, inventory
+from .resources import check_resources
 from .similarity import body_review
 
 # Also recognise Markdown destinations without a leading ./ and URL-encoded spaces.
@@ -23,6 +24,11 @@ OPTIONAL = re.compile(
 )
 LIMIT = 25
 FIX = {
+    "Conditional path": "Check whether this branch runs in your environment.",
+    "Removed resource": "Restore the file or update the reference in SKILL.md.",
+    "Missing resource": "Check the bundled file path, including its case.",
+    "Unmatched pattern": "Check the runtime value or include a matching file.",
+    "Missing default": "Include the default file or change the fallback.",
     "Missing prerequisite": "Restore or update the required link.",
     "Missing reference": "Check the optional link.",
     "Outside collection": "Keep links inside the scanned tree.",
@@ -49,7 +55,14 @@ class Finding:
 
     @property
     def blocking(self):
-        return self.kind not in {"Missing reference", "Possible conflict"}
+        return self.kind not in {
+            "Missing reference",
+            "Possible conflict",
+            "Missing resource",
+            "Unmatched pattern",
+            "Missing default",
+            "Conditional path",
+        }
 
 
 @dataclass
@@ -62,6 +75,8 @@ class Scan:
     bodies: dict
     identities: dict[str, str]
     required_by: dict[str, set[str]]
+    resources: set[tuple[str, str]]
+    shared: list
 
 
 def references(pkg):
@@ -164,6 +179,50 @@ def scan(root, *, ai=False):
     for edge in cyclic_edges(graph):
         findings.append(Finding("Required cycle", *locations[edge]))
 
+    resources = set()
+    patterns = []
+    shared = []
+    conditional = set()
+    for folder, line, target, actual in check_resources(
+        items, 25000 - links, patterns, shared, conditional
+    ):
+        links += 1
+        path = skill_path(folder)
+        dest = posixpath.normpath(posixpath.join(folder, target))
+        if (folder, target) in conditional:
+            if actual != target:
+                findings.append(Finding("Conditional path", path, line, dest))
+        elif actual == target:
+            resources.add((path, dest))
+        else:
+            findings.append(Finding("Missing resource", path, line, dest))
+
+    links += len(shared)
+    for entry in shared:
+        entry["conditional"] = (entry["folder"], entry["target"]) in conditional
+        if entry["target"].startswith("../") and not entry["conditional"]:
+            resources.add((skill_path(entry["folder"]), entry["path"]))
+    for pattern in patterns:
+        links += 1
+        if pattern["missing_default"]:
+            findings.append(
+                Finding(
+                    "Missing default",
+                    skill_path(pattern["folder"]),
+                    pattern["line"],
+                    pattern["default"],
+                )
+            )
+        elif not pattern["matched"]:
+            findings.append(
+                Finding(
+                    "Unmatched pattern",
+                    skill_path(pattern["folder"]),
+                    pattern["line"],
+                    pattern["target"],
+                )
+            )
+
     rules = analyze(items, ai, by_location=True)
     if rules["warning"]:
         raise Problem("Local model unavailable.")
@@ -190,6 +249,8 @@ def scan(root, *, ai=False):
         bodies,
         identities,
         dict(required_by),
+        resources,
+        shared,
     )
 
 
@@ -339,9 +400,25 @@ def similarity_summary(base, head, limit, failed):
 
 
 def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
-    added = list(difference(old.findings, new.findings))
-    fixed = list(difference(new.findings, old.findings))
-    active = new.findings if strict else added
+    # Block a proven regression, never a guess about a newly mentioned path.
+    findings = [
+        replace(f, kind="Removed resource")
+        if f.kind == "Missing resource" and (f.path, f.related) in old.resources
+        else f
+        for f in new.findings
+    ]
+    for entry in new.shared:
+        path = skill_path(entry["folder"])
+        dest = posixpath.normpath(posixpath.join(entry["folder"], entry["target"]))
+        if (
+            not entry["conditional"]
+            and not entry["target"].startswith("../")
+            and (path, dest) in old.resources
+        ):
+            findings.append(Finding("Removed resource", path, entry["line"], dest))
+    added = list(difference(old.findings, findings))
+    fixed = list(difference(findings, old.findings))
+    active = findings if strict else added
     rows = sorted(active, key=lambda f: (not f.blocking, f.path, f.line, f.kind))
     failed = over_limit(old.bodies, new.bodies, max_duplicate_share, strict)
     blocked = sum(f.blocking for f in rows) + int(failed)
@@ -355,13 +432,22 @@ def report(old, new, strict=False, *, ai=False, max_duplicate_share=None):
         "| --- | ---: | ---: | ---: |",
     ]
     counts, changes, removed = [
-        Counter(f.kind for f in seq) for seq in (new.findings, added, fixed)
+        Counter(f.kind for f in seq) for seq in (findings, added, fixed)
     ]
     for kind in FIX:
         lines.append(
             f"| {kind} | {changes[kind]} | {counts[kind] - changes[kind]} | {removed[kind]} |"
         )
     lines.append("")
+    if new.shared:
+        lines.append(
+            f"**{len(new.shared)} shared file candidates** · Check that packaging includes these files."
+        )
+        for entry in new.shared[:10]:
+            lines.append(
+                f"- {location(skill_path(entry['folder']), entry['line'])} → {location(entry['path'], 0)}"
+            )
+        lines.append("")
     if not new.count:
         lines.append(
             f"No SKILL.md files found in the proposed tree. Base contained {old.count}."

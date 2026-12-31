@@ -10,7 +10,9 @@ Replay compares a local collection of agent skills with a proposed install, upda
 
 ## Try the sample
 
-The 2.2.0 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
+The 2.3.4 installer is unsigned. See the [Code signing policy](../CODE_SIGNING.md) for build and privacy details.
+
+After installation, open **SkillHub Replay** from the desktop or Start menu. If the library is empty, choose **Explore sample skills** to browse Archive, Brief and Publish. **My skills** takes you back to your local collection.
 
 On Windows, run **Start.cmd**. The launcher uses a local build if available. A source checkout needs Python 3.12 with Tk. The launcher creates a local virtual environment and installs missing runtime dependencies on first use. To use a portable build, keep the entire extracted folder together and start **SkillHubReplay.exe**.
 
@@ -72,6 +74,50 @@ Each static health score starts at 100. An unresolved optional target costs 5 po
 **Repair** appears for missing top-level targets in a writable collection. Select a trusted local source or opt in to a pinned catalog download when offered. The built-in catalog currently supports [Web Quality Skills](https://github.com/addyosmani/web-quality-skills/tree/afa8da942115f2961fdbfa80807ea0b232ff6c00). A caller's SKILL.md digest must match the catalog before a download is offered. This download uses GitHub's archive endpoint, verifies the allowlisted files against SHA-256 digests, and caches the verified collection under the user's .cache/skillhub-replay directory. Scans never download a catalog.
 
 Review the additional dependencies and any scripts. **Apply repair** adds missing folders after confirmation. It cannot replace an existing package. **Undo** previews the latest completed operation, then **Restore** confirms it. The same recovery and stale-file checks apply to repairs.
+
+## Supporting files
+
+A skill can appear in the Library even when its installer copied only `SKILL.md`. Select **Check supporting files** on the skill card to open **Source** and see the missing paths and line numbers. **Workspace → Review** lists the findings across the collection, including proposed updates. Restore missing files from the same trusted package version, or fix the link and scan again. These checks are advisory on desktop. They never download files, run scripts or change the health score.
+
+Replay checks Markdown links and inline code paths in the body of `SKILL.md`. It looks in `scripts/`, `references/`, `assets/` and `templates/`, plus linked Markdown files at the skill root. For example, `[guide](references/setup.md#start)` and `python scripts/export.py --help` point to two supporting files. It compares exact spelling, suggests case corrections and reports each target once per skill. The CLI returns the number checked and the findings in `resources`.
+
+### Dynamic paths
+
+Replay recognizes common skill roots such as `$SKILL_DIR`, `${CLAUDE_SKILL_DIR}`, `%SKILL_DIR%` and `$CODEX_HOME/skills/<name>` for the current skill. In a labeled shell block, simple literal assignments apply only inside that block. For a skill named `invoice`, these commands resolve to `templates/en.csv`.
+
+```bash
+ROOT="$CODEX_HOME/skills/invoice"
+LANG=en
+cat "$ROOT/templates/$LANG.csv"
+```
+
+If the language is unknown, `templates/$LANG.csv` is a pattern. Open **Source** on desktop or **Dynamic paths** in the browser for the number of possible matches. The CLI lists these checks separately in `resources.patterns`. Each path segment accepts up to two nonempty placeholders separated by literal text. For example, `templates/{lang}-{region}.csv` matches `templates/en-US.csv`.
+
+```bash
+LANGUAGE=${1:-en} && cat "$SKILL_DIR/templates/$LANGUAGE.csv"
+```
+
+Here, the first command argument selects a language. Even when `fr.csv` is present, Replay will flag a missing `en.csv` because the command uses English by default. It checks the fallback when all remaining parts of the path are known.
+
+Replay recognizes selected shell pipelines, chained commands, backslash continuations, `uv run` and PowerShell `Join-Path`. It treats `$(uname -s)` and `$(uname -m)` as placeholders for OS and architecture. It reads no environment values and executes no commands.
+
+### Shared files
+
+Open the containing folder or ZIP to include files outside a skill. **Shared files** shows possible matches and source lines on the skill card in the browser and under **Source** on Windows. Replay checks the local package first. It can follow an explicit path such as `../../scripts/report.py` within the selection. For an unqualified path such as `references/setup.md`, it checks the nearest ancestor with a single matching path, including `shared` and `_common` directories with an optional namespace. It excludes files belonging to other skills. Separate archives stay separate.
+
+These matches are packaging hints. A shared file may need to be copied during installation or accessed from a particular working directory. Replay never copies it automatically. The CLI lists matches under `resources.shared`.
+
+### Branches and loops
+
+```bash
+for lang in en de fr; do
+  if [ "$lang" != fr ]; then
+    cat "$SKILL_DIR/templates/$lang.csv"
+  fi
+done
+```
+
+Replay checks `en.csv` and `de.csv` in this block. It can compare literal values, follow common `if`, `elif`, `else` and simple `case` arms, and expand finite lists and short numeric ranges. It considers unknown branches and possible `while` or `until` bodies without running the loop. A missing file in a runtime-dependent branch is advisory. To keep scans bounded, at most 64 loop combinations are expanded at once. This is a static approximation. Arbitrary shell logic, generated files and runtime behavior still require review.
 
 ## Inspect your collection
 

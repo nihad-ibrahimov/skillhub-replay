@@ -12,14 +12,24 @@ Suppose `publish/SKILL.md` says `Prerequisite: Read ../brief/SKILL.md` on line 7
 | Cycle of required links, including direct recursion | Fail |
 | Invalid skill header or conflicting explicit instructions | Fail |
 | Missing optional reference | Warn |
+| Previously linked supporting file removed while the same path is still referenced | Fail |
+| Newly referenced supporting file absent or spelled differently | Warn |
 | Possible conflict from optional local AI | Warn |
 | Incomplete scan or unavailable requested model | Fail with exit code 2 |
 
 The overview counts new, existing and resolved findings. Only new problems affect the default status. File annotations and the summary list up to 25 new findings, with blocking ones first. GitHub can limit inline annotations to changed lines. The summary includes paths and line numbers without instruction text. Local output includes remaining findings.
 
+For example, a skill runs `python scripts/export.py`. Removing the script while keeping that instruction fails the check. Updating the instruction and shipping its replacement together clears it. The check matches the exact skill path and referenced filename across snapshots. Moving the entire skill or introducing a new unresolved path produces a warning. See [supporting files](GUIDE.md#supporting-files) for the supported syntax. PR scans index non-Markdown files by name only.
+
 The checker also reports [instruction similarity](GUIDE.md#compare-instructions) separately. It shows the number of distinct texts, the change in extra copies and up to ten pairs to review. New exact copies receive a notice at the top of the file. Moving a file alone does not introduce a copy. Similar pairs are always advisory.
 
 ### Affected skills
+
+**Conditional path** indicates a reference in a branch whose condition depends on runtime input. It remains advisory. Shared candidates appear separately. Removing a previously verified local file still fails the check if an inferred shared copy remains. Explicit parent references within the selected collection are also tracked across revisions.
+
+If a command uses `templates/${LANG:-en}.csv`, Replay also checks `templates/en.csv`. A **Missing default** warning is advisory, even if the file was present before. A matching file for a different language does not clear that warning.
+
+A resolved path such as `$SKILL_DIR/scripts/check.py` follows the same deletion rule as a literal path. An unresolved template such as `templates/{locale}.csv` with no matching files produces an advisory **Unmatched pattern**. This finding never blocks a merge, even in strict mode.
 
 For each missing or invalid prerequisite the summary counts distinct direct and indirect dependents along required links. In a chain where `announce` requires `publish` and `publish` requires `brief`, deleting `brief` affects one direct and one indirect caller. An optional link to `publish` adds neither. The table shows up to ten affected targets and up to two examples of each kind per target. The counts use the full proposed collection.
 
@@ -27,7 +37,7 @@ This repository contains a deliberate conflict between the demo snapshots. It ap
 
 ## Use in another repository
 
-Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/648aceb8c9cfd8f164c634141832a2c2cc9fcc2e/action.yml). Review changes before updating the pin.
+Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/a5ca211219ab1c9e1d60504555a4dcaaafec43f1/action.yml). Review changes before updating the pin.
 
 ```yaml
 name: Review skills
@@ -44,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
+      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
 ```
 
 Use a dedicated job. The action checks out both snapshots into `replay-base` and `replay-merge`, selects Python 3.12 and installs PyYAML. It runs the pinned checker from the action directory. It needs no API key, write permission or comment bot. Keep the normal `pull_request` event. Review changes to workflow files before approving fork runs.
@@ -56,7 +66,7 @@ In SkillHub Replay itself, the checker and benchmark come from the trusted base 
 By default, even an exact match is advisory. To enforce a limit in the workflow above, add `with` under the action step. For example, to set a 20% ceiling, use
 
 ```yaml
-      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
+      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
         with:
           max-duplicate-share: '20'
 ```

@@ -664,6 +664,7 @@ footer.frame {
   color: var(--text);
   overflow-wrap: anywhere;
 }
+.details details summary,
 .duplicates summary {
   font-weight: 600;
   cursor: pointer;

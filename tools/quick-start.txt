@@ -3,10 +3,25 @@ SkillHub Replay  |  Windows quick test
 Open SkillHub Replay from your desktop or Start menu. The sample and AI
 models are included. No account, Python installation or API key is needed.
 
-Library opens first. Pick a skill, select an example, then use Copy
+Library opens first. If no skills are found, select Explore sample
+skills to browse three built-in examples. My skills returns to your
+local library. Open folder lets you select the parent folder that
+contains your skill folders.
+
+Pick a skill, select an example, then use Copy
 prompt or Test with Replay. The simulation never runs a skill.
 Works with shows links and suggested pairings. Discover offers new
-ideas. Use Open folder for a different collection.
+ideas.
+
+If a supporting file looks missing, select Check supporting files on the
+skill card. Source shows the path and line to check. Restore the file
+from a trusted copy or correct the path, then rescan.
+Source also shows possible matches for paths such as templates/{lang}.csv.
+Replay checks names locally without evaluating your shell commands.
+Missing default means the file used when no value is supplied is absent.
+Another matching language or platform does not clear that warning.
+Open the full plugin folder to see Shared files under Source. Check that
+those files ship with the skill. Conditional paths depend on runtime input.
 
 Choose Workspace to analyze a collection. Press F1 or choose Quick
 tour to trace a sample conflict. Choose Open sample workspace to

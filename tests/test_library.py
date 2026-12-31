@@ -144,6 +144,27 @@ class LibraryDesktop(Fixtures):
         self.assertEqual([], self.errors)
         self.assertFalse(obj.busy)
 
+    def test_resource_warning_opens_source(self):
+        file = self.folder / "accessibility" / "SKILL.md"
+        with file.open("a", encoding="utf8") as out:
+            out.write("\nRead [guide](references/guide.md).")
+        shelf = self.launch([self.folder])
+        warning = next(
+            w
+            for w in shelf.inner.winfo_children()
+            if isinstance(w, tk.Button) and "Check supporting files" in w.cget("text")
+        )
+        warning.invoke()
+        self.wait(shelf)
+        self.assertEqual(shelf.page, 2)
+        self.assertTrue(
+            any(
+                "references/guide.md" in w.cget("text")
+                for w in shelf.inner.winfo_children()
+                if "text" in w.keys()
+            )
+        )
+
     def test_fresh_launch_select_copy_replay_discover_workspace(self):
         sha = inventory(self.folder).hash
         s = self.launch([self.folder])
@@ -187,6 +208,34 @@ class LibraryDesktop(Fixtures):
         self.app.open_library()
         self.wait(self.app.shelf)
         self.assertEqual(len(self.app.shelf.tried), 1)
+
+    def test_first_click_opens_sample_library_and_returns_to_local(self):
+        s = self.launch([])
+        s.sample_btn.invoke()
+        self.wait(s)
+        self.assertEqual(
+            {p.name for p in s.model.items.values()}, {"archive", "brief", "publish"}
+        )
+        self.assertIn("Read only", s.status["text"])
+        self.assertIsNone(self.app.tour)
+        s.refresh.invoke()
+        self.wait(s)
+        self.assertEqual(len(s.keys), 3)
+        s.swap.invoke()
+        self.wait(s)
+        self.assertEqual(s.mode, "local")
+        self.assertFalse(s.keys)
+
+    def test_sample_source_opens_read_only_workspace(self):
+        s = self.launch([])
+        s.sample_btn.invoke()
+        self.wait(s)
+        with patch.object(self.app, "open_root") as open_root:
+            s.open_selected()
+            self.wait(self.app)
+            open_root.assert_not_called()
+        self.assertTrue(self.app.demo)
+        self.assertIsNotNone(self.app.job)
 
     def test_no_install_cancel_empty_and_real_folder(self):
         s = self.launch([])

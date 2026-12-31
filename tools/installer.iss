@@ -3,7 +3,7 @@
   #error Specify the full path to the extracted Windows bundle using /DBundleDir.
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.0"
+  #define AppVersion "2.3.4"
 #endif
 #ifdef PreviewBuild
   #define AppExe "ReplayPreview.exe"

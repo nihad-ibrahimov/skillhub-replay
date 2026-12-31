@@ -1,4 +1,5 @@
 import { unzipSync } from 'fflate'
+import { fileIndex } from './resources.js'
 
 const MiB = 1024 * 1024,
   maxFiles = 1500,
@@ -8,6 +9,8 @@ const isSkill = (p) =>
   !/(^|\/)(?:\.git|__MACOSX|node_modules|\.venv)\//.test(p)
 const loose = (p) => /\.md$/i.test(p)
 export async function readFiles(input) {
+  if (input.length > 50000) throw Error('Try a smaller folder.')
+  const folder = fileIndex()
   const docs = [],
     notes = []
   let total = 0,
@@ -25,29 +28,30 @@ export async function readFiles(input) {
     }
     return true
   }
-  function add(path, buf, single = false) {
+  function add(path, buf, single = false, index = null) {
     try {
       const text = new TextDecoder('utf-8', { fatal: true }).decode(buf)
       if (text.includes('\0')) throw Error()
-      docs.push({ path, text, single })
+      docs.push({ path, text, single, index })
     } catch {
       notes.push(path + ' is not UTF-8 Markdown.')
     }
   }
   for (const entry of input) {
     const { file, path } = entry
+    if (!entry.single) folder.add(path)
     if (entry.single && /\.zip$/i.test(path)) {
       if ((archive += file.size) > 64 * MiB)
         throw Error(
           'ZIP files must total 64 MiB or less. Try opening the extracted folder.',
         )
+      const index = fileIndex()
       let files
       try {
         let entries = 0
         files = unzipSync(new Uint8Array(await file.arrayBuffer()), {
           filter(f) {
             if (++entries > 40000) throw Error('Too many entries')
-            if (!isSkill(f.name)) return false
             if (
               f.name.startsWith('/') ||
               f.name.includes('\\') ||
@@ -57,7 +61,8 @@ export async function readFiles(input) {
               skipped++
               return false
             }
-            return check(f.name, f.originalSize)
+            index.add(path + '/' + f.name)
+            return isSkill(f.name) && check(f.name, f.originalSize)
           },
         })
       } catch (e) {
@@ -67,11 +72,17 @@ export async function readFiles(input) {
             '. Use a valid, unencrypted ZIP within the file limits or select a smaller folder.',
         )
       }
-      for (const [p, b] of Object.entries(files)) add(path + '/' + p, b)
+      for (const [p, b] of Object.entries(files))
+        add(path + '/' + p, b, false, index)
     } else if (isSkill(path) || (entry.single && loose(path))) {
       if (!check(path, file.size)) continue
       try {
-        add(path, await file.arrayBuffer(), entry.single)
+        add(
+          path,
+          await file.arrayBuffer(),
+          entry.single,
+          entry.single ? null : folder,
+        )
       } catch {
         notes.push('Could not read ' + path)
       }

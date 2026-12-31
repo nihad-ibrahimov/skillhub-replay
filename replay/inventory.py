@@ -4,7 +4,7 @@ import json
 import re
 import stat
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 
@@ -97,6 +97,9 @@ class Package:
     start: int
     issue: str
     hash: str
+    # PR scans index the names of supporting files without reading their contents.
+    unread_files: frozenset[str] = frozenset()
+    shared: dict = field(default_factory=dict, repr=False, compare=False)
 
     def info(self):
         return dict(
@@ -127,6 +130,7 @@ def inventory(location, *, source=False, repository=False):
         raise Problem("Choose an existing, non-linked directory.")
     root = root.resolve()
     found, skips, blocked = {}, [], set()
+    unowned = set()
     visited, size = 0, 0
 
     def skip(path, reason, owner=None):
@@ -151,7 +155,7 @@ def inventory(location, *, source=False, repository=False):
             key = segment(directory.name) if source else directory.relative_to(root).as_posix()
             if key in found:
                 raise Problem(f"Two source directories would install as {key}. Select one.")
-            group = (key, directory, {}, {})
+            group = (key, directory, {}, {}, set())
         for path in entries:
             if repository and path.name in EXCLUDE:
                 continue
@@ -188,13 +192,17 @@ def inventory(location, *, source=False, repository=False):
             elif group is None:
                 if path_key(path.name) == "skill.md":
                     skip(path, "Use exact spelling SKILL.md")
+                elif not source and stat.S_ISREG(path.stat().st_mode):
+                    unowned.add(path.relative_to(root).as_posix())
             elif repository and path.suffix.lower() != ".md":
+                if stat.S_ISREG(path.stat().st_mode):
+                    group[4].add(path.relative_to(group[1]).as_posix())
                 continue
             elif not stat.S_ISREG(path.stat().st_mode):
                 skip(path, "Non-regular file excluded", owner)
             else:
                 segment(path.name)
-                key, base, files, docs = group
+                key, base, files, docs, _ = group
                 rel = path.relative_to(base).as_posix()
                 if rel.endswith("/SKILL.md"):
                     skip(path, "Nested skill inside package", owner)
@@ -213,7 +221,7 @@ def inventory(location, *, source=False, repository=False):
                     except UnicodeDecodeError:
                         skip(path, "Markdown is not UTF-8", owner)
         if top and group:
-            key, base, files, docs = group
+            key, base, files, docs, unread = group
             meta, start, issue = header(docs.get("SKILL.md", ""))
             name = meta.get("name")
             if not isinstance(name, str) or not name.strip():
@@ -228,9 +236,16 @@ def inventory(location, *, source=False, repository=False):
                 start,
                 issue,
                 fingerprint(files),
+                frozenset(unread),
             )
 
     walk(root)
+    if unowned:
+        from .shared_files import shared_index
+
+        index = shared_index(unowned)
+        for package in found.values():
+            package.shared = index
     return Catalog(root, found, skips, blocked)
 
 

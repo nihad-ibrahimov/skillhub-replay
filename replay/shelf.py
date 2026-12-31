@@ -274,6 +274,8 @@ class Shelf:
         mode, paths = self.mode, self.paths
 
         def scan():
+            if mode == "sample":
+                return Library([Path(__file__).resolve().parents[1] / "demo" / "current"], ai)
             return Library(paths if mode == "folder" else roots(mode == "cache"), ai)
 
         self.work(scan, self.loaded, "Scanning folders on this computer…")
@@ -294,6 +296,8 @@ class Shelf:
         self.status.config(text=self.caption(), fg=c.MUTED)
 
     def caption(self):
+        if self.mode == "sample":
+            return "Sample library    ·    Read only"
         return (
             "Cache entries may be inactive"
             if self.mode == "cache"
@@ -323,20 +327,23 @@ class Shelf:
             self.paths = [path]
             self.rescan()
 
+    def open_sample(self):
+        if not self.busy:
+            self.mode = "sample"
+            self.rescan()
+
     def switch(self):
         if not self.busy:
             self.mode = "cache" if self.mode == "local" else "local"
             self.rescan()
 
     def workspace(self):
-        if self.app.busy:
+        if self.busy or self.app.busy:
             return
         if self.app.job:
             self.close()
-        elif self.key:
-            folder = self.model.folders[self.key]
-            self.close()
-            self.app.open_root(str(folder))
+        elif self.key and self.mode != "sample":
+            self.open_selected()
         else:
             self.close()
             self.app.open_demo()
@@ -355,9 +362,8 @@ class Shelf:
         if not title.startswith("Reading"):
             opts = row(self.inner, pady=22)
             Button(opts, "Open folder", self.choose, "folder", "primary").pack(side="left")
-            Button(opts, "Try the example", self.app.quick_tour, "tour").pack(
-                side="left", padx=8
-            )
+            self.sample_btn = Button(opts, "Explore sample skills", self.open_sample, "tour")
+            self.sample_btn.pack(side="left", padx=8)
 
     def filter(self):
         query = self.query.get().strip()
@@ -368,7 +374,12 @@ class Shelf:
         if not self.model or self.busy:
             return
         self.keys = self.model.search(query)
-        name = {"cache": "Plugin cache", "folder": "Folder", "local": "My skills"}[self.mode]
+        name = {
+            "cache": "Plugin cache",
+            "folder": "Folder",
+            "local": "My skills",
+            "sample": "Sample skills",
+        }[self.mode]
         self.count.config(text=f"{name}   {len(self.keys)}")
         self.tree.delete(*self.tree.get_children())
         for k in self.keys:
@@ -394,7 +405,7 @@ class Shelf:
                     self.inner, "Clear search", lambda: self.query.set(""), kind="tinted"
                 ).pack(anchor="w")
             else:
-                detail = "Choose the parent folder containing your skills, or explore a sample without installing anything."
+                detail = "Open the parent folder containing your skills, or explore three built-in examples."
                 self.empty(
                     "No skills found", self.model.notes[0] if self.model.notes else detail
                 )
@@ -467,6 +478,15 @@ class Shelf:
         self.para(self.inner, card.summary, 17, pad=(14, 16))
         if pkg.issue:
             self.para(self.inner, shorten(pkg.issue, 90), 13, c.AMBER, pad=(0, 8))
+        if m.resources.get(k) and self.page != 2:
+            count = len(m.resources[k])
+            Button(
+                self.inner,
+                f"Check supporting files ({count})  →",
+                lambda: self.tab(2),
+                kind="tinted",
+                height=34,
+            ).pack(anchor="w", pady=(0, 8))
         tabs = row(self.inner)
         self.tabs = []
         for i, name in enumerate(("Examples", "Works with", "Source")):
@@ -678,6 +698,45 @@ class Shelf:
         self.para(self.inner, "SKILL.md", 16, c.INK, True)
         self.para(self.inner, str(p.path / "SKILL.md"), 14, c.MUTED, pad=(4, 9))
         self.para(self.inner, p.info()["description"] or "No description in the header.")
+        findings = self.model.resources.get(self.key, [])
+        shared = self.model.shared.get(self.key, [])
+        if shared:
+            self.para(self.inner, "Shared files", 15, c.INK, True, pad=(12, 2))
+            self.para(
+                self.inner,
+                "Found outside this skill. Check the packaged copy before moving it.",
+                14,
+                c.MUTED,
+            )
+            for match in shared[:10]:
+                self.para(
+                    self.inner,
+                    f"{match['path']} · line {match['line']}",
+                    14,
+                    c.MUTED,
+                    pad=(4, 0),
+                )
+        matches = [p for p in self.model.patterns.get(self.key, []) if p["matched"]]
+        if matches:
+            self.para(self.inner, "Dynamic paths", 15, c.INK, True, pad=(12, 2))
+            for p in matches[:10]:
+                self.para(
+                    self.inner,
+                    f"{p['target']}  ·  {p['matched']} possible match{'es' if p['matched'] != 1 else ''} (line {p['line']})",
+                    14,
+                    c.MUTED,
+                    pad=(4, 0),
+                )
+                if p["default"] and not p["missing_default"]:
+                    self.para(self.inner, f"Default found · {p['default']}", 14, c.MUTED)
+            if len(matches) > 10:
+                self.para(self.inner, f"{len(matches) - 10} more patterns in this skill.", 14)
+        if findings:
+            self.para(self.inner, "Supporting files", 15, c.INK, True, pad=(12, 2))
+            for finding in findings[:10]:
+                self.para(self.inner, finding["message"], 14, c.AMBER, pad=(4, 0))
+            if len(findings) > 10:
+                self.para(self.inner, "Open Workspace → Review to see all findings.", 14)
         self.para(self.inner, self.model.card(self.key).origin, 14, c.DEEP, True, pad=(14, 6))
         self.para(
             self.inner,
@@ -691,6 +750,9 @@ class Shelf:
         )
 
     def open_selected(self):
+        if self.mode == "sample":
+            self.workspace()
+            return
         folder = self.model.folders[self.key]
         self.close()
         self.app.open_root(str(folder))

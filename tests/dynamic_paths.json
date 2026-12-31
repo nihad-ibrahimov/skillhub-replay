@@ -1,0 +1,340 @@
+[
+  {
+    "label":"descending range and scoped file pattern",
+    "lines":["```bash","for n in {3..1}; do cat \"assets/page-$n.json\"; done","for path in \"$SKILL_DIR\"/references/*.md; do cat \"$path\"; done","```"],
+    "exact":["assets/page-3.json","assets/page-2.json","assets/page-1.json"],
+    "patterns":{"references/*.md":2},"files":["references/a.md","references/b.md","references/archive/c.md"]
+  },
+  {
+    "label": "branch selection and loop variables",
+    "lines": [
+      "```bash",
+      "for lang in en de fr; do",
+      "if [[ \"$lang\" = en || \"$lang\" = fr ]]; then",
+      "cat \"references/$lang.md\"",
+      "elif [ \"$lang\" = de ]; then cat templates/de.csv",
+      "else cat scripts/impossible.py",
+      "fi",
+      "done",
+      "```"
+    ],
+    "exact": [
+      "references/en.md",
+      "references/fr.md",
+      "templates/de.csv"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "nested iteration and compound tests",
+    "lines": [
+      "```bash",
+      "MODE=full",
+      "for lang in en fr; do",
+      "  for region in US CA; do",
+      "    if [ \"$MODE\" = full ] && [ \"$region\" != US ]; then",
+      "      cat \"templates/${lang}-${region}.csv\"",
+      "    fi",
+      "  done",
+      "done",
+      "```"
+    ],
+    "exact": [
+      "templates/en-CA.csv",
+      "templates/fr-CA.csv"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "unknown guard and literal false loops",
+    "lines": [
+      "```bash",
+      "if [ \"$SYSTEM\" = win ]; then",
+      "cat references/win.md",
+      "else cat references/unix.md",
+      "fi",
+      "while false; do cat references/never.md; done",
+      "until true; do cat references/never2.md; done",
+      "while read x; do cat \"references/$x.txt\"; done",
+      "for part in \"$@\"; do cat \"assets/$part.svg\"; done",
+      "```"
+    ],
+    "exact": [
+      "references/win.md",
+      "references/unix.md"
+    ],
+    "patterns": {
+      "references/$x.txt": 1,
+      "assets/<part>.svg": 1
+    },
+    "files": [
+      "references/help.txt",
+      "assets/file.svg"
+    ]
+  },
+  {
+    "label": "case selection",
+    "lines": [
+      "```bash",
+      "OS=linux",
+      "case \"$OS\" in",
+      "darwin) cat references/mac.md ;;",
+      "linux|unix) cat references/posix.md ;;",
+      "*) cat references/other.md ;;",
+      "esac",
+      "cat scripts/last.sh",
+      "```"
+    ],
+    "exact": [
+      "references/posix.md",
+      "scripts/last.sh"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "joined states",
+    "lines": [
+      "```bash",
+      "lang=it",
+      "if [ \"$ENVIRONMENT\" = prod ]; then lang=fr; else lang=en; fi",
+      "cat \"references/$lang.md\"",
+      "if [ 3 -eq 3 ]; then locale=de; else locale=fr; fi",
+      "cat \"templates/$locale.csv\"",
+      "```"
+    ],
+    "exact": [
+      "templates/de.csv"
+    ],
+    "patterns": {
+      "references/<lang>.md": 2
+    },
+    "files": [
+      "references/en.md",
+      "references/fr.md"
+    ]
+  },
+  {
+    "label": "guarded nested condition",
+    "lines": [
+      "```bash",
+      "lang=fr",
+      "if [ \"$lang\" = fr ]; then",
+      "if [ -n \"$lang\" ]; then cat references/fr.md; fi",
+      "else cat references/no.md",
+      "fi",
+      "```"
+    ],
+    "exact": [
+      "references/fr.md"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "package author instructions and cross-skill references",
+    "lines":["- [ ] For mobile skills, `references/start.md` must be present.","Read `references/view.md` in the `mobile` skill.","Read `references/own.md`."],
+    "exact":["references/own.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"external working directories and single quotes",
+    "lines":["```sh","cd ../other && python scripts/elsewhere.py","cat '$SKILL_DIR/references/literal.md'","cat \"$SKILL_DIR/references/local.md\"","cd \"$SKILL_DIR\"; python scripts/local.py","LANG=fr; LANG=${LANG:-en}; cat references/$LANG.md","```"],
+    "exact":["references/local.md","scripts/local.py","references/fr.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"chained commands, continuation and flags",
+    "lines":["```bash","ROOT=\"$SKILL_DIR/references\" && cat \"$ROOT/intro.md\"; uv run --no-project \\","  python -u scripts/list.py | node scripts/check.js # ; cat references/no.md","```","Use `poetry run python -B scripts/find.py && bash scripts/check.sh`."],
+    "exact":["references/intro.md","scripts/list.py","scripts/check.js","scripts/find.py","scripts/check.sh"],
+    "patterns":{},"files":[]
+  },
+  {
+    "label":"platform, architecture, positional fallback and aliases",
+    "lines":["```sh","L=${1:-en}","cat \"$SKILL_DIR/references/$L.md\"","cat \"$SKILL_DIR/templates/$(uname -s)-$(uname -m).txt\"","cat \"$SKILL_DIR/assets/$1.json\"","```"],
+    "exact":[],
+    "patterns":{"references/${1:-en}.md":2,"templates/<os>-<arch>.txt":1,"assets/$1.json":1},
+    "files":["references/en.md","references/fr.md","templates/Linux-arm64.txt","templates/linux.txt","templates/-arm64.txt","assets/sample.json"]
+  },
+  {
+    "label":"PowerShell Join-Path and known defaults",
+    "lines":["```powershell","$cfg = Join-Path -Path $env:SKILL_DIR -ChildPath 'references\\config.md'","Get-Content -Path $cfg","& (Join-Path $SKILL_DIR 'scripts/start.ps1')","```","```bash","LANG=de; cat \"references/${LANG:-en}.md\"","```"],
+    "exact":["references/config.md","scripts/start.ps1","references/de.md"],"patterns":{},"files":[]
+  },
+  {
+    "label":"no nested commands or generated examples",
+    "lines":["```sh","x=$(echo x; cat scripts/hidden.md)","cat \"$SKILL_DIR/references/$(run).md\"","echo \"ignore; python scripts/x.py\"","```","Read `references/other.md` in the `other` skill.","See [`scripts/a.py`](../../scripts/a.py).","## Output structure","[index](index.md)","## Usage","See [real]({baseDir}/references/real.md)."],
+    "exact":["references/real.md"],"patterns":{},"files":[]
+  },
+  {
+    "label": "quoted variable prefix and named placeholders",
+    "lines": [
+      "Run `node \"$SKILL_DIR\"/scripts/run.js`.",
+      "Read `references/{{ lang }}/intro.md`.",
+      "Use [template](templates/<lang>.txt)."
+    ],
+    "exact": ["scripts/run.js"],
+    "patterns": {"references/{{lang}}/intro.md": 1, "templates/<lang>.txt": 1},
+    "files": ["references/ja/intro.md", "templates/ja.txt"]
+  },
+  {
+    "label": "quoted roots",
+    "lines": [
+      "Run `python3 \"$SKILL_DIR/scripts/convert data.py\" --help`",
+      "Use `${CLAUDE_SKILL_DIR}/references/guide.md`.",
+      "Read `$env:SKILL_DIR\\templates\\invoice.csv`.",
+      "See `%SKILL_DIR%\\assets\\photo.png`.",
+      "Run `node \"<path-to-skill>/scripts/a.js\"`."
+    ],
+    "exact": [
+      "scripts/convert data.py",
+      "references/guide.md",
+      "templates/invoice.csv",
+      "assets/photo.png",
+      "scripts/a.js"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "local assignments",
+    "lines": [
+      "```bash",
+      "ROOT=\"${CODEX_HOME:-$HOME/.codex}/skills/demo\"",
+      "DIR=\"$ROOT/scripts\"",
+      "LANG=en",
+      "python \"$DIR/${LANG}.py\"",
+      "export CLI=\"$CODEX_HOME/skills/demo/scripts/task.py\"",
+      "\"$CLI\" --help",
+      "```"
+    ],
+    "exact": [
+      "scripts/en.py",
+      "scripts/task.py"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "untrusted paths",
+    "lines": [
+      "```sh",
+      "python \"$CODEX_HOME/skills/other/scripts/task.py\"",
+      "OUT_FILE=\"$SKILL_DIR/assets/tmp.png\"",
+      "python \"$SKILL_DIR/scripts/$(pwd).py\"",
+      "python \"$SKILL_DIR/scripts/%2e%2e/file.py\"",
+      "RUN=$(echo en)",
+      "cat \"$SKILL_DIR/references/$RUN.md\"",
+      "```",
+      "Use `$HOME/scripts/helper.py`.",
+      "See [outside](https://example.org/references/x.md).",
+      "The tool creates images under `references/guides/`.",
+      "Open `references/guides/<state>.png`.",
+      "Example:",
+      "```bash",
+      "python \"$SKILL_DIR/scripts/example.py\"",
+      "```"
+    ],
+    "exact": [],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "scoping and templates",
+    "lines": [
+      "```bash",
+      "LANG=es",
+      "cat \"$SKILL_DIR/references/$LANG.md\"",
+      "```",
+      "```bash",
+      "cat \"$SKILL_DIR/references/$LANG.md\"",
+      "```",
+      "See `templates/{lang}/form-{lang}.csv`.",
+      "Read `assets/<theme>/logo.svg`.",
+      "Read `references/*.md`.",
+      "See `assets/{{icon}}.png`.",
+      "Use `scripts/%MODE%.ps1`."
+    ],
+    "exact": [
+      "references/es.md"
+    ],
+    "patterns": {
+      "references/$LANG.md": 2,
+      "templates/{lang}/form-{lang}.csv": 1,
+      "assets/<theme>/logo.svg": 0,
+      "references/*.md": 2,
+      "assets/{{icon}}.png": 1,
+      "scripts/%MODE%.ps1": 1
+    },
+    "files": [
+      "templates/en/form-en.csv",
+      "templates/fr/form-es.csv",
+      "references/es.md",
+      "references/de.md",
+      "references/nested/demo.md",
+      "assets/red/big/logo.svg",
+      "assets/file.png",
+      "scripts/run.ps1"
+    ]
+  },
+  {
+    "label": "plain links and unicode",
+    "lines": [
+      "[café](references/caf%C3%A9.md)",
+      "Use `assets/${color}/icon.svg`.",
+      "Use `references/${LANG:-en}.md`.",
+      "Use `templates/**/intro.txt`.",
+      "Run `scripts/${N}.sh`."
+    ],
+    "exact": [
+      "references/café.md"
+    ],
+    "patterns": {
+      "assets/${color}/icon.svg": 1,
+      "references/${LANG:-en}.md": 0,
+      "scripts/${N}.sh": 0
+    },
+    "files": [
+      "assets/red/icon.svg",
+      "assets/.svg"
+    ]
+  },
+  {
+    "label": "explicit external overrides",
+    "lines": [
+      "```powershell",
+      "$SKILL_DIR = 'D:\\other'",
+      "python \"$SKILL_DIR/scripts/not-local.py\"",
+      "```",
+      "```cmd",
+      "set LANG=fr",
+      "cat \"%SKILL_DIR%\\references\\%LANG%.md\"",
+      "```"
+    ],
+    "exact": [
+      "references/fr.md"
+    ],
+    "patterns": {},
+    "files": []
+  },
+  {
+    "label": "two segments and two packages",
+    "lines": [
+      "Use `references/{platform}/{section}.md`.",
+      "See `templates/guide-*.csv`.",
+      "See `references/{platform}/{section}.md`."
+    ],
+    "exact": [],
+    "patterns": {
+      "references/{platform}/{section}.md": 2,
+      "templates/guide-*.csv": 1
+    },
+    "files": [
+      "references/web/a.md",
+      "references/web/b.md",
+      "templates/guide-1.csv",
+      "templates/guide-.csv",
+      "references/a.md"
+    ]
+  }
+]

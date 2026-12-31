@@ -10,6 +10,7 @@ from .engine import refs
 from .guides import RECIPES, guide_for
 from .intelligence import simulate
 from .inventory import Problem, inventory
+from .resources import resource_report
 from .routing import profile
 from .semantic import STOP, Index, normalized, terms
 
@@ -366,6 +367,16 @@ class Library:
                 self.folders[key] = cat.root
         self.keys = sorted(self.items, key=lambda k: (self.items[k].name.casefold(), k))
         self.names = Counter(p.name.casefold() for p in self.items.values())
+        self.resources = {}
+        files = resource_report(self.items)
+        self.shared = {}
+        for entry in files["shared"]:
+            self.shared.setdefault(entry["folder"], []).append(entry)
+        self.patterns = {}
+        for pattern in files["patterns"]:
+            self.patterns.setdefault(pattern["folder"], []).append(pattern)
+        for finding in files["findings"]:
+            self.resources.setdefault(finding["folder"], []).append(finding)
         self.index = Index(self.items.values(), ai)
         self.ai = self.index.vectors is not None
         for key, p in self.items.items():
