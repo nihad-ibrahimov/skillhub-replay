@@ -14,7 +14,7 @@ ROOT = re.compile(
     r"(?=/|$)"
 )
 INSTALL = re.compile(
-    r"^(?:(?:\$(?:CODEX_HOME|\{CODEX_HOME\})|(?:~/|\$HOME/)?\.(?:codex|claude|agents))/skills/)"
+    r"^(?:\$(?:CODEX_HOME|\{CODEX_HOME\})|(?:~/|\$HOME/)?\.(?:codex|claude|agents|gemini|github))/skills/"
     r"([\w.-]+)(?=/|$)"
 )
 IDENT = r"[a-zA-Z_][a-zA-Z_0-9]{0,63}"
@@ -74,6 +74,7 @@ def resolve(raw, inline, bindings, skill, shell=False):
             not cmd
             and not assign
             and len(arg) != len(raw)
+            and not INSTALL.match(arg.removeprefix("./"))
             and not re.match(r"^(?:\./)?scripts/|^['`\"$%<]", raw)
         ):
             return
@@ -90,7 +91,8 @@ def resolve(raw, inline, bindings, skill, shell=False):
         shell
         and not assign
         and not (cmd or wrapper or target.startswith("scripts/"))
-        and not re.search(r"[$%<{*]|^\.?(?:codex|claude|agents)/", target)
+        and not INSTALL.match(target)
+        and not re.search(r"[$%<{*]", target)
     ):
         return
     if shell and re.match(r"scripts/(?:example|sample|placeholder)\.", target, re.I):

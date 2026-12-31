@@ -100,6 +100,8 @@ export function fileIndex() {
 }
 
 const token = /\]\(\s*(?:<([^>\n]+)>|([^\s()]+))(?=[\s)])|\x60([^\x60\n]+)\x60/g
+const exampleItem =
+  /^\s*[-*+]\s+(?:\**examples?\**:|(?:adds?|creates?|generates?) example files\b)/i
 const illustration =
   /\b(?:for example[, :]|examples?\b\**:|e\.g\.,|would be (?:helpful|useful)|(?:may|might|could) (?:need|justify|benefit from) an? |generated (?:directory|folder|package)\b)/i
 const output =
@@ -175,10 +177,17 @@ export function resources(
   }
   let fence = '',
     comment = false,
+    exampleIndent = null,
     example = false,
     next = false
   for (let i = start; i < lines.length; i++) {
     let line = lines[i]
+    const indent = line.length - line.trimStart().length
+    if (
+      exampleIndent !== null &&
+      (!line.trim() || indent < exampleIndent || /^\s*[-*+]\s/.test(line))
+    )
+      exampleIndent = null
     const marker = line.match(/^\s*(`{3,}|~{3,})/)
     if (fence) {
       if (
@@ -237,6 +246,7 @@ export function resources(
     const afterExample = next
     next = false
     example = illustration.test(line)
+    if (exampleItem.test(line)) exampleIndent = indent + 2
     const at = line.indexOf('<!--')
     if (at >= 0) {
       comment = !line.includes('-->', at + 4)
@@ -272,6 +282,7 @@ export function resources(
           continue
         const prior = i > start ? lines[i - 1].slice(-140) : ''
         if (
+          exampleIndent !== null ||
           example ||
           afterExample ||
           output.test(prefix) ||

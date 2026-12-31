@@ -24,6 +24,9 @@ OUTPUT = re.compile(
 OTHER_OWNER = re.compile(r"(?:`[\w.-]+`|\bskill|\bplugin)[,;:]?\s+its\s+$", re.I)
 PEER = re.compile(r"^\s+in (?:the )?`([\w-]+)`(?: skill|\b|[.,])", re.I)
 EXAMPLE_SECTION = re.compile(r"^#{1,6}\s+(?:output structure|example effective skills)\b", re.I)
+EXAMPLE_ITEM = re.compile(
+    r"^\s*[-*+]\s+(?:\**examples?\**:|(?:adds?|creates?|generates?) example files\b)", re.I
+)
 DESCRIBED_OUTPUT = re.compile(
     r"^\s*[-*]\s+\[[ x]\]\s+For [\w -]{1,50} skills,\s|"
     r"\b(?:generated script|generated file|create new skill|(?:re)?generated .{0,48}skill has|\w*plugin_root)\b",
@@ -61,10 +64,17 @@ def _destinations(text, start, skill):
     generated = set()
     section = 0
     example_table = False
+    example_indent = None
     layout = False
     pending = ""
     lines = text.splitlines()
     for n, line in enumerate(lines[start:], start + 1):
+        if example_indent is not None and (
+            not line.strip()
+            or len(line) - len(line.lstrip()) < example_indent
+            or re.match(r"^\s*[-*+]\s", line)
+        ):
+            example_indent = None
         marker = FENCE.match(line)
         if fence:
             if marker and marker[1].startswith(fence) and not line[marker.end() :].strip():
@@ -123,6 +133,8 @@ def _destinations(text, start, skill):
         after_example = example_next
         example_next = False
         example_block = bool(ILLUSTRATION.search(line))
+        if EXAMPLE_ITEM.match(line):
+            example_indent = len(line) - len(line.lstrip()) + 2
         if "<!--" in line:
             line, _, tail = line.partition("<!--")
             comment = "-->" not in tail
@@ -147,7 +159,12 @@ def _destinations(text, start, skill):
                     "current",
                 }:
                     continue
-                if example_block or after_example or OUTPUT.search(prefix):
+                if (
+                    example_indent is not None
+                    or example_block
+                    or after_example
+                    or OUTPUT.search(prefix)
+                ):
                     continue
                 prior = lines[n - 2][-140:] if n > start + 1 else ""
                 if OTHER_OWNER.search(prior + " " + prefix):

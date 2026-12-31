@@ -34,6 +34,54 @@ class ResourceTests(unittest.TestCase):
                     case["patterns"],
                 )
 
+    def test_gemini_workspace_deletion_and_restore(self):
+        key = ".gemini/skills/ci"
+        doc = write(
+            self.root, key, "Run `node .gemini/skills/ci/scripts/ci.mjs [branch]`.", name="ci"
+        )
+        script = doc.parent / "scripts/ci.mjs"
+        script.parent.mkdir()
+        script.touch()
+        base = scan(self.root)
+        self.assertEqual(plan(self.root).report["resources"]["checked"], 1)
+        shutil.copytree(self.root, self.head)
+        (self.head / key / "scripts/ci.mjs").unlink()
+        missing = scan(self.head)
+        code, _, rows = report(base, missing)
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            [(f.kind, f.line, f.related) for f in rows],
+            [("Removed resource", 5, key + "/scripts/ci.mjs")],
+        )
+        self.assertEqual(report(missing, base)[0], 0)
+        self.assertEqual(report(missing, missing)[0], 0)
+        write(self.head, ".gemini/private/ignored", name="ignored")
+        library = Library([self.head], ai=False)
+        self.assertEqual(library.keys, ["0/" + key])
+        self.assertEqual(library.resources["0/" + key][0]["line"], 5)
+        self.assertFalse(inventory(self.head, source=True).items)
+
+    def test_readme_command_keeps_script_and_default_separate(self):
+        body = '```bash\npython "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"\n```'
+        path = write(self.root, "invoice", body).parent
+        for name in ["scripts/export.py", "templates/en.csv", "templates/fr.csv"]:
+            file = path / name
+            file.parent.mkdir(exist_ok=True)
+            file.touch()
+        base = scan(self.root)
+        (path / "templates/en.csv").unlink()
+        code, _, rows = report(base, scan(self.root), strict=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [(f.kind, f.line, f.related) for f in rows],
+            [("Missing default", 6, "templates/en.csv")],
+        )
+        (path / "scripts/export.py").unlink()
+        code, _, rows = report(base, scan(self.root))
+        self.assertEqual(code, 1)
+        self.assertEqual({f.kind for f in rows}, {"Removed resource", "Missing default"})
+        self.assertEqual(len(Library([self.root], ai=False).resources["0/invoice"]), 2)
+
     def test_scoped_shared_files(self):
         write(self.root, "review/legacy/demo", "Read `references/help.md`.", name="demo")
         shared = self.root / "review/_common/docs/references/help.md"

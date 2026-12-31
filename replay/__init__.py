@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 __version__ = "2.3.4"
-PREVIEW_VERSION = "2.3.4"
+PREVIEW_VERSION = "2.3.5"
 PREVIEW = (
     bool(getattr(sys, "frozen", False))
     and Path(sys.executable).stem.casefold() == "replaypreview"

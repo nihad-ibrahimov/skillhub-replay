@@ -15,6 +15,27 @@ RUNNER = re.compile(
     re.I,
 )
 FLAGS = re.compile(r"^(?:(?:-u|-B|-I|-E|-S|--|--strip-types|-File|-Path)\s+){1,6}", re.I)
+ARGUMENT = re.compile(r"""(--template=)?(?:"([^"]*)"|'([^']*)'|([^\s"']+))(?=\s|$)\s*""")
+
+
+def template_arguments(chunk):
+    """Read only explicit template inputs, never scan text inside another argument."""
+    if len(chunk) > 2048 or "--template" not in chunk or "$(" in chunk:
+        return
+    pos = 0
+    pending = False
+    while pos < len(chunk):
+        word = ARGUMENT.match(chunk, pos)
+        if not word or word[0].rstrip().endswith("\\"):
+            return
+        pos = word.end()
+        if word[4] == "--":
+            return
+        if word[1] or pending:
+            value = next(v for v in word.groups()[1:] if v is not None)
+            if value and not (word[3] is not None and "$" in value):
+                yield value
+        pending = word[4] == "--template"
 
 
 def commands(line):

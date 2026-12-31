@@ -83,6 +83,10 @@ Replay checks Markdown links and inline code paths in the body of `SKILL.md`. It
 
 ### Dynamic paths
 
+In the 2.3.5 preview, open a project folder to include skills in `.gemini/skills` or `.github/skills`. A path like `.gemini/skills/ci/scripts/ci.mjs` in the `ci` skill is checked against that skill's files. The scanner leaves paths naming a different skill alone.
+
+The preview also checks `--template PATH` and `--template=PATH` on recognized commands that run a bundled script. For example, `python "$SKILL_DIR/scripts/export.py" --template "templates/${LANG:-en}.csv"` checks both the script and the English fallback. An alternative language cannot satisfy that fallback. Output options and text quoted inside other arguments are ignored.
+
 Replay recognizes common skill roots such as `$SKILL_DIR`, `${CLAUDE_SKILL_DIR}`, `%SKILL_DIR%` and `$CODEX_HOME/skills/<name>` for the current skill. In a labeled shell block, simple literal assignments apply only inside that block. For a skill named `invoice`, these commands resolve to `templates/en.csv`.
 
 ```bash
