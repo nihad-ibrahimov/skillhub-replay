@@ -274,6 +274,8 @@ class Shelf:
         mode, paths = self.mode, self.paths
 
         def scan():
+            if mode == "sample":
+                return Library([Path(__file__).resolve().parents[1] / "demo" / "current"], ai)
             return Library(paths if mode == "folder" else roots(mode == "cache"), ai)
 
         self.work(scan, self.loaded, "Scanning folders on this computer…")
@@ -294,6 +296,8 @@ class Shelf:
         self.status.config(text=self.caption(), fg=c.MUTED)
 
     def caption(self):
+        if self.mode == "sample":
+            return "Sample library    ·    Read only"
         return (
             "Cache entries may be inactive"
             if self.mode == "cache"
@@ -323,20 +327,23 @@ class Shelf:
             self.paths = [path]
             self.rescan()
 
+    def open_sample(self):
+        if not self.busy:
+            self.mode = "sample"
+            self.rescan()
+
     def switch(self):
         if not self.busy:
             self.mode = "cache" if self.mode == "local" else "local"
             self.rescan()
 
     def workspace(self):
-        if self.app.busy:
+        if self.busy or self.app.busy:
             return
         if self.app.job:
             self.close()
-        elif self.key:
-            folder = self.model.folders[self.key]
-            self.close()
-            self.app.open_root(str(folder))
+        elif self.key and self.mode != "sample":
+            self.open_selected()
         else:
             self.close()
             self.app.open_demo()
@@ -355,9 +362,8 @@ class Shelf:
         if not title.startswith("Reading"):
             opts = row(self.inner, pady=22)
             Button(opts, "Open folder", self.choose, "folder", "primary").pack(side="left")
-            Button(opts, "Try the example", self.app.quick_tour, "tour").pack(
-                side="left", padx=8
-            )
+            self.sample_btn = Button(opts, "Explore sample skills", self.open_sample, "tour")
+            self.sample_btn.pack(side="left", padx=8)
 
     def filter(self):
         query = self.query.get().strip()
@@ -368,7 +374,12 @@ class Shelf:
         if not self.model or self.busy:
             return
         self.keys = self.model.search(query)
-        name = {"cache": "Plugin cache", "folder": "Folder", "local": "My skills"}[self.mode]
+        name = {
+            "cache": "Plugin cache",
+            "folder": "Folder",
+            "local": "My skills",
+            "sample": "Sample skills",
+        }[self.mode]
         self.count.config(text=f"{name}   {len(self.keys)}")
         self.tree.delete(*self.tree.get_children())
         for k in self.keys:
@@ -394,7 +405,7 @@ class Shelf:
                     self.inner, "Clear search", lambda: self.query.set(""), kind="tinted"
                 ).pack(anchor="w")
             else:
-                detail = "Choose the parent folder containing your skills, or explore a sample without installing anything."
+                detail = "Open the parent folder containing your skills, or explore three built-in examples."
                 self.empty(
                     "No skills found", self.model.notes[0] if self.model.notes else detail
                 )
@@ -739,6 +750,9 @@ class Shelf:
         )
 
     def open_selected(self):
+        if self.mode == "sample":
+            self.workspace()
+            return
         folder = self.model.folders[self.key]
         self.close()
         self.app.open_root(str(folder))

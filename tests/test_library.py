@@ -209,6 +209,34 @@ class LibraryDesktop(Fixtures):
         self.wait(self.app.shelf)
         self.assertEqual(len(self.app.shelf.tried), 1)
 
+    def test_first_click_opens_sample_library_and_returns_to_local(self):
+        s = self.launch([])
+        s.sample_btn.invoke()
+        self.wait(s)
+        self.assertEqual(
+            {p.name for p in s.model.items.values()}, {"archive", "brief", "publish"}
+        )
+        self.assertIn("Read only", s.status["text"])
+        self.assertIsNone(self.app.tour)
+        s.refresh.invoke()
+        self.wait(s)
+        self.assertEqual(len(s.keys), 3)
+        s.swap.invoke()
+        self.wait(s)
+        self.assertEqual(s.mode, "local")
+        self.assertFalse(s.keys)
+
+    def test_sample_source_opens_read_only_workspace(self):
+        s = self.launch([])
+        s.sample_btn.invoke()
+        self.wait(s)
+        with patch.object(self.app, "open_root") as open_root:
+            s.open_selected()
+            self.wait(self.app)
+            open_root.assert_not_called()
+        self.assertTrue(self.app.demo)
+        self.assertIsNotNone(self.app.job)
+
     def test_no_install_cancel_empty_and_real_folder(self):
         s = self.launch([])
         self.assertFalse(s.keys)
