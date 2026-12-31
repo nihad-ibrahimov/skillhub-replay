@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-__version__ = "2.2.0"
+__version__ = "2.3.4"
 PREVIEW_VERSION = "2.3.4"
 PREVIEW = (
     bool(getattr(sys, "frozen", False))

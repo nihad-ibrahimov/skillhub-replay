@@ -37,7 +37,7 @@ This repository contains a deliberate conflict between the demo snapshots. It ap
 
 ## Use in another repository
 
-Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/648aceb8c9cfd8f164c634141832a2c2cc9fcc2e/action.yml). Review changes before updating the pin.
+Save this as `.github/workflows/skill-check.yml` on the target repository's default branch. The example pins the [action to a specific commit](https://github.com/nihad-ibrahimov/skillhub-replay/blob/a5ca211219ab1c9e1d60504555a4dcaaafec43f1/action.yml). Review changes before updating the pin.
 
 ```yaml
 name: Review skills
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
+      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
 ```
 
 Use a dedicated job. The action checks out both snapshots into `replay-base` and `replay-merge`, selects Python 3.12 and installs PyYAML. It runs the pinned checker from the action directory. It needs no API key, write permission or comment bot. Keep the normal `pull_request` event. Review changes to workflow files before approving fork runs.
@@ -66,7 +66,7 @@ In SkillHub Replay itself, the checker and benchmark come from the trusted base 
 By default, even an exact match is advisory. To enforce a limit in the workflow above, add `with` under the action step. For example, to set a 20% ceiling, use
 
 ```yaml
-      - uses: nihad-ibrahimov/skillhub-replay@648aceb8c9cfd8f164c634141832a2c2cc9fcc2e
+      - uses: nihad-ibrahimov/skillhub-replay@a5ca211219ab1c9e1d60504555a4dcaaafec43f1
         with:
           max-duplicate-share: '20'
 ```
