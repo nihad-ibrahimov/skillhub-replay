@@ -138,7 +138,9 @@ export function analyze(docs, notes = []) {
     if (issues.length < 5000) issues.push({ id, title, message, line, related })
   }
   let linkCount = 0,
-    resourceCount = 0
+    resourceCount = 0,
+    patternCount = 0
+  const budget = { left: 2000000 }
   const skills = docs.map((doc, id) => {
     const { text, path, single, samplePrompts, index } = doc
     const lines = text.split(/\r\n?|\n/)
@@ -198,26 +200,49 @@ export function analyze(docs, notes = []) {
             ])
     const out = []
     links(lines, offset, (raw, line, required) => {
-      if (++linkCount + resourceCount > 30000)
+      if (++linkCount + resourceCount + patternCount > 30000)
         throw Error('Too many skill links. Select a smaller folder.')
       out.push({ from: id, raw, line, required, to: null })
     })
     let missingFiles = 0
-    resources(lines, offset, path, index, (target, actual, line) => {
-      if (++resourceCount + linkCount > 30000)
-        throw Error('Too many links. Select a smaller folder.')
-      if (target === actual) return
-      missingFiles++
-      issue(
-        id,
-        actual ? 'Resource path case differs' : 'Missing resource',
-        actual
-          ? target + ' — match the spelling on disk: ' + actual + '.'
-          : target +
-              ' — restore this file from the original package or correct the path in SKILL.md.',
-        line,
-      )
-    })
+    const patterns = []
+    resources(
+      lines,
+      offset,
+      path,
+      index,
+      (target, actual, line) => {
+        if (++resourceCount + linkCount + patternCount > 30000)
+          throw Error('Too many links. Select a smaller folder.')
+        if (target === actual) return
+        missingFiles++
+        issue(
+          id,
+          actual ? 'Resource path case differs' : 'Missing resource',
+          actual
+            ? target + ' — match the spelling on disk: ' + actual + '.'
+            : target +
+                ' — restore this file from the original package or correct the path in SKILL.md.',
+          line,
+        )
+      },
+      name,
+      (target, matched, line) => {
+        if (++patternCount + resourceCount + linkCount > 30000)
+          throw Error('Too many links. Select a smaller folder.')
+        patterns.push({ target, matched, line })
+        if (!matched) {
+          missingFiles++
+          issue(
+            id,
+            'Unmatched pattern',
+            target + ' — check the runtime value or include a matching file.',
+            line,
+          )
+        }
+      },
+      budget,
+    )
     const loc = single ? name + '/SKILL.md' : path
     group(names, key, id)
     group(paths, norm(loc), id)
@@ -232,6 +257,7 @@ export function analyze(docs, notes = []) {
       summary: known && !samplePrompts ? guide[1] : description,
       prompts,
       missingFiles,
+      patterns,
       out,
       incoming: [],
       loc,
@@ -296,6 +322,7 @@ export function analyze(docs, notes = []) {
     issues,
     linkCount,
     resourceCount,
+    patternCount,
     notes,
     copies,
     bodyReview: bodyReview(skills),

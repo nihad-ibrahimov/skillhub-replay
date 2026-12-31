@@ -538,9 +538,9 @@ class App:
         ]
         body = ("\n".join(desc) or "No deductions.") + "\n\n" + scores["scope"]
         files = r["resources"]
-        if files["checked"]:
+        if files["checked"] or files["patterns"]:
             body += (
-                f"\n\nSupporting files · {files['checked']} checked, "
+                f"\n\nSupporting files · {files['checked']} exact paths, {len(files['patterns'])} patterns, "
                 f"{len(files['findings'])} to review. These do not affect the score."
             )
         if r["skipped"]:

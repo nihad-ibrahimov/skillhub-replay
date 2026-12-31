@@ -79,7 +79,19 @@ A skill can appear in the Library even when its installer copied only `SKILL.md`
 
 Replay checks Markdown links and inline code paths in the body of `SKILL.md`. It looks in `scripts/`, `references/`, `assets/` and `templates/`, plus linked Markdown files at the skill root. For example, `[guide](references/setup.md#start)` and `python scripts/export.py --help` point to two supporting files. It compares exact spelling, suggests case corrections and reports each target once per skill. The CLI returns the number checked and the findings in `resources`.
 
-This is a static check. Fenced blocks, external links, dynamic paths and paths outside the package are skipped. Example and output detection is heuristic. A file may still be generated at runtime, excluded from a scan or unavailable in a partial selection. Presence alone does not validate file contents or runtime dependencies.
+### Dynamic paths
+
+Replay recognizes common skill roots such as `$SKILL_DIR`, `${CLAUDE_SKILL_DIR}`, `%SKILL_DIR%` and `$CODEX_HOME/skills/<name>` for the current skill. In a labeled shell block, simple literal assignments apply only inside that block. For a skill named `invoice`, these commands resolve to `templates/en.csv`.
+
+```bash
+ROOT="$CODEX_HOME/skills/invoice"
+LANG=en
+cat "$ROOT/templates/$LANG.csv"
+```
+
+If the language is unknown, `templates/$LANG.csv` is a pattern. Open **Source** on desktop or **Dynamic paths** in the browser for the number of possible matches. A pattern without a match gets a review note. One placeholder per path segment is supported, including `{lang}`, `{{lang}}`, `<lang>` and `*`. A placeholder matches one nonempty part of a filename or folder name. The CLI lists these checks separately in `resources.patterns`.
+
+This is a static check. Replay reads no environment values and executes no commands. Complex shell expressions, unrecognized code fences and paths outside the package are skipped. Example and generated file detection is heuristic. A match cannot guarantee that a particular runtime value will work.
 
 ## Inspect your collection
 

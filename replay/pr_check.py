@@ -26,6 +26,7 @@ LIMIT = 25
 FIX = {
     "Removed resource": "Restore the file or update the reference in SKILL.md.",
     "Missing resource": "Check the bundled file path, including its case.",
+    "Unmatched pattern": "Check the runtime value or include a matching file.",
     "Missing prerequisite": "Restore or update the required link.",
     "Missing reference": "Check the optional link.",
     "Outside collection": "Keep links inside the scanned tree.",
@@ -52,7 +53,12 @@ class Finding:
 
     @property
     def blocking(self):
-        return self.kind not in {"Missing reference", "Possible conflict", "Missing resource"}
+        return self.kind not in {
+            "Missing reference",
+            "Possible conflict",
+            "Missing resource",
+            "Unmatched pattern",
+        }
 
 
 @dataclass
@@ -169,7 +175,8 @@ def scan(root, *, ai=False):
         findings.append(Finding("Required cycle", *locations[edge]))
 
     resources = set()
-    for folder, line, target, actual in check_resources(items, 25000 - links):
+    patterns = []
+    for folder, line, target, actual in check_resources(items, 25000 - links, patterns):
         links += 1
         path = skill_path(folder)
         dest = posixpath.normpath(posixpath.join(folder, target))
@@ -177,6 +184,18 @@ def scan(root, *, ai=False):
             resources.add((path, dest))
         else:
             findings.append(Finding("Missing resource", path, line, dest))
+
+    for pattern in patterns:
+        links += 1
+        if not pattern["matched"]:
+            findings.append(
+                Finding(
+                    "Unmatched pattern",
+                    skill_path(pattern["folder"]),
+                    pattern["line"],
+                    pattern["target"],
+                )
+            )
 
     rules = analyze(items, ai, by_location=True)
     if rules["warning"]:

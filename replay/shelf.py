@@ -688,6 +688,19 @@ class Shelf:
         self.para(self.inner, str(p.path / "SKILL.md"), 14, c.MUTED, pad=(4, 9))
         self.para(self.inner, p.info()["description"] or "No description in the header.")
         findings = self.model.resources.get(self.key, [])
+        matches = [p for p in self.model.patterns.get(self.key, []) if p["matched"]]
+        if matches:
+            self.para(self.inner, "Dynamic paths", 15, c.INK, True, pad=(12, 2))
+            for p in matches[:10]:
+                self.para(
+                    self.inner,
+                    f"{p['target']}  ·  {p['matched']} possible match{'es' if p['matched'] != 1 else ''} (line {p['line']})",
+                    14,
+                    c.MUTED,
+                    pad=(4, 0),
+                )
+            if len(matches) > 10:
+                self.para(self.inner, f"{len(matches) - 10} more patterns in this skill.", 14)
         if findings:
             self.para(self.inner, "Supporting files", 15, c.INK, True, pad=(12, 2))
             for finding in findings[:10]:

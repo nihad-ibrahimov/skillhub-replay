@@ -1,3 +1,4 @@
+import json
 import shutil
 import tempfile
 import unittest
@@ -6,7 +7,9 @@ from unittest.mock import patch
 
 from replay.engine import plan
 from replay.library import Library
+from replay.path_expr import SLOT, candidates
 from replay.pr_check import report, scan
+from replay.resources import destinations
 from tests.test_replay import write
 
 
@@ -16,6 +19,45 @@ class ResourceTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "skills"
         self.head = self.root.with_name("candidate")
+
+    def test_dynamic_paths_shared_with_web(self):
+        cases = json.loads(
+            Path(__file__).with_name("dynamic_paths.json").read_text(encoding="utf8")
+        )
+        for case in cases:
+            with self.subTest(case=case["label"]):
+                paths = [t for _, t in destinations("\n".join(case["lines"]), 0, "demo")]
+                self.assertEqual([t for t in paths if not SLOT.search(t)], case["exact"])
+                self.assertEqual(
+                    {t: candidates(t, case["files"]) for t in paths if SLOT.search(t)},
+                    case["patterns"],
+                )
+
+    def test_dynamic_regression_vs_unknown_runtime_value(self):
+        folder = write(
+            self.root,
+            "demo",
+            '```bash\npython "$SKILL_DIR/scripts/check.py"\n```\nUse `templates/{locale}.csv`.',
+        ).parent
+        (folder / "scripts").mkdir()
+        (folder / "scripts/check.py").touch()
+        (folder / "templates").mkdir()
+        (folder / "templates/en.csv").touch()
+        shutil.copytree(self.root, self.head)
+        (self.head / "demo/templates/en.csv").unlink()
+        sibling = write(self.head, "other", "Other skill").parent
+        (sibling / "templates").mkdir()
+        (sibling / "templates/en.csv").touch()
+        before = scan(self.root)
+        code, _, rows = report(before, scan(self.head))
+        self.assertEqual(code, 0)
+        self.assertEqual([(r.kind, r.line) for r in rows], [("Unmatched pattern", 8)])
+        (self.head / "demo/scripts/check.py").unlink()
+        code, _, rows = report(before, scan(self.head))
+        self.assertEqual(code, 1)
+        self.assertEqual((rows[0].kind, rows[0].line), ("Removed resource", 6))
+        self.assertEqual(Library([self.root], ai=False).patterns["0/demo"][0]["matched"], 1)
+        self.assertEqual(plan(self.head).report["resources"]["patterns"][0]["matched"], 0)
 
     def test_missing_and_misnamed(self):
         folder = write(

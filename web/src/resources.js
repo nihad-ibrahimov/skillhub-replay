@@ -1,3 +1,4 @@
+import { resolve, matcher, shells, slot } from './pathExpr.js'
 // The worker keeps a name index per selection or archive. Only findings leave it.
 const fold = (path) => path.normalize('NFC').toLowerCase()
 export function fileIndex() {
@@ -14,15 +15,23 @@ export function fileIndex() {
       const key = fold(path)
       folded.set(key, folded.has(key) && folded.get(key) !== path ? null : path)
     },
+    count(root, target, budget) {
+      budget.left -= names.size
+      if (budget.left < 0)
+        throw Error('Too many dynamic paths. Select a smaller collection.')
+      const matches = matcher(target)
+      let count = 0
+      for (const name of names)
+        if (name.startsWith(root) && matches(name.slice(root.length))) count++
+      return count
+    },
     match(path) {
       return names.has(path) ? path : folded.get(fold(path))
     },
   }
 }
 
-const token =
-  /\]\(\s*(?:<([^>\n]+)>|([^\s()<>]+))(?=[\s)])|\x60([^\x60\n]+)\x60/g
-const command = /^(?:python(?:3(?:\.\d+)?)?|node|bash|sh|pwsh)\s+([^\s]+)/
+const token = /\]\(\s*(?:<([^>\n]+)>|([^\s()]+))(?=[\s)])|\x60([^\x60\n]+)\x60/g
 const illustration =
   /\b(?:for example[, :]|examples?\b\**:|e\.g\.,|would be (?:helpful|useful)|(?:may|might|could) (?:need|justify|benefit from) an? |generated (?:directory|folder|package)\b)/i
 const output =
@@ -30,48 +39,44 @@ const output =
 
 const otherOwner = /(?:\x60[\w.-]+\x60|\bskill|\bplugin)[,;:]?\s+its\s+$/i
 
-function localPath(raw, inline) {
-  if (inline) {
-    const cmd = raw.match(command)
-    if (cmd) raw = cmd[1]
-    else if (/^(?:\.\/)?scripts\//.test(raw)) raw = raw.split(' ', 1)[0]
-    else if (/\s/.test(raw)) return
-  }
-  if (raw.length > 1024) return
-  let target
-  try {
-    target = decodeURIComponent(raw.split(/[?#]/, 1)[0])
-      .replaceAll('\\', '/')
-      .replace(/^\.\//, '')
-      .replace(/^(?:<this-skill>|\$\{CLAUDE_SKILL_DIR\})\//, '')
-  } catch {
-    return
-  }
-  const parts = target.split('/'),
-    file = parts.at(-1)
-  if (
-    parts.length === 1
-      ? inline || !/\.md$/i.test(file)
-      : !/^(scripts|references|assets|templates)$/i.test(parts[0])
-  )
-    return
-  if (
-    /^skill\.md$/i.test(file) ||
-    !file.replace(/^\.+|\.+$/g, '').includes('.')
-  )
-    return
-  if (
-    parts.some((p) => !p || p === '.' || p === '..') ||
-    /[\x00-\x1f:*?"<>|{}$\[\]\ufffd]/.test(target)
-  )
-    return
-  return target
-}
-
-export function resources(lines, start, path, index, visit) {
+const generated =
+  /\b(?:creates|generates|writes|saves)\b.{0,120}\b(?:under|in|to|into)\s+\x60((?:references|assets|templates|scripts)\/[\w./-]*\/)\x60/gi
+export function resources(
+  lines,
+  start,
+  path,
+  index,
+  visit,
+  skill = path.split('/').at(-2),
+  pattern = () => {},
+  budget = { left: 2000000 },
+) {
   if (!index) return
   const root = path.slice(0, path.lastIndexOf('/') + 1)
   const seen = new Set()
+  const outputs = new Set(),
+    bindings = new Map()
+  let shell = false
+  function record(target, line, alternatives = false) {
+    if (!target || seen.has(target)) return
+    if (slot.test(target)) {
+      if (
+        alternatives ||
+        outputs.has(target.slice(0, target.lastIndexOf('/') + 1))
+      )
+        return
+      seen.add(target)
+      pattern(target, index.count(root, target, budget), line)
+      return
+    }
+    seen.add(target)
+    const actual = index.match(root + target)
+    visit(
+      target,
+      actual?.startsWith(root) ? actual.slice(root.length) : undefined,
+      line,
+    )
+  }
   let fence = '',
     comment = false,
     example = false,
@@ -86,7 +91,8 @@ export function resources(lines, start, path, index, visit) {
       ) {
         fence = ''
         next = example
-      }
+      } else if (shell)
+        record(resolve(line, true, bindings, skill, true), i + 1)
       continue
     }
     if (comment) {
@@ -96,6 +102,10 @@ export function resources(lines, start, path, index, visit) {
     }
     if (marker) {
       fence = marker[1]
+      bindings.clear()
+      shell =
+        !example &&
+        shells.has(line.slice(marker[0].length).trim().toLowerCase())
       continue
     }
     if (!line.trim()) continue
@@ -107,6 +117,8 @@ export function resources(lines, start, path, index, visit) {
       comment = !line.includes('-->', at + 4)
       line = line.slice(0, at)
     }
+    for (const m of line.matchAll(generated)) outputs.add(m[1])
+    const alternatives = line.includes(' or ') && line.split('\x60').length >= 5
     for (const m of line.matchAll(token)) {
       if (m[3]) {
         const prefix = line.slice(Math.max(0, m.index - 140), m.index)
@@ -119,14 +131,10 @@ export function resources(lines, start, path, index, visit) {
         )
           continue
       }
-      const target = localPath(m[1] || m[2] || m[3], !!m[3])
-      if (!target || seen.has(target)) continue
-      seen.add(target)
-      const actual = index.match(root + target)
-      visit(
-        target,
-        actual?.startsWith(root) ? actual.slice(root.length) : undefined,
+      record(
+        resolve(m[1] || m[2] || m[3], !!m[3], new Map(), skill),
         i + 1,
+        alternatives,
       )
     }
   }

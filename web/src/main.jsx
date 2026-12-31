@@ -205,6 +205,12 @@ function App() {
                   {data.resourceCount === 1 ? 'file' : 'files'} ·{' '}
                 </>
               )}
+              {data.patternCount > 0 && (
+                <>
+                  {data.patternCount}{' '}
+                  {data.patternCount === 1 ? 'pattern' : 'patterns'} ·{' '}
+                </>
+              )}
               {data.issues.length}{' '}
               {data.issues.length === 1 ? 'issue' : 'issues'}
             </span>

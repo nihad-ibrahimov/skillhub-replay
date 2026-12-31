@@ -14,6 +14,7 @@ A contributor deletes `brief/SKILL.md`. The file that needs it, `publish/SKILL.m
 | Conflicting instructions | One skill requires uploading a report and another forbids it | Fail |
 | Missing optional link | A guide points to a removed example | Warn |
 | Removed supporting file | The skill still calls a previously bundled `scripts/export.py` | Fail |
+| Unmatched dynamic path | No file matches `templates/{locale}.csv` in this skill | Warn |
 | Repeated or similar instructions | Two skills share a template but run different commands | Review only |
 
 The summary separates new, existing and resolved findings. New required cycles also fail the check. Replay reads Markdown without running skills or sending their contents to an AI service.

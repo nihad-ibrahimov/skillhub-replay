@@ -368,7 +368,11 @@ class Library:
         self.keys = sorted(self.items, key=lambda k: (self.items[k].name.casefold(), k))
         self.names = Counter(p.name.casefold() for p in self.items.values())
         self.resources = {}
-        for finding in resource_report(self.items)["findings"]:
+        files = resource_report(self.items)
+        self.patterns = {}
+        for pattern in files["patterns"]:
+            self.patterns.setdefault(pattern["folder"], []).append(pattern)
+        for finding in files["findings"]:
             self.resources.setdefault(finding["folder"], []).append(finding)
         self.index = Index(self.items.values(), ai)
         self.ai = self.index.vectors is not None

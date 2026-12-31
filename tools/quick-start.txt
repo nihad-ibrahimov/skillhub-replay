@@ -11,6 +11,8 @@ ideas. Use Open folder for a different collection.
 If a supporting file looks missing, select Check supporting files on the
 skill card. Source shows the path and line to check. Restore the file
 from a trusted copy or correct the path, then rescan.
+Source also shows possible matches for paths such as templates/{lang}.csv.
+Replay checks names locally without evaluating your shell commands.
 
 Choose Workspace to analyze a collection. Press F1 or choose Quick
 tour to trace a sample conflict. Choose Open sample workspace to

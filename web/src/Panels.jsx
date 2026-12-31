@@ -247,6 +247,23 @@ export function Workspace({ report, personal, replace, reset }) {
                       <ChevronRight />
                     </button>
                   )}
+                  {current.patterns?.length > 0 && (
+                    <details>
+                      <summary>
+                        Dynamic paths ({current.patterns.length})
+                      </summary>
+                      {current.patterns.slice(0, 10).map((p) => (
+                        <p className="path" key={p.target}>
+                          {p.target} · {p.matched} possible{' '}
+                          {p.matched === 1 ? 'match' : 'matches'} (line {p.line}
+                          )
+                        </p>
+                      ))}
+                      {current.patterns.length > 10 && (
+                        <p>Showing the first 10 patterns.</p>
+                      )}
+                    </details>
+                  )}
                   <h4>Example prompts</h4>
                   {current.prompts.map((p, i) => (
                     <button

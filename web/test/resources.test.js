@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { resources, fileIndex } from '../src/resources.js'
 import assert from 'node:assert/strict'
 import { zipSync, strToU8 } from 'fflate'
 import { picked, dropped } from '../src/imports.js'
@@ -7,6 +9,54 @@ import { analyze } from '../src/engine.js'
 
 const md = (body) =>
   '---\nname: export\ndescription: Export files\n---\n' + body
+for (const c of JSON.parse(
+  readFileSync(
+    new URL('../../tests/dynamic_paths.json', import.meta.url),
+    'utf8',
+  ),
+)) {
+  test('dynamic paths: ' + c.label, () => {
+    const index = fileIndex(),
+      exact = [],
+      patterns = {}
+    for (const file of c.files) index.add('demo/' + file)
+    index.add('other/assets/red/logo.svg')
+    resources(
+      c.lines,
+      0,
+      'demo/SKILL.md',
+      index,
+      (t) => exact.push(t),
+      'demo',
+      (t, n) => (patterns[t] = n),
+    )
+    assert.deepEqual(exact, c.exact)
+    assert.deepEqual(patterns, c.patterns)
+  })
+}
+test('ZIP patterns stay scoped and identify the source line', async () => {
+  const text = md('Read `templates/{lang}.csv`.\nUse `assets/*.svg`.')
+  const r = await scan(
+    picked(
+      [
+        zip({
+          'export/SKILL.md': text,
+          'other/templates/en.csv': '',
+          'export/assets/logo.svg': '',
+        }),
+      ],
+      false,
+    ),
+  )
+  assert.deepEqual(
+    r.skills[0].patterns.map((p) => p.matched),
+    [0, 1],
+  )
+  assert.equal(r.patternCount, 2)
+  assert.equal(r.issues.length, 1)
+  assert.equal(r.issues[0].line, 5)
+  assert.equal(r.issues[0].title, 'Unmatched pattern')
+})
 const text = md(
   [
     'Use [guide](references/Quick%20start.md#content).',
