@@ -1,0 +1,42 @@
+name: EXE download counter
+on:
+  schedule:
+    - cron: '23 * * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: exe-downloads
+
+jobs:
+  count:
+    if: github.repository == 'nihad-ibrahimov/skillhub-replay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Count versioned installers and update the badge only on change
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          total=$(gh api --paginate "$repo/releases?per_page=100" |
+            jq -es '[.[][] | select(.draft == false) | .assets[] |
+              select(.name | ascii_downcase | endswith(".exe")) | .download_count] | add // 0')
+          echo "EXE downloads: $total"
+
+          # The badges branch holds a Shields endpoint, separate from the source.
+          path="$repo/contents/exe-downloads.json"
+          current=$(gh api "$path?ref=badges")
+          badge=$(jq -er '.content' <<< "$current" | base64 --decode)
+          if [[ $(jq -r '.message' <<< "$badge") == "$total" ]]; then
+            exit 0
+          fi
+          content=$(jq -c --arg count "$total" '.message = $count' <<< "$badge" | base64 -w0)
+          gh api --silent -X PUT "$path" -f branch=badges \
+            -f sha="$(jq -r '.sha' <<< "$current")" -f content="$content" \
+            -f message="Update EXE download count to $total"

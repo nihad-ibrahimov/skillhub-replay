@@ -1,5 +1,7 @@
 # SkillHub Replay
 
+[![SkillHub Replay EXE downloads across all releases](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnihad-ibrahimov%2Fskillhub-replay%2Fbadges%2Fexe-downloads.json)](https://github.com/nihad-ibrahimov/skillhub-replay/releases)
+
 **Catch missing scripts, broken skill dependencies and conflicting instructions before you merge.**
 
 [**Add to GitHub Actions**](docs/PULL_REQUESTS.md#use-in-another-repository) · [Try it in your browser](https://nihad-ibrahimov.github.io/skillhub-replay/) · [Download for Windows](#windows-desktop-app)
